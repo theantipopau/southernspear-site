@@ -8087,6 +8087,74 @@ Producer: "ground textures / grass isn't rendering ... don't use any Blender ass
 
 **NEXT ACTION** Roadmap item 2: character visual acceptance (uniform detail, helmet clipping, faces, MAF gear), then the weapon material audit.
 
+## Session 119 - 2026-11-22 - Saltbush phase 2 parity measured on real paths; Marringa Point R-112 blockers placed, first bake resolves 8 of 48 routes
+
+**COMPLETED**
+
+**Saltbush phase 2 parity, real navmesh paths (E5, live editor nav query).** The straight-polyline walk metric overstated the imbalance. Real paths from the SSPhase2 starts to `SS_MAP_Saltbush_ObjC_Homestead` give a median imbalance of **3.8%** (TeamOne median 63.4 m, TeamTwo 61.0 m; 12 of 12 starts reached per team). Evidence: `Docs/evidence/s119/s119a_saltbush_p2_paths.json`, from `Tools/Cortex/saltbush_p2_paths.py`. The earlier FAIL (15% against 10%) came from the straight-line metric in `Docs/evidence/s119/s119a_saltbush_audit.md` and is superseded by the path figure.
+
+**The map audit now reports nav-path parity (E2; not run in the editor).** `Tools/Unreal/audit_map_playability.py` adds `walk_parity_nav_pct`, `nav_path_team_one`, `nav_path_team_two` and `null_paths`. Real paths are queried only after `nav_chain` succeeds, so a disconnected island cannot stall the audit. `Tools/Unreal/audit_phase_check.py`: 273 checks passed, exit 0 (E4, static check, no editor).
+
+**Marringa Point R-112: navigation blockers placed (E2 for the placement, E5 for the route result).** `Tools/Unreal/marringa_navblock_catchup.py` placed 141 `SS_R112_NavBlock_*` NavArea_Null volumes over uncovered props (220 candidates, 79 already covered, 141 added, 0 bad on read-back, level saved; `Docs/evidence/s119/s119b_marringa_navblock.json`). After the first attended bake, **8 of 48 routes resolved**, 0 partial, 40 null, and 1 blocker volume still sat on the navmesh (`Docs/evidence/s119/s119c_marringa_navcheck.json`, E5). Tree volumes were then shrunk to a 75 cm trunk half-extent: 37 resized, all verified at or under 75 cm, total blocker XY area 20,947.7 m² to 8,971.3 m², saved (`Docs/evidence/s119/s119e_marringa_trunks.json`, E2). The diagnostic output is in `Docs/evidence/s119/s119d_marringa_navdiag.json` and is not interpreted here. Helper scripts added: `Tools/Cortex/saltbush_p2_paths.py`, `Tools/Cortex/marringa_navcheck.py`, `Tools/Cortex/marringa_navdiag.py`.
+
+**Status: NOT VERIFIED.** The Marringa re-bake and the route recheck are PENDING. Nothing here says the route problem is fixed. The Marringa map and its external actors were saved and are uncommitted.
+
+**Marringa DuneCamp partial routes (s119j, E5 live nav query, read-only).** The 4 partial TeamOne DeployA routes end at or within about 4 m of the DuneCamp goal. The nearest NavBlock to any path end is 14 to 24 m away. Every volume inspected is prop footprint + 10 cm, so none qualified for shrinking. The `SS_CoastFix_rock_0005` volume named in s119f sits mid-route (186 m from the goal) and is not the cause. No volume was changed and nothing was saved. Likely cause is a stale navmesh at the goal, which needs an attended Build Paths and a recheck. Evidence: `Docs/evidence/s119/s119j_marringa_dunecamp_fix.json` and `.md`; script `Tools/Cortex/marringa_dunecamp_fix.py`.
+
+### FILES CHANGED
+
+`Tools/Unreal/audit_map_playability.py`, `Tools/Unreal/audit_phase_check.py`, `Tools/Unreal/marringa_navblock_catchup.py` (new), `Tools/Cortex/saltbush_p2_paths.py`, `Tools/Cortex/marringa_navcheck.py`, `Tools/Cortex/marringa_navdiag.py` (new), `Content/Maps/L_MarringaPoint_01.umap` and its external actor files (saved, uncommitted), `Docs/evidence/s119/` (text evidence only), `Docs/CHANGELOG.md`.
+
+**TESTING**
+
+`Tools/Unreal/audit_phase_check.py`: 273 checks passed, exit 0 (E4, static). The Saltbush path figure (3.8%) is E5 from the nav query. The Marringa blocker placement is E2 with a read-back of 141 volumes, 0 bad. The route result is E5: 8 of 48 resolved, from the first bake only.
+
+**NOT RUN:** the in-editor run of the new `audit_map_playability.py` nav-path keys, so the audit remains E2; the Marringa route recheck after the re-bake; the Red Gum and Wandarra passes. Nothing here is E6, E7 or E8.
+
+**ASSETS**
+
+No new third-party asset. The Marringa map and its external actors changed (blocker volumes and resized tree-mesh volumes); the art was not modified.
+
+**RISKS**
+
+No new risk id: none new (the register's latest is R-132). R-112 remains OPEN; the 8-of-48 result extends it and is recorded under it rather than as a new row.
+
+**DEFECTS FOUND**
+
+(a) The straight-polyline walk metric overstated Saltbush phase 2 imbalance (found by the nav-path query, s119a). (b) The first R-112 placement left 1 blocker volume on the navmesh (s119c). (c) After the first bake only 8 of 48 Marringa routes resolve, so the blocker set is not yet sufficient (s119c, E5).
+
+**Addendum (s119g-i audits, play-box keys).** The map playability audit now reports three report-only keys: `play_box_cm` (XY bounds of the starts and objectives plus 6000 cm), `nav_coverage_play_pct` (share of play-box ground on the navmesh) and `sightline_play_max_m` (longest clear sightline inside the play box). `Tools/Unreal/audit_phase_check.py` gained matching asserts (see TESTING below).
+
+In-editor audits of three maps followed (E5, report-only; nothing was moved, baked or saved). Evidence is in `Docs/evidence/s119/`.
+
+- **Wandarra** (`s119g_wandarra_audit.md`): nav 100%, nav-path parity 2.3/1.8/1.3% with 0 null paths, spawn exposure 0/64 in every phase. Playable by these metrics. Open-crossing p90 30.0 m and max sightline 310.2 m still fail.
+
+- **Red Gum** (`s119h_redgum_audit.md`, `s119h_redgum_navbounds.json`): the whole-map nav figure of 40% was a measurement artefact. The 720 x 600 m nav volume covers the 380 x 360 m play box, and 239 of 240 grid points inside it are on the navmesh (99.6%). Parity 2.4/0.6/2.8% with 0 null paths. Open-crossing p90 30.0 m and cover density 0.2 per walkable cell (target 0.3) still fail.
+
+- **Bluestone** (`s119i_bluestone_audit.md`, `s119i_bluestone_audit.json`, `s119i_bluestone_navbounds.json`): the 130 x 140 m nav volume is smaller than the 182 x 240 m play box. `nav_coverage_play_pct` is 41; 36 of 80 grid points are on nav (45%). Spawn exposure is 64/64 in every phase (start pairs that see each other; the rule requires 0). Nav parity fails at A (62.2%) and C (64.7%). Cover is sparse at 0.06 per walkable cell. Max sightline is 950.3 m; `sightline_play_max_m` is 189.1 m.
+
+- **Bluestone nav volume (s119k, E2: change saved, nav coverage not re-measured).** `SS_MAP_Bluestone_NavBounds` (the only nav volume) was resized to cover the play area plus a 2000 cm margin; read-back `contains_target` true, no second volume added, map saved. Navigation was not rebuilt (`needs_rebake: true`, R-82). Evidence: `Docs/evidence/s119/s119k_bluestone_navvolume.md` and `.json`; script `Tools/Cortex/bluestone_navvolume.py`.
+
+- **Bluestone phase starts (`Tools/Cortex/bluestone_phase_starts.py`, E2 script, E4 offline self-check only).** Plans per-phase player starts for `L_Bluestone_01` (SSPhase0/1/2). Dry run by default; `SS_APPLY=1` applies. Offline self-check: "Bluestone phase-start self-check passed", exit 0. Editor run: NOT RUN.
+
+- **Dry River playability audit (S120a, E5: editor nav query, not PIE; no map changed).** Nav covers 99% of the play box. ObjA nav parity 0.85%. ObjB has 16/16 null nav paths, so its 4% parity is a polyline fallback and unverified. Spawn exposure 9/64 in phases 0 and 1 (FAIL). Open-crossing p90 24 m (FAIL). Max sightline 362.6 m (FAIL). Evidence: `Docs/evidence/s120/s120a_dryriver_audit.md`.
+
+- **Selat Canal playability audit (S120b, E5: editor nav query, not PIE; no map changed).** Nav covers 97% of the play box, with 0 null nav paths. Parity 60.7 / 14.2 / 43.5% across ObjA/B/C (FAIL). Spawn exposure 11/64 in every phase (FAIL). Open-crossing p90 6 m and max sightline 92.7 m (PASS). Evidence: `Docs/evidence/s120/s120b_selatcanal_audit.md`.
+
+- **Ravenshoe playability audit (S120c, E5: editor nav query, not PIE; no map changed).** Open-crossing p90 30 m (FAIL). Max sightline 336.2 m (FAIL). Spawn exposure 64/64 in phases 0 and 1 (FAIL). ObjA parity 0.5% (PASS). ObjB parity 69.0% (FAIL). 0 null nav paths. Evidence: `Docs/evidence/s120/s120c_ravenshoe_audit.md`.
+
+**Status:** Wandarra and Red Gum are E5 audits only, not E6 or E7. Bluestone is NOT VERIFIED, and no fix is claimed.
+
+**TESTING (addendum):** `Tools/Unreal/audit_phase_check.py`: 275 checks passed, exit 0 (run 2026-11-22; E4, static, no editor). `result.json` records the Wandarra in-editor audit as finished in 40 s with no errors. `python Tools/validate_project_docs.py`: exit 0 (2026-11-22).
+
+**NOT RUN:** the nav rebake for Bluestone (Matt, attended Build Paths, R-82).
+
+**Planned next:** enlarge the Bluestone NavMeshBoundsVolume, rebake (R-82), re-audit, then the spawn and parity redesign.
+
+**NEXT ACTION**
+
+Matt runs Build Paths and Save All on L_Bluestone_01 (D-100), then re-audit Bluestone and dry-run `Tools/Cortex/bluestone_phase_starts.py`.
+
 Open Threads
 
 | Item | Blocked on | Owner |
@@ -12511,3 +12579,1423 @@ Producer reviews `Docs/evidence/s103/fp_a88_stock_m4_reload/contact_sheet.png` a
 - **RISKS.** **R-107 CLOSED** except for the R-74 placeholder. No new ids. Noted, not fixed: the R-98, R-99 and R-100 rows have three cells and no status column (pre-existing).
 - **DEFECTS FOUND.** (1) Ten risk ids were assigned twice by different sessions without renumbering (found while rebuilding the rows). (2) The R-98 to R-100 rows lack a status cell (found by the worker's cell count).
 - **NEXT ACTION.** Give the R-98, R-99 and R-100 rows their missing status cell from their latest recorded state.
+
+### Session 109 addendum 1 - VS-10 observed: enforcement rejects a forged origin and accepts an honest shot (2026-11-02)
+
+- **COMPLETED (the NEXT ACTION of Session 108 addendum 45).** With `ss.HitValidation 2`, a two-client listen-server PIE run on `L_RedGum_01` sent two controlled shots from the remote client: an honest one, and one whose claimed origin was **45 m** from where the server had the shooter. The honest shot was checked and accepted (`+2 checked, +0 flagged`); the forged one was **rejected as `Origin`**, logged by name, and **blocked from committing** (`bIsTargetDataValid=0`), so it applied no damage, spent no ammunition and added no spread, and `ClientConfirmTargetData` withdrew the shooter's hit marker. This is the VS-10 exit test, on a listen server in one editor process (E5, not E7).
+- **HOW IT WAS DONE.** `Tools/Unreal/pie_forged_hit_check.py` (new). Both class screens deploy to Rifleman, both pawns move 25 m out of the 15 m deployment zone (the zone holds `SS.SpawnZone.NoFire`, so firing at spawn is impossible), and both copies settle to 0 cm before any shot. The forgery is the game's own replication, not a test hook: the **server's** copy of the remote client's pawn is moved +4500 cm and, in the same editor call, the client fires from its own pawn, which is still predicted at the old place, so its target data carries a trace start the server never agreed to. Nothing in the game was patched to run it. The mode is restored to its default 1 in the run's cleanup, PIE is ended, `ss_clean_globals.py` runs and the play settings go back to Standalone/1.
+- **FILES CHANGED.** `Tools/Unreal/pie_forged_hit_check.py` (new), `Docs/evidence/s109/forged_hit/` (README, run log, server log excerpt), `Docs/PROJECT_AUDIT.md` (R-106 status), `Docs/CURRENT_STATE.md` (4.4 and the feature table), `Docs/CHANGELOG.md` (this entry).
+- **TESTING.**
+
+  | Check | Command | Result |
+  |---|---|---|
+  | VS-10 forged hit | `python Tools/Unreal/pie_forged_hit_check.py > Build/vs10_forged_hit2.log 2>&1` | **EXIT 0**, `RESULT: PASS - honest checked +2 flagged +0 \| forged checked +2 flagged +1, Origin rejected 1, commit blocked 1` (`Docs/evidence/s109/forged_hit/run.txt`) |
+  | Server log, same run | `Saved/Logs/SouthernSpear.log` lines 5110-5233 | `Origin: shot by B_Hero_ShooterMannequin_C_4 (A88) rejected; 7 checked, 2 rejected so far.` then `GA_Weapon_Fire_Rifle_Auto_C_1 failed to commit (bIsTargetDataValid=0)`; counters `6/1` before, `8/2` after (`Origin=2`) |
+  | Docs | `python Tools/validate_project_docs.py` | PASS (after this entry) |
+
+  The first run of the same script (`Build/vs10_forged_hit.log`) proved the same behaviour and exited **1** only because the per-shot log regex was anchored to the line start while UE prefixes each line with a timestamp and frame counter; the parse was fixed, not the game. **NOT RUN:** `Net PktLag` or packet loss; a real remote machine; a dedicated server (R-09); direction, range, obstruction, sequence, downed, reload, sprint and wrong-weapon rejections in play (their rules have unit tests; the unwired ones have no server-side source yet); a physical trigger press; the same test on any other map or class.
+- **ASSETS.** None.
+- **RISKS.** **R-106 restated, still OPEN:** the shot path now *enforces* on a listen server, but there is **no lag compensation** (no target is rewound; `SSLagCompensation.h` is rules only), no latency or loss test, and no dedicated server, so an honest shot at real latency is still unprotected and public multiplayer remains blocked. No new ids.
+- **DEFECTS FOUND.** None in the game. One in the harness, fixed: the reject-line regex assumed the log line started with the reason. The pre-existing signature recorded by Session 108 (counters live in an engine subsystem and survive PIE sessions) was confirmed again, so only deltas are evidence.
+- **NEXT ACTION.** Build the recorder and rewind of ADR-044 step 3 (`Docs/NETWORK_AUTHORITY_AND_LAG_COMPENSATION.md` section 10): a server-only snapshot component on every pawn, then the rewound re-trace in the server path, so an honest shot at 120-250 ms is accepted and a forged one still is not.
+
+### Session 109 addendum 2 - Lag compensation: a server pose recorder and a rewound body check (ADR-044 step 3) (2026-11-02)
+
+- **COMPLETED (the NEXT ACTION of Session 109 addendum 1).**
+  - **Recorder (E2, E3).** `USSLagCompRecorderSubsystem` (new, `SouthernSpearLyraBridge`, a `UTickableWorldSubsystem`) records, once per frame and **on the server only**, each player and bot pawn's actor location and rotation and its scaled capsule radius and half-height into `SSLagComp::FSSPoseHistory` (`SSLagCompensation.h`). `Tick` returns at once on a client and `ShouldCreateSubsystem` refuses a client or non-game world, so no client ever records: its copies of other players are already smoothed, and recording them would prove nothing. `World->GetTimeSeconds()` is the only clock - **no client timestamp is read anywhere**, which is the defect the Marketplace component reviewed in Session 100 has. The ring is reset when a pawn moves more than 200 cm in one tick (a teleport, a respawn or a possession change), because interpolating across such a gap invents a body in mid-air. Per-hit-body poses are **deliberately not** sampled: filling them with guesses would make a hit-zone claim look supported when it is not.
+  - **The rewound re-trace (E2, E3, E4).** `FSSLagCompRules::SegmentHitsBody` (Core, engine-free) is the check as geometry: the closest distance between the segment the client reported (`TraceStart` to the impact, or to `TraceEnd` for a miss) and the recorded capsule, whose axis is vertical through the recorded location, widened by `FSSHitTolerances::RewoundBodySlackCm` (60 cm, a starting value to measure, not a decision). `FSSLagCompRules::SegmentDistanceSquared` is the clamped closest-points-between-segments algorithm. `FSSPose` now carries `CapsuleRadius` and `CapsuleHalfHeight` and `Sample` interpolates both with the rest of the pose, so a crouched target is judged at its own size rather than the live one. A pose with no capsule returns false and a caller is expected to hold a separate "history existed" answer, so "nothing recorded" is never read as a miss. 13 new checks in `SSLagCompensationRuleChecks.h` and a new automation test, `SouthernSpear.Core.LagComp.ShotPath`.
+  - **Wiring (E3).** `USSHitValidationSubsystem`: the shot is placed at server now minus half the engine's measured round trip (`APlayerState::GetPingInMilliseconds()`) minus the interpolation delay (`ss.LagComp.InterpDelay`, 0.03 s), capped at 250 ms (ADR-044); a clamped shot is judged at the cap, so a latency spike favours the target and the clamp is counted. `ss.LagComp.Rewind` is 1 by default and 0 for an A/B run. A claimed pawn hit whose path misses the recorded body is rejected `ESSHitReject::RewoundMiss` (appended, so the reasons already in a server's reject table keep their numbers). A pawn with no history is counted and logged at Verbose, **never** treated as a miss. A bad rewind input (a nonsense ping) is counted rather than silently falling back to the live pose. `ss.HitValidation.Report` prints the rewind count, the mean rewind, and the clamped, no-history and bad-input counts. **Nothing moves a pawn**: the check is pure geometry against the recorded pose, so there is no restore path that an early return can skip.
+  - **HOW IT WAS DONE (delegation, as asked).** The design plan came from the `copilot` worker through Cortex (read job `140bb8f4`): the header's API, why the recorder belongs in the bridge as a world subsystem, the insertion point in `Validate`, the per-pawn snapshot cost (~4 KB per ring at 32 slots) and the failure modes (teleports, capsule size, clock precision, smoothed ping). The `groq` worker then reviewed the new geometry with the code pasted inline (job `ca706fe3`): **it has no repository file access in this environment** (a first attempt to audit `Docs/PROJECT_AUDIT.md` returned `blocked` for exactly that reason), so the review was done on the pasted source. It found the algorithm sound and raised three points: double precision at Unreal-scale coordinates, a rounding-tolerant tangent test, and an AABB early-out. None was taken - the recorded poses are already `float` (so double arithmetic cannot recover what the recorder discarded), a 60 cm slack is four orders of magnitude above the ~0.01 cm cancellation at 1e5 cm, the tangent case is covered by the same slack, and the AABB out is a performance micro-optimisation with no measurement behind it. Recorded here so the reasoning is not lost.
+- **FILES CHANGED.** Core: `Public/SSLagCompensation.h` (capsule in `FSSPose`, interpolated; `SegmentDistanceSquared`; `SegmentHitsBody`), `Public/SSHitValidation.h` (`RewoundMiss`, `RewoundBodySlackCm`, `Name`), `Private/Tests/SSLagCompensationRuleChecks.h` (new `ShotPath` group), `Private/Tests/SSLagCompensationTests.cpp` (new test). Bridge: `Public/SSLagCompRecorder.h`, `Private/SSLagCompRecorder.cpp` (new), `Public/SSHitValidationSubsystem.h`, `Private/SSHitValidationSubsystem.cpp`. Docs and evidence: `Docs/NETWORK_AUTHORITY_AND_LAG_COMPENSATION.md` (section 10), `Docs/CURRENT_STATE.md` (4.4 and the feature table), `Docs/PROJECT_AUDIT.md` (R-106), `Docs/evidence/s109/lagcomp/` (README, `rules_gpp.txt`, `tests_lagcomp.txt`, `tests_hitvalidation.txt`, `build.txt`), `Docs/CHANGELOG.md`.
+- **TESTING.**
+
+  | Check | Command | Result |
+  |---|---|---|
+  | Build | `Build.bat SouthernSpearEditor Win64 Development "-Project=E:/SouthernSpear/SouthernSpear.uproject" -WaitMutex` | **Result: Succeeded**, exit 0 (`Docs/evidence/s109/lagcomp/build.txt`). The **first attempt failed**: `UEnum::GetValueAsString(How)` on `ESample` (an engine-free enum with no UEnum) gave `error C2280: attempting to reference a deleted function` at `Class.h:3338`; replaced with a local `SampleName` and rebuilt |
+  | Rules outside Unreal | `python Tools/Network/check_lag_comp_rules.py` | exit 0, **39 checks, 0 failure(s)** (26 before plus 13 new; `rules_gpp.txt`) |
+  | Rules in the suite | `UnrealEditor-Cmd ... "-ExecCmds=Automation RunTests SouthernSpear.Core.LagComp;Quit"` | exit 0, **3 `Result={Success}`**, 0 `Result={Fail}`: Rewind, History, **ShotPath** (`tests_lagcomp.txt`) |
+  | Hit-validation rules | the same command with `SouthernSpear.Core.HitValidation` | exit 0, **6 `Result={Success}`**, 0 failures (`tests_hitvalidation.txt`), so the appended reject reason and tolerance field changed nothing |
+  | Architecture guard | `python Tools/validate_architecture.py` | PASS, one accepted SS010 note (R-75) |
+  | Unity names | `python Tools/check_unity_names.py` | PASS, 9 modules |
+  | Docs | `python Tools/validate_project_docs.py` | PASS (run after this entry) |
+
+  **NOT RUN:** any runtime observation - no PIE, no `Net PktLag` or packet loss, no two-client run, no real remote machine, no dedicated server (R-09) - so the recorder has never been seen recording a pawn and the rewind has never been seen accepting an honest shot; the full `SouthernSpear` automation suite (only the two focused groups above; the suite now holds **98** tests by construction, last full run 97 in Session 108 addendum 46); `ss.HitValidation 2` with the new `RewoundMiss`; the recorder's per-frame cost and memory at 16 pawns; per-hit-body poses; explosives (ADR-044 decision 3 rewinds them; that path is untouched).
+- **ASSETS.** None. **RISKS.** **No new ids. R-106 restated, still OPEN:** the second half of it (rewind) now has code, but no run, so an honest shot at 120-250 ms has still not been observed being accepted and a forged impact has not been observed being rejected. The remaining gaps are named in `Docs/NETWORK_AUTHORITY_AND_LAG_COMPENSATION.md` section 10.
+- **DEFECTS FOUND.** (1) The build error above, found by the first build. (2) The `groq` worker cannot read repository files from this environment - a read job it was given failed as `blocked` - which is a limit of the hand-off, not of the project; the second job was given the source inline instead.
+- **NEXT ACTION.** Run it: two-client listen-server PIE on `L_RedGum_01` with `Net PktLag=120`, an honest strafing shot accepted and a forged impact on the pawn's *former* position rejected `RewoundMiss`, `ss.LagComp.Rewind 0` against `1` for the A/B, then restate R-106 with what was observed.
+
+### Session 109 addendum 3 - Lag compensation run at 120 ms: honest shots judged at a rewound pose and accepted (2026-11-02)
+
+- **COMPLETED (the NEXT ACTION of Session 109 addendum 2: "run it").** New harness `Tools/Unreal/pie_lagcomp_check.py`: two-client **ListenServer** play-in-editor on `L_RedGum_01`, one editor process, `Net PktLag 120` on both net drivers, `ss.HitValidation 2` and `ss.LagComp.Rewind 1`. It fires four controlled shots - honest standing, honest strafing, a forged stale claim, and the same claim with the rewind off - and reads the server's own counters (`ss.HitValidation.Report`: shots checked/flagged, and pawn hits judged at a rewound pose with the mean ms, clamped, no-history and bad-input counts) rather than any harness assertion.
+  - **What passed (E5).** The server measured the induced latency itself (`get_ping_in_milliseconds()` = **99, 100, 108 ms**; the harness exits before any shot under 80, so nothing below is at latency by accident). Honest shots were **judged at a rewound pose and accepted**: `judged +1, flagged +0` standing still and `judged +2, flagged +0` with the target strafing, at a **mean rewind of 81-84 ms** (ping/2 + the 30 ms interpolation delay, under the 250 ms cap). The acceptance came through the enforcing mode, not around it.
+  - **What the run measured instead of assuming, and had to be fixed in the harness first.** (1) **Both PIE players are created on the same stable team**, so three early shots at the other player's pawn were rejected `TargetFriendly` before the rewound check could run; Lyra exposes no BlueprintCallable setter (`ULyraTeamSubsystem::ChangeTeamForActor` is plain C++), so the harness drives Lyra's own Exec cheat `SetTeam 2`. (2) The remote client's **view rotation is client-authoritative** - turning its controller on the server is overwritten by the client's replication - so `place_target` turns the client's own controller as well. (3) `HitResult` has no `get_actor()` in editor Python (`to_dict()["hit_actor"]`), `get_pawn_view_location()` is not bound on `SSCharacter`, and an outer `%` on generated editor code eats the inner format specifiers (generated code is concatenated now). (4) A bearing only counts if an honest shot is actually judged as a pawn hit, because the pawns spawn standing in scrub and a Visibility trace reports `InstancedFoliageActor` as a blocker on every bearing.
+  - **What did not pass, stated plainly.** **`RewoundMiss` was never observed rejecting a shot.** The forged stale claim (target moved 8 m in one tick, ring reset by design, client firing in the same editor call at the place it can still see) either named no pawn at all (`judged 0`, the client's trace hit the world) or was caught by **`Obstructed`** first - on the one bearing where the claim did name the pawn, all three shots were judged by the rewind (`judged +3`) and then rejected `Obstructed`, with the sight line crossing foliage. The `ss.LagComp.Rewind 0` A/B was therefore never reached with a judged claim. The harness exits 1, which is the honest result.
+- **DEFECT EXPOSED, NOT FIXED.** `Obstructed` is a **false-reject candidate for an honest shot**: the re-trace starts exactly at the claimed muzzle, so collision there (foliage on Red Gum) counts as an obstruction even though the client's own trace reached the pawn and the rewound body check had already passed it. Three honest shots were rejected this way. Not changed: R-106 already records the checks as unproven in play, and the tolerated distance is a design decision.
+- **FILES CHANGED.** `Tools/Unreal/pie_lagcomp_check.py` (new); `Docs/evidence/s109/lagcomp/README.md`, `Docs/evidence/s109/lagcomp/pie_run.txt` (new); `Docs/PROJECT_AUDIT.md` (R-106 row, appended, status unchanged); `Docs/CURRENT_STATE.md` (4.4 and the feature table); `Docs/CHANGELOG.md` (this entry).
+- **TESTING.**
+
+  | Check | Command | Result |
+  |---|---|---|
+  | Build (before the run) | `Build.bat SouthernSpearEditor Win64 Development "-Project=E:/SouthernSpear/SouthernSpear.uproject" -WaitMutex` | **Result: Succeeded**, exit 0, "target is up to date" (the lag-comp code had already built; nothing was rebuilt for this entry) |
+  | Non-editor guards, run before PIE | `validate_architecture.py`, `check_unity_names.py`, `validate_project_docs.py`, `check_lag_comp_rules.py`, `check_squad_rules.py`, `check_browser_rules.py`, `check_casualty_rules.py` | all **exit 0**: architecture PASS (1 accepted SS010 note, R-75), unity names PASS (9 modules), docs PASS (5 notes), rules 39 / 53 / 38 / 53 checks, 0 failures |
+  | Lag-comp matrix in PIE | `python Tools/Unreal/pie_lagcomp_check.py` | `EXIT=1`. Honest standing `judged +1 flagged +0`; honest strafing `judged +2 flagged +0`; mean rewind 81-84 ms at a measured 99-108 ms round trip. Forged stale claim: `RewoundMiss 0`. `Docs/evidence/s109/lagcomp/pie_run.txt` is the final run (eight bearings, one judged, caught `Obstructed`); the two runs that accepted honest shots are quoted above and their outcome is also in `README.md`. |
+
+  **NOT RUN:** `RewoundMiss` observed rejecting (see above); the `ss.LagComp.Rewind 0` A/B with a judged claim; packet loss (`Net PktLoss`); a real remote machine; a dedicated server (R-09); per-hit-body poses (never recorded); the full `SouthernSpear` automation suite (no code changed here). **Evidence level: E5** for "an honest shot at ~100 ms is judged at a rewound pose and accepted". Nothing in this entry is E7.
+- **ASSETS.** None.
+- **RISKS.** No new ids. **R-106 restated, still OPEN** and still public-multiplayer blocking: acceptance at latency is now observed, but a forged claim has never been rejected by the rewound body check, and no dedicated server exists.
+- **NEXT ACTION.** Close the forgery half of the matrix: make the forged stale claim name the pawn on a bearing the obstruction rule does not answer for - the pragmatic route is a flat, scrub-free placement (a fixed open spot, e.g. the Red Gum lineup ground at `(0, -11600)`, ground-snapped) - then confirm `RewoundMiss` with `ss.LagComp.Rewind 1`, accepted with `0`, and restate R-106.
+
+### Session 109 addendum 4 - The forgery half of the lag-comp matrix: a client lying about the target is rejected `RewoundMiss` (2026-11-04)
+
+- **COMPLETED (the NEXT ACTION of Session 109 addendum 3: "close the forgery half of the matrix").** The matrix now passes end to end in one run (`EXIT=0`, `Docs/evidence/s109/lagcomp/pie_run_addendum4.txt`): two-client **ListenServer** PIE on `L_RedGum_01`, one editor process, `Net PktLag 120`, `ss.HitValidation 2`, `ss.LagComp.Rewind 1`, server-measured round trip **92 ms**.
+  - **Honest, accepted at a rewound pose (E5).** Standing on fixed open ground at `(0, -12200)`: `checked +2, judged +2, flagged +0`, mean rewind **79 ms**. With the target walking: `checked +2, judged +2, flagged +0`, mean **78 ms**. The acceptance came through the enforcing mode, not around it.
+  - **Forged, rejected (E5).** The **client** lied about where the target was: its own copy of the hostile pawn was moved 800 cm sideways, the client was turned onto that copy and fired **in the same editor call**, so replication could not correct it. The server's pawn never moved, so the recorder's history was continuous. `RewoundMiss by B_Hero_ShooterMannequin_C_4 (A88) rejected`; the ability failed to commit (`bIsTargetDataValid=0`); `judged +1, flagged +1`.
+  - **The A/B (E5).** The identical forged claim with `ss.LagComp.Rewind 0` was **accepted** (`flagged +0`, `judged +0`, no `RewoundMiss`), which is what identifies the rewound body check as the rejecting mechanism rather than another rule answering for it.
+  - **Why the previous forgery could not work, recorded so it is not retried.** It moved the **server's** pawn 8 m in one tick. That exceeds the recorder's 200 cm teleport threshold, which resets the ring by design, so `Sample` failed and the shot was counted `NoHistory`, never judged; and the rewind lands ~80 ms back, which on a teleport is still the old place the claim names, so even with history it would have matched. A forgery must leave the recorded history continuous.
+  - **Harness faults found and fixed (three runs).** (1) A client world has **no remote PlayerController**; the target's copy is found as the pawn nearest the server's target position. (2) An aim set at placement is stale after the target walks; the client is re-aimed at its own copy before the strafing shot. (3) An honest shot was rejected `TargetFriendly` against a bot in the line of fire, so `ss.Bots.LobbySize 2` is set before the shots; three AI controllers were still live after 120 s (observed, not investigated). Honest placement also moved from the scanned bearings to the fixed open ground, which is where every claim above runs.
+- **FILES CHANGED.** `Tools/Unreal/pie_lagcomp_check.py` (the matrix was rewritten around the client-copy forgery, open-ground placement and the bot/aim fixes); `Docs/evidence/s109/lagcomp/README.md`, `pie_run_addendum4.txt`, `pie_run_addendum4_first.txt` (new); `Docs/CURRENT_STATE.md` (4.4 and the feature table); `Docs/PROJECT_AUDIT.md` (R-106); `Docs/NETWORK_AUTHORITY_AND_LAG_COMPENSATION.md` (section 10); `Docs/CHANGELOG.md`.
+- **TESTING.**
+
+  | Check | Command | Result |
+  |---|---|---|
+  | Lag-comp matrix in PIE | `python Tools/Unreal/pie_lagcomp_check.py` | **EXIT 0**, `RESULT: PASS - honest still (checked +2 judged +2 flagged +0) \| honest strafing (checked +2 judged +2 flagged +0) \| forged stale RewoundMiss 1 commit blocked 1 \| rewind off judged +0 flagged +0` (`Docs/evidence/s109/lagcomp/pie_run_addendum4.txt`) |
+  | Server log, same run | `Saved/Logs/SouthernSpear.log` | `RewoundMiss: shot by B_Hero_ShooterMannequin_C_4 (A88) rejected`, then `GA_Weapon_Fire_Rifle_Auto_C_1 failed to commit (bIsTargetDataValid=0)`; lag-comp counters `judged +1` with mean 78 ms, `no history 0`, `bad input 0` |
+  | Python syntax of the harness | `python -m py_compile Tools/Unreal/pie_lagcomp_check.py` | exit 0 |
+  | Docs | `python Tools/validate_project_docs.py` | run after this entry |
+
+  **NOT RUN:** packet loss (`Net PktLoss`); a real remote machine; a dedicated server (R-09); per-hit-body poses (still not recorded, so no hit zone is attributable at the rewound time); aliveness judged at the rewound time (still read live); the foliage `Obstructed` false-reject candidate recorded in addendum 3 (unchanged, and this run used clear ground); the full `SouthernSpear` automation suite (no game code changed). **Evidence level: E5** for both directions of ADR-044 step 3 on a listen server in one editor process. Nothing here is E7.
+- **ASSETS.** None.
+- **RISKS.** **No new ids. R-106 restated, still OPEN and still public-multiplayer blocking:** both directions of the rewound body check are now observed on a listen server, but packet loss, a real remote machine, a rewound-time aliveness read and a dedicated server are untested.
+- **DEFECTS FOUND.** (1) The previous forgery could never have produced `RewoundMiss`: a server-side 8 m teleport resets the recorder's ring, and the rewind lands on the old place (found by reading `SSLagCompRecorder::Record` against `FSSLagCompRules::RewindTime`, then confirmed by the first run's `judged 0`). (2) A client world has no remote `PlayerController`, so the harness's victim lookup could not work (found on the second run, `SSFORGE=NOVICTIM`). (3) The aim set at placement is stale after the target walks, so the strafing shot hit nothing (found on the second run as `TargetFriendly`/no pawn). (4) **CORRECTED the same session, after this entry was first written.** The first reading was that `ss.Bots.LobbySize 2` did not remove the three bots within the 120 s wait. `Saved/Logs/SouthernSpear.log` shows it did: `SSBots 5 players for 2: Brumby leaves` at 07:29:36, `SSBots 4 players for 2: Snow leaves` at 07:29:42, `SSBots 3 players for 2: Fitzy leaves` at 07:29:48 - three removals in twelve seconds, the roster behaving as Session 106 observed. The defect is in the harness's `ai_count()`, not in the game: it iterates `AIController` objects and filters by world, and a destroyed controller still answers `GetWorld()` until it is garbage collected, so the count never fell and `clear_bots` sat out its full 120 s limit for nothing. The game code is correct; the harness count is not, and the run was 120 s longer than it needed to be. The matrix's evidence level (E5) is unaffected.
+- **NEXT ACTION.** Run the same matrix under packet loss (`Net PktLoss`), where the stale claim is caused by dropped updates rather than by a moved copy, then restate R-106 with what that observes.
+
+## Session 110 - 2026-11-07 - Priorities restated; six hit-validation defects fixed in source, not yet compiled
+
+- **COMPLETED.** `Docs/NEXT_PRIORITIES.md` gains a dated order block: the producer's order unchanged, split into editor-gated work, release gates and unscheduled work; section 8 is marked superseded. No editor was running and `unreal-mcp` refused the connection, so nothing in the producer's order could move, and no editor was launched. Work went to R-106.
+  - An independent review job reported five defects, but its report came back empty, so `SSHitValidationSubsystem.cpp`, `SSLagCompRecorder.cpp`, both rules headers and the D-11 hook were read directly. **Six defects were found this way; they may not be the same five.**
+  - **(1) Validation bypass.** `if (!Hit || Hit->TraceStart.IsNearlyZero()) continue;` skipped every check for a claim with a zero origin or a target-data type with no hit result. A zero origin now meets the origin check; an entry with no hit result is rejected under the new reason `Malformed`.
+  - **(2) One shot, many hits.** A client could list one pawn repeatedly in one target-data handle and each entry applied damage. `FSSHitValidationRules::ClaimsFitCartridge` caps claims per pawn at `BulletsPerCartridge`, since `WeaponTrace` lists an actor once per bullet.
+  - **(3) Bots had no history.** The recorder walked `PlayerController`s, so bots were never recorded and every claim on one counted `NoHistory`, unjudged. It now walks pawns.
+  - **(4) The ring could fall short of the cap, and old times were judged.** 32 samples at 240 fps span 0.13 s against a 0.25 s cap. Samples are now spaced at least 1/60 s. A time older than the ring read the oldest pose as if it were real, a false `RewoundMiss` after a respawn or teleport; `OlderThanHistory` now counts as no history. A pawn with no collision is left unrecorded for the same reason.
+  - **(5) The rewind was half what it should be.** The shooter's view is one latency old when it fires and the shot takes another to arrive, so the rewind is the round trip. `Ping / 2` became `Ping`, and the parameter was renamed. The engine's value is a round trip (`EPingType::RoundTrip`, `NetConnection.cpp` line 3126 on). The design document's formula was wrong too and is corrected in place.
+  - **(6) `Obstructed` did not match the client's trace.** The re-trace used simple collision while Lyra's `WeaponTrace` uses complex, and any pawn in the line counted as cover. It now uses complex collision, ignores the shooter's attachments, and steps through pawns. This is a **hypothesis** for the foliage false reject in Session 109 addendum 3, untested.
+  - **Not fixed, noted:** D-11's hit-marker loop `static_cast`s every entry to a single-target hit before the result is used, so a forged type is read as the wrong struct even when rejected. It is vendored Lyra and needs a D-11 amendment.
+- **FILES CHANGED.** `Plugins/SouthernSpearCore/.../Public/SSHitValidation.h`, `Public/SSLagCompensation.h`, `Private/Tests/SSHitValidationTests.cpp`, `Private/Tests/SSLagCompensationRuleChecks.h`, `Private/Tests/SSLagCompensationTests.cpp`; `Plugins/SouthernSpearLyraBridge/.../Private/SSHitValidationSubsystem.cpp`, `Private/SSLagCompRecorder.cpp`; `Tools/Unreal/pie_lagcomp_check.py` (a comment); `Docs/NEXT_PRIORITIES.md`, `Docs/CURRENT_STATE.md`, `Docs/NETWORK_AUTHORITY_AND_LAG_COMPENSATION.md`, `Docs/PROJECT_AUDIT.md`, `Docs/CHANGELOG.md`.
+- **TESTING.**
+
+  | Check | Command | Result |
+  |---|---|---|
+  | Lag-comp rules | `python Tools/Network/check_lag_comp_rules.py` | 46 checks, 0 failures (39 before; 7 new in `Recording`) |
+  | Architecture | `python Tools/validate_architecture.py` | PASS with the accepted SS010 note |
+  | Unity names | `python Tools/check_unity_names.py` | PASS, 9 modules |
+
+  **NOT RUN:** the build (no `SouthernSpearEditor` compile of this code, so **E2**); the automation suite, including new tests `SouthernSpear.Core.LagComp.Recording` and `SouthernSpear.Core.HitValidation.Cartridge`; `pie_lagcomp_check.py`, whose earlier E5 figures predate these changes; packet loss; a real remote machine; a dedicated server (R-09). Nothing here is E7.
+- **ASSETS.** None.
+- **RISKS.** No new ids. R-106 restated and still OPEN.
+- **DEFECTS FOUND.** The six above, by reading the code. Also: Cortex `job_result` and `job_output` returned empty text for review job `72a1d973` and spot-check job `3315ae1a`, so their findings could not be read; the spot-check's reported map failure lists were not re-derived here.
+- **NEXT ACTION.** Compile `SouthernSpearEditor` and run the full `SouthernSpear` automation suite on this change.
+
+## Session 111 - 2026-11-08 - Three more forged-shot paths closed in source; packaging questions answered; compile still owed
+
+- **COMPLETED.** Editor still offline (`unreal-mcp` refused the connection) and `.cortex/allowed-commands.json` still holds neither `Build.bat` nor the suite, so nothing in the producer's order moved and Session 110's next action could not run. Session 110's uncompiled diff was re-read against Lyra's `WeaponTrace` and `TraceBulletsInCartridge`.
+  - **(1) One shot could name every pawn in view.** Session 110's cap counted claims per pawn, so a rifle shot could list eight different pawns once each. Pawns block the weapon channel and D-09 stops at a pawn, so an honest bullet reaches one. The cap now counts all pawn claims in the shot.
+  - **(2) A pawn claim with no impact skipped line of sight.** With `bBlockingHit` false, the body check used `TraceEnd` while the obstruction check used the client's `ImpactPoint`, which could sit beside the muzzle. That named a pawn through a wall and passed. `CheckShot` now rejects it as `Malformed`.
+  - **(3) The direction check read a different field from the other checks.** A trace end ahead excused an impact behind. `MakeClaim` takes the direction from the impact when there is one.
+  - **(4) D-11's hit-marker cast,** noted but left by Session 110, now checks the struct type first (`Docs/LYRA_ADOPTION.md` D-11 amended).
+  - **Packaging questions, by inspection (E1).** `T_SS_Icon_None` and `T_SS_Icon_Pistol` are a runtime lookup by weapon name (`SSPlayerHudWidget.cpp` line 401) that collapses the widget, so they do not block a build. The icon folder also has no R1, SVD or PKM file; the in-game result was not observed. Vibe3D, AIAssistant and all 21 AllToolsets plugins declare editor-only modules. AdaptivePathfindingSystem is a Runtime module with no reference in SS source or config; content references were not checked.
+- **FILES CHANGED.** `Plugins/SouthernSpearCore/.../Public/SSHitValidation.h`, `Private/Tests/SSHitValidationTests.cpp`; `Plugins/SouthernSpearLyraBridge/.../Private/SSHitValidationSubsystem.cpp`; `Source/LyraGame/Weapons/LyraGameplayAbility_RangedWeapon.cpp` (D-11); `Docs/LYRA_ADOPTION.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CURRENT_STATE.md`, `Docs/PROJECT_AUDIT.md`, `Docs/CHANGELOG.md`. All uncommitted, on top of Session 110's uncommitted work.
+- **TESTING.** `python Tools/Network/check_lag_comp_rules.py`: 46 checks, 0 failures (does not cover the rules changed here). `python Tools/validate_architecture.py`: PASS with the accepted SS010 note. `python Tools/check_unity_names.py`: PASS, 9 modules. **NOT RUN:** the build, so this is **E2**; the automation suite, including the extended `SouthernSpear.Core.HitValidation.Cartridge`; `pie_lagcomp_check.py`; any forged-shot run of the three new paths; packet loss; a real remote machine; a dedicated server (R-09). The false-reject cost of (1) and (2) on honest fire is unmeasured; log-only mode will count them. Nothing here is E7.
+- **ASSETS.** None.
+- **RISKS.** **R-132 new:** with `ss.Ballistics 1`, a hit on a later path leg reports that leg's start, which would fail the origin check. R-106 restated, still OPEN.
+- **DEFECTS FOUND.** The four above and R-132, by reading the code. `CURRENT_STATE` named Session 104 addendum 71 as the last packaged run; addendum 99 is later (corrected). Cortex `job_result` and `job_output` still return empty text for jobs `72a1d973` and `3315ae1a`, so the independent review's five findings remain unread.
+- **NEXT ACTION.** Compile `SouthernSpearEditor` and run the full `SouthernSpear` automation suite on Sessions 110 and 111.
+
+## Session 112 - 2026-11-07 - Documentation detail pass: Australian flavour, America's Army 2, and a Crash-class map proposal
+
+- **COMPLETED.** Documentation only; no code, asset, level, script or build change. The producer asked for four things in one pass: review the next priorities, review the rest of the documentation, add detail to `Docs/NEXT_PRIORITIES.md`, and include a new map inspired by CoD4's Crash, Royal Australian Regiment flavour research, and a study of *America's Army 2* as the game being emulated.
+  - **Read for the review:** `Docs/CURRENT_STATE.md`, `Docs/GAME_DESIGN_DOCUMENT.md`, `Docs/COMBAT_FEEL_REVIEW.md`, `Docs/MAP_REVIEW_METHOD.md`, `Docs/MAPS_REDGUM.md`, `Docs/MAPS_PLAYABILITY_AUDIT.md`, `Docs/SS_NEXT_PRIORITIES_AGENT_PROMPT.md`, `Docs/DOC_GOVERNANCE.json`, `Tools/validate_project_docs.py`, the image READMEs and the current `NEXT_PRIORITIES` status blocks.
+  - **New reference library (`Docs/reference/`):** an index with the reference-only rules; a sourced RAR study (formation, motto, 3 RAR "Old Faithful", Kapyong and Maryang San, the section's two four-person fire teams, slouch-hat context, kit and silhouette, radio language, boundary rules) with a review of five licence-cleared photographs; an *America's Army 2* design anatomy (one life, training gate, honour, ROE, wound model, viewer-relative presentation, map philosophy) compared with what Southern Spear already has; and a Crash-class map study with an original layout proposal, coordinate table, acceptance gates and build order.
+  - **Five photographs downloaded, cleared and recorded** in `Docs/reference/images/SOURCES.md` (four public domain, one CC BY 2.0). **Reference only; never game assets.** Two original SVG diagrams drawn for the project: the Crash design idea and the Brolga blockout.
+  - **`Docs/NEXT_PRIORITIES.md`:** a new header pointer and three new sections. §11 turns "Australian-inspired" into decisions (section structure, callsigns, headwear context, weapon personality, voice, ambience, town dressing) and states the badge/motto/battle-honour boundary. §12 records AA2's design anatomy, what the project already shares (ADR-017, ADR-031, ADR-034, ADR-040), what is worth considering and what must not be copied. §13 proposes **M-011 Brolga**, a 180 × 140 m Crash-class map in a fictional Australian country town, gated behind the three maps being finalised and explicit producer authorisation; only a paper pass and blockout are recommended now.
+  - **Name decision:** the new map is **Brolga**, not Ironbark. Ironbark is already an unbuilt Phase 4 name in `Docs/ORIGINAL_BRIEF.md` and was removed from the public roadmap because no such map exists; reusing it would repeat that error.
+- **FILES CHANGED.** `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md`; new: `Docs/reference/README.md`, `Docs/reference/ROYAL_AUSTRALIAN_REGIMENT_REFERENCE.md`, `Docs/reference/AMERICAS_ARMY_2_STUDY.md`, `Docs/reference/CRASH_CLASS_MAP_STUDY.md`, `Docs/reference/images/SOURCES.md`, five `.jpg` files under `Docs/reference/images/`, two `.svg` files under `Docs/reference/diagrams/`, and two API metadata `.json` records. All uncommitted.
+- **TESTING.** `python Tools/validate_project_docs.py`: **PASS**, 0 violations, 5 known notes (exit 0). `git diff --check` on the edited and new documentation: clean (exit 0). Both SVGs parsed as well-formed XML (exit 0). **NOT RUN:** the editor, the build, the automation suite, any map or nav work, any rendered capture. This session's claims are **E1** (documents and photographs inspected) and **E0** (every design proposal).
+- **ASSETS.** Reference photographs are recorded, not registered as game assets: four public domain (US Government / AWM) and one CC BY 2.0 (`isafmedia`). Diagrams are original. No asset was imported, cooked or referenced from game code.
+- **RISKS.** No new register row. §13 records its own risks in prose (scope against the three finalising maps, roof camping, central-objective lethality, navigation, IP proximity). R-82 remains the attended-bake constraint if the map is built. No game behaviour or balance value was changed.
+- **DEFECTS FOUND.** None in code; nothing was run. Two documentation traps found and avoided: "Ironbark" is an existing unbuilt roadmap name, and a `Docs/MAPS_*.md` file name would fail the map-coverage validator unless a level exists, so the study lives under `Docs/reference/` instead.
+- **NEXT ACTION.** The producer's decision on §13: authorise the Brolga paper pass and blockout as a parallel task, or park the map until Red Gum, Wandarra and Saltbush are locked.
+
+## Session 113 - 2026-11-07 - Brolga blockout: spec, Blender generator and headless verifier
+
+- **COMPLETED.** Built the Brolga blockout pipeline the producer asked for, and ran it. Documentation only plus new tools; no Unreal level, no game code, no registered map.
+  - **`Tools/Common/brolga_spec.py`** (pure Python, no bpy): the authoritative layout, 24 structures, 3 objectives, 2 deployments × 8 starts, 4 roofs, 14 hard / 42 soft cover, lanes, the crater ground function, and `validate_spec()`.
+  - **`Tools/Blender/brolga_blockout.py`**: hollow buildings with door gaps, storey slabs, stairs, parapets, verandah, ladders, gantry, compound walls and screens, a real crater, fuselage and debris, 56 cover props, lane guides and 26 markers. Exports `.blend`, `.fbx` (ground/town/crash/cover only), layout CSV, cover CSV and a report JSON.
+  - **`Tools/Blender/verify_brolga.py`**: spec and export checks with a 3D segment-vs-box line-of-sight proxy. `--spec-only` runs before the blockout exists. It refuses to claim navigation, PIE, bot, look or performance.
+  - **Run:** Blender 5.2.3 LTS headless, 363 objects, 41,862 faces; layout 26 rows, cover 56 rows; outputs in `Content/Art/Blockout/`. Full verifier: **ALL CHECKS PASSED** — 24 structures, 0/64 spawn pairs exposed, 0 roofs seeing a spawn, 0.00 % walk parity at A/B/C, cutting gap 14.0 m, longest clear run 11.9 m, crash visible from 3 of 4 approaches.
+  - **Four geometry faults found by the verifier and fixed in geometry, not by weakening a check:** (1) the roof test started at the roof centre, where the roof slab blocks every downward line, so it passed with no parapets at all — it now casts from the roof edge nearest the target; (2) a 35 m cover gap at objective A, closed by the goods-yard flatbed; (3) a 21 m gap between the flatbed and the next cutting piece, closed by a sandbag position; (4) pedestrian-gap sightlines let the bakery roof and workshop gantry see a spawn, closed by moving the gaps to opposite ends and adding dog-leg return walls. Compound walls also went 4.2 → 4.6 m to close a 4.26 m bakery-roof line.
+  - **Layout fitted to the geometry:** objective A (0,−44), C (0,42), goods shed (−24,−50) 20×9, grandstand (0,58) 20×6, container wall (58,−20) 12×6, spawn anchors ±84 inside walled compounds. The study and priorities are reconciled to these; the design principles are unchanged.
+  - **New:** `Docs/reference/BROLGA_BLOCKOUT_SPEC.md` and a three-quarter greybox render at `Docs/reference/diagrams/brolga-blockout-render.png` (the first top-down Workbench pass rendered every object the same grey and was discarded).
+- **FILES CHANGED.** New `Tools/Common/brolga_spec.py`, `Tools/Blender/brolga_blockout.py`, `Tools/Blender/verify_brolga.py`; generated `Content/Art/Blockout/SS_MAP_Brolga_01_HI.blend`, `.fbx`, `_Layout.csv`, `_Cover.csv`, `_Report.json`; `Docs/reference/BROLGA_BLOCKOUT_SPEC.md`, `Docs/reference/diagrams/brolga-blockout-render.png`; amended `Docs/reference/README.md`, `Docs/reference/CRASH_CLASS_MAP_STUDY.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md`. All uncommitted.
+- **TESTING.** `python Tools/Common/brolga_spec.py`: SPEC OK. `python Tools/Blender/verify_brolga.py --spec-only`: all spec checks passed. Blender headless generator: exit 0, 363 objects, 41,862 faces, 26 markers, 56 cover rows. `python Tools/Blender/verify_brolga.py`: **ALL CHECKS PASSED**, including the exported CSV/report agreement. `python Tools/validate_project_docs.py`: **PASS**, 0 violations, 5 known notes. **NOT RUN:** any Unreal import, navmesh bake, PIE session, bot round, weapon test, performance capture or visual art review. The render is a geometry sanity check, not a playability or look test.
+- **ASSETS.** The `.blend` and `.fbx` are generated greybox blockout, not game assets, not registered, and not referenced by code or config. The render is a review image. No third-party asset was added.
+- **RISKS.** No new register row. R-82 (attended nav bake) still gates any real map; the blockout does not satisfy it. The E0 status and the producer decision in `NEXT_PRIORITIES.md` §13 are unchanged.
+- **DEFECTS FOUND.** The four geometry faults above, all fixed and re-verified. The verifier's first run also caught a wrong structure count in its own assertion (26 vs 22), corrected to the actual 24 after the compound walls and return walls were added.
+- **NEXT ACTION.** The producer's decision: authorise an Unreal import and audit, or park M-011 until Red Gum, Wandarra and Saltbush are locked. If authorised, import the FBX, build objectives/spawns from the layout CSV, and book the attended nav bake (R-82).
+
+## Session 114 - 2026-11-08 - Brolga crash site: S-70A wreck and persistent smoke test
+
+- **COMPLETED.** Answered the producer's crash-site question with the ADFRC pack's **S70AWreck**, built a scratch Unreal test level, and verified the wreck plus a persistent smoke plume in PIE. No Brolga map, navmesh, objective, spawn or game code was created; the map remains E0 and unauthorised.
+  - **Asset choice:** the pack has both `S70A.fbx` (clean) and `S70AWreck.fbx` (genuine destroyed airframe). The wreck is the right model: crushed nose, torn cabin, no main rotor, tail intact. L-0021 covers use in Southern Spear. The source has eight LODs plus shadow/fire/land-contact meshes; only LOD0 `Resolution 1` is used.
+  - **Prep and import:** Blender single-mesh export 17,113 verts / 11,041 polys to `Content/Art/Blockout/SM_Brolga_S70Wreck.fbx` (3.57 × 15.08 × 4.55 m). Unreal import `SM_Brolga_S70Wreck` (12,505 tris), texture `T_Brolga_S70_Fuselage` (4096 px `uh60m_fuselage_co.png`), material `MI_Brolga_S70Wreck` parented to `M_SS_ScanPBR` (tinted; roughness 0.90, metalness 0.16).
+  - **Test level:** `/Game/Maps/L_Test_BrolgaCrash`; 10 labelled actors. Wreck at Brolga origin, yaw −25°, z 198.2 cm, roll 5°, pitch 3°. Flat ground, sun, sky atmosphere, sky light, fog, post-process, review camera and PlayerStart; no Brolga geometry.
+  - **Smoke:** native `Emitter` + `P_Smoke_A`, scale 2.4, at z 408.2 cm, auto-activate. It survived 2 s, 6 s, 12 s and a full rebuild in PIE. The pack's `Spawn_Particle` Blueprint did not emit in PIE; the native actor is the verified path. This corrects the assumption in the earlier Ravenshoe dressing note.
+  - **Repeatable build:** `Tools/Unreal/build_brolga_crash_test.py`; capture `Docs/reference/diagrams/brolga-crash-test.png` and `Content/Art/Blockout/_Brolga_Crash_Test.png`.
+  - **Fiction caveat:** the model carries ADF camouflage and markings; Brolga's current crash is MAF. The geometry is usable, but the markings need a repaint or an explicit fiction change before dressing.
+- **FILES CHANGED.** New `Tools/Unreal/build_brolga_crash_test.py`, `Content/Art/Blockout/SM_Brolga_S70Wreck.fbx`, `Content/Art/Blockout/_Brolga_Crash_Test.png`, `Docs/reference/diagrams/brolga-crash-test.png`; amended `Docs/reference/BROLGA_BLOCKOUT_SPEC.md`, `Docs/reference/CRASH_CLASS_MAP_STUDY.md`, `Docs/reference/README.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md`, `Docs/DOC_GOVERNANCE.json`. Unreal assets imported into `/Game/Art/Brolga/` and `/Game/Maps/L_Test_BrolgaCrash` are editor content, not tracked source. All uncommitted.
+- **TESTING.** PIE via `editor_play_simulate`: plume visible at 2 s, 6 s and 12 s; rebuilt level re-verified; editor save clean; 10 test actors; no dirty map packages. `python Tools/validate_project_docs.py`: **PASS**, 0 violations, 5 known notes; `git diff --check`: clean. `Docs/DOC_GOVERNANCE.json` lists the scene under `maps.non_gameplay_levels`, not `maps.entries`.
+- **ASSETS.** ADFRC S-70A wreck under L-0021 (`Content/Sourced/ADFRC/LICENSE.md`), imported as a project asset; the 4096 texture is used at full size for the test and should be reviewed/downscaled for the map. No CoD asset, no new registered map, no game code or gameplay config reference.
+- **RISKS.** No new register row. The scratch level could be mistaken for the Brolga map: it is labelled `L_Test_BrolgaCrash` and documented as a review scene. The ADF markings/MAF fiction mismatch is the open art decision. R-82 still gates any real Brolga map.
+- **NEXT ACTION.** Producer decision on M-011 unchanged. If authorised, build the Brolga level, replace the proxy fuselage with this wreck and carry over the native `Emitter`; repaint or resolve the ADF/MAF fiction first.
+
+## Session 115 - 2026-11-08 - R-106 compiles and passes 100 tests; decision 7 briefed; five lag-comp runs; A88 baseline blocked
+
+### COMPLETED
+
+The R-106 work left uncompiled since Sessions 110 and 111 was built and tested. The editor target compiled with exit 0 (**E3**), and the full `SouthernSpear` automation suite reported **100 of 100 `Result={Success}`** (Cortex job `f0fb4f47`, **E4**). This is the first compile and suite result recorded for this hit-validation change; it says nothing about behaviour in play.
+
+**Producer decision 7, brief only.** The brief (Cortex job `98f6ce75`) recommends **Option A**: author the bullpup reload starting from `Content/Animations`' `AUGReloadMerged_Anim` with the existing retargeter `RTG_AUG_to_FPRifle`. Read-only inspection of the clip (Cortex job `46548094`, **E1**) recorded 2.183 s, 132 frames at 60 fps, no animation notifies, no magazine bone, and a retargeter whose Weapon chain maps `handobject_r` only. In weapon-local space the left hand never travels behind the grip, so the motion is a generic conventional-rifle reload, not a bullpup one, and it is a weak starting point for the A88. The note is `Docs/evidence/s115/aug/README.md`. No option was chosen and no asset was created.
+
+**Lag compensation, five PIE runs.** `Tools/Unreal/pie_lagcomp_check.py` was run five times (Cortex jobs `66582bc0`, `adfbfe87`, `b7ab1250`, `ea022697`, `18b56e73`). The honest still shot, the honest strafe shot and the rewind-disabled case all pass. The forged stale shot is never judged, because the server receives no pawn claim for it. Two candidate causes were ruled out: simulation-proxy mesh smoothing, since the mesh follows the capsule, and a copy buried in the ground, corrected in Cortex job `01338d1b`, which still judged 0. The fifth run's weapon-trace diagnostic errored because this Python build has no `TRACE_TYPE_QUERY4`; its log is `Docs/evidence/s115/lagcomp/pie_lagcomp_check_run5_18b56e73.log`. R-106 remains open and this line of work is paused for the producer's decision.
+
+**A88 baseline attempt failed.** The first-person baseline capture (Cortex job `e9474008`) returned `CAPTURE_FAILED` with the editor window minimised, so no baseline frame exists. A job also left map `L_Test_BrolgaCrash` dirty and unsaved; nothing was saved by this session.
+
+### FILES CHANGED
+
+Evidence added: `Docs/evidence/s115/aug/README.md` and its `manifest.json`; `Docs/evidence/s115/lagcomp/pie_lagcomp_check_run5_18b56e73.log`. `Tools/Unreal/pie_lagcomp_check.py` was run, and the working tree holds uncommitted changes to it and to the R-106 sources from Sessions 110 and 111; this session claims neither authorship nor a commit of those. `Docs/CHANGELOG.md`. All uncommitted.
+
+### TESTING
+
+`Build.bat SouthernSpearEditor Win64 Development`: exit 0 (**E3**), Cortex job `f0fb4f47`. Automation suite, full `SouthernSpear` set: 100 of 100 `Result={Success}` (**E4**), same job. `pie_lagcomp_check.py` five times in PIE: honest still, honest strafe and rewind-off pass; the forged stale shot is not judged (**E5** for what ran, and this is not E7 - no second machine and no network emulation). **NOT RUN:** a forged-shot rejection with a pawn claim reaching the server; packet loss; a real remote client; a dedicated server (R-09); any A88 or AUG animation capture; the retargeted preview on the finger arms. No animation claim here is E6 and nothing is E7 or E8.
+
+### ASSETS
+
+None. The AUG clip was inspected only; no asset was created, imported or saved.
+
+### RISKS
+
+None new; R-101, R-104, R-106 remain open.
+
+### DEFECTS FOUND
+
+The forged stale shot is never judged at all: the server receives no pawn claim, so the case proves nothing about forgery rejection (found by reading the five run outputs). The fifth run's weapon-trace diagnostic errored on a missing `TRACE_TYPE_QUERY4` (found in its log). The A88 baseline capture failed with `CAPTURE_FAILED` because the editor window was minimised (found in the job result). `L_Test_BrolgaCrash` was left dirty and unsaved by a job (found by reading the editor state).
+
+### NEXT ACTION
+
+Re-take the A88 first-person baseline in PIE with the editor window restored.
+
+## Session 116 - 2026-11-09 - A88 baseline in PIE: the lower-out reload stopgap seen; no grip hand at idle; the AUG clip played
+
+### COMPLETED
+
+The A88 baseline was captured in Play-in-Editor over MCP (Cortex job `068608da`), on `/Game/Maps/L_MarringaPoint_01`, FOV 90, standing, pawn at (-300, -19700, 109035) with yaw 37.6. Produced: a first-person idle frame, first-person reload frames at t = 0.314 s, 0.627 s and 1.128 s, a first-person reload-end frame at t = 2.657 s, and one third-person frame of the moving bot `_3`. These frames are **E6**, and none was reviewed for acceptance.
+
+**The reload stopgap, seen in the captures.** During the A88 first-person reload the weapon and both arms leave the view entirely from about 0.3 s to at least 1.1 s, so no magazine-out frame exists at all. This is **not a new defect**: it is the producer-chosen stopgap from Session 106 addendum 38. The A88 and A88G rows set `bReloadLowerOut=True` in `[/Script/SouthernSpearLyraBridge.SSFirstPersonSettings]` (`Config/DefaultGame.ini`), so the arms rig plays the Idle clip and dips out of view (cvars `ss.FP.LowerOutRotation "-40 15 30"` and `ss.FP.LowerOutOffset "-8 6 -38"`, `SSFirstPersonSubsystem.cpp` around lines 496-510). The captures confirm the stopgap behaves as designed (**E6**); the A88 reload itself remains unfinished (R-101, R-104). Separately, in the idle frame only a sleeve is visible in the bottom-left corner, with no hand on the grip. The third-person mid-reload frame was not captured, because the bot's reload ability activation returned `False`.
+
+A runtime follow-up (Cortex job `7071123f`) then tested that hypothesis and disproved it. At idle the hand-IK reach guard **passes**: the upper arm to the raw `LeftHandGrip` socket measures 48.66 cm against an `ArmLength` of 51.80 cm and a `MaxReachFactor` of 1.05, a guard limit of 54.39 cm and a ratio of 0.895. The `Grip`, `Muzzle` and `RightHandGrip` sockets all exist, the `DisableLHandIK` curve is 0 and no suppressing montage runs. Toggling `ss.HandIK` changes the left arm pose, so the solve does run. With `ss.HandIK 1` the `LeftHand` bone ends 12.26 cm from the raw socket and the forearm leaves the frame; with `ss.HandIK 0`, on the raw clip, it is 8.37 cm away and a forearm shows. A skipped solve is therefore not the cause, and where the solved hand lands is not diagnosed. These are **E5** numbers with two **E6** captures, neither reviewed for acceptance.
+
+A read-only code diagnosis (Cortex job `aaa5f2d6`, **E1**, its numbers matched to that **E5** reading) then placed the hand: the solved left hand lands exactly on its IK target. That target is the `LeftHandGrip` socket plus the `GripNudgeCm` row `A88@SK_FP_Arms_Rifle_Skeleton` = (Forward=-12.1, Right=1.9, Up=-0.6) in `[/Script/SouthernSpearLyraBridge.SSHandIKMeshComponent]` of `Config/DefaultGame.ini`, which is 12.263 cm long and so is exactly the measured 12.26 cm hand-to-socket distance. The nudge is by design, not error: those rows come from the Session 104 addendum 74 fit against the A88 mesh surface (`Tools/Unreal/fit_left_hand_hold.py`), which moved the wrist off the raw socket onto the handguard. The code is `SSHandIKMeshComponent.cpp` around lines 590-592 (`ApplyGripNudge`) and 770 (`Target = GripInAttach * AttachCS`), and the reach clamp, an alpha below 1 and a frame error are each ruled out as an explanation of an offset this size. Why the solved forearm lies outside the first-person view at idle is therefore a question about the fitted hold target and the camera, for the producer's review, and not a solver failure. The confirming check was suggested but **not run**: set that row to (0,0,0) in PIE and re-read the hand-to-socket distance, which should fall to about 0.
+
+The AUG clip was then played for real in PIE on a temporary `SkeletalMeshActor`, sampled at 0.0, 0.162, 0.541, 1.061, 1.223, 1.749, 1.942 and 2.183 s; the 1.5 s target was missed. The retargeted preview on the first-person arms was not run. Limits found in this build's Python: no `WidgetBlueprintLibrary`, no `begin_deferred_actor_spawn_from_class`, no `add_component_by_class`, no `register_component`, and `SkeletalMeshComponent.set_position` has no effect. Nothing was saved; PIE was ended and the map read back clean.
+
+The active weapon material review (Cortex job `d074f8f7`, `NEXT_PRIORITIES` A4) was then done in the open editor over MCP for 8 of the 9 loadout weapons (A88, A88G, A89, MAG58, A4, A416, A25, A9). Asset reads (**E1**) give 234 table rows covering mesh, material instance, parent and each texture parameter with its bound path, compression and sRGB. First-person idle PIE captures (**E6**) of all eight were taken on `L_MarringaPoint_01` at FOV 90; no third-person frames were taken. A417 has a first-person settings row but no mesh, actor or item assets, so it has no rows. The A89 view model idles on `SM_A89_NoMag`. The gaps recorded in `Docs/evidence/s116/materials/README.md` are: 46 rows (18 material instances) are colour-only on `M_SS_FlatPBR` with no normal, roughness or AO, including body parts; optic glass uses the master `M_SS_OpticGlass` directly on 18 rows; `MI_A88G_adfrc_dpp_ret_ca`, `MI_A4_adrc_acog_ret_ca`, `MI_A416_adrc_acog_ret_ca` and `MI_A89_mk48_mod_0_camo_co` leave normal, SMDI and AO at the master defaults; no roughness or metallic map exists anywhere, so gloss comes only from the packed SMDI map with Roughness 0.55 and Metallic 0 as constants (15 rows Metallic 0.2, 6 rows `UseSMDI` 0); and `WeaponBrightness` is 2.2 by default, 4.0 on 18 rows and 1.6 on 3, a hand-tuned gain for dark colour maps. Texture flags are clean, no texture sits in the wrong slot by name, and first- and third-person materials are identical per slot. No acceptance verdict is given, and the fix route is the producer's choice. PIE was ended, no package is dirty and nothing was saved.
+
+The weapon VFX check (`NEXT_PRIORITIES` A5) was run in PIE on `L_MarringaPoint_01` over MCP (Cortex job `6d80cef8`, 11 captures, **E6**, not reviewed for acceptance), with the asset and code read done afterwards (Cortex job `842b1fa7`, **E1**). At slomo 0.001 to 0.03 the A88 was fired at dirt/landscape, rock and the metal Bushmaster vehicle, and the A4 at the Bushmaster. Seen: muzzle flash and muzzle light, tracer, muzzle smoke, casings, and a small generic dust puff or spark at the impact. Not seen: any impact decal on any surface. Every surface read reported `DefaultPhysicalMaterial` (the Bushmaster's was not read), and the `GCN_Weapon_Rifle_Fire` class default object has an empty burst particle, no sound and no decal. Not captured: the A4 on dirt and rock, concrete, impact sound, real speed and third person. The read found that the visual impacts come from Lyra's `/Game/Weapons/B_Weapon`, which spawns `/Game/Effects/Blueprints/B_WeaponImpacts` (Niagara data channel `/Game/Effects/DataChannels/ImpactDataChannel`, systems bucketed per `EPhysicalSurface`, with only `NS_ImpactConcrete` and `NS_ImpactGlass` referenced) and `B_WeaponDecals` (`NS_ImpactDecals`); `GCN_Weapon_Impact` carries audio, shake and haptics only. The project adds dust through `USSImpactDustSubsystem` from `ASSCharacter::HandleGameplayCue` (`SSCharacter.cpp` around line 445). `Config/DefaultEngine.ini` defines only SurfaceType1 Character, SurfaceType2 Concrete and SurfaceType3 Glass. Physical materials exist (`PM_Character`, `PM_Concrete`, `PM_Glass`, `PM_SS_Head/Limb/Torso`, and `PM_MW_*` referenced by the MW landscape master) but none reached the traced surfaces. The most likely cause is that every hit is `SurfaceType_Default`, which has no impact bucket, so every surface gets the same fallback and no decal. **Not verified:** the Default bucket's contents, and whether `B_WeaponDecals` draws at all at runtime. The fix route is the producer's call and was not done: add surface types (dirt, rock, metal, wood), physical materials on the landscape, rock and vehicle materials, and matching buckets in `B_WeaponImpacts` and `B_WeaponDecals`. Vendored Lyra assets need an ADR and a `Docs/LYRA_ADOPTION.md` entry before modification. PIE was ended, cvars were restored and no package is dirty.
+
+The R-106 lag-compensation check was then run to a passing result in two-client ListenServer PIE on Red Gum, at about 150 ms measured latency (**E7**, listen server in PIE only). Run 5 (Session 115) had failed its weapon-trace diagnostic with `type object 'TraceTypeQuery' has no attribute 'TRACE_TYPE_QUERY4'`, because Unreal Python names that enum member after the custom channel; Cortex job `613d3301` made the diagnostic in `Tools/Unreal/pie_lagcomp_check.py` resolve it at runtime, and run 7 printed `SSFORGE_WTT=<TraceTypeQuery.ECC_LYRA_TRACE_CHANNEL_WEAPON: 3>`. Run 6 (Cortex job `805f7811`, log `Docs/evidence/s115/lagcomp/pie_lagcomp_check_run6.log`, exit 1, `RESULT: FAIL`) judged and accepted the honest shots, but judged the forged shot 0 in both passes. The cause was in the harness and not the game: the client's camera still had yaw 90 at fire time (`camrot=(0,90)`), and Lyra's weapon trace from the camera hit `Landscape_1`, because the control rotation was set in the same editor call as the fire and the PlayerCameraManager refreshes its point of view only on tick. Cortex job `7aaba36a` split the forged step into two editor calls (aim, wait 0.4 s, then move the client's copy and fire) and relays the `SSFORGE_WTT` line. Run 7 (Cortex job `e81f5e2e`) then printed `RESULT: PASS - honest still (checked +2 judged +2 flagged +0) | honest strafing (checked +2 judged +2 flagged +0) | forged stale RewoundMiss 2 commit blocked 2 | rewind off judged +0 flagged +0`. In the forged pass the camera was at `camrot=(-5,123)` and the weapon trace hit `B_Hero_ShooterMannequin_C_4`. The full stdout was not saved, because the worker's Write tool was disabled, and the exit code was not printed; the verbatim excerpt is at `Docs/evidence/s115/lagcomp/pie_lagcomp_check_run7_excerpt.log`. This is not a dedicated server (R-09 is open), not a public multiplayer readiness claim, and run 7 was not run under packet loss (packet loss was then run once, at 5%, in run 8 below). R-106 stays open, and enforcement stays off by default.
+
+Run 8 (2026-11-09, Cortex job `e0ea1745`) ran the same two-client ListenServer PIE matrix as run 7 with `Net PktLoss 5` set beside `Net PktLag 120` on both net drivers (**E7**, listen server in PIE only), using `Tools/Unreal/run_pie_checks.cmd /Game/Maps/L_RedGum_01 5`. The packet-loss argument (optional argv[2], 0-50, default 0) was added to `Tools/Unreal/pie_lagcomp_check.py` by Cortex job `3517ad58`. It exited 0 with a server-measured round trip of 107 ms and printed `RESULT: PASS - pktloss=5 | honest still (checked +2 judged +2 flagged +0) | honest strafing (checked +2 judged +2 flagged +0) | forged stale RewoundMiss 2 commit blocked 2 | rewind off judged +0 flagged +0`. No shot was lost and there was no Traceback. The full stdout was not saved, because the worker had no Write tool; the verbatim excerpt is at `Docs/evidence/s115/lagcomp/pie_lagcomp_check_run8_pktloss5_excerpt.log`. This is one run at 5% loss, a small sample, on a listen server in PIE only: not a dedicated server (R-09 is open) and not a public multiplayer readiness claim. R-106 stays open and enforcement stays off by default.
+
+### FILES CHANGED
+
+`Docs/evidence/s115/lagcomp/pie_lagcomp_check_run6.log` and `Docs/evidence/s115/lagcomp/pie_lagcomp_check_run7_excerpt.log` (run 6 log and run 7 verbatim excerpt); `Docs/evidence/s115/lagcomp/pie_lagcomp_check_run8_pktloss5_excerpt.log` (run 8 verbatim excerpt); `Tools/Unreal/pie_lagcomp_check.py` (Cortex jobs `613d3301` and `7aaba36a`: the trace-channel enum resolved at runtime, and the forged step split into two editor calls; Cortex job `3517ad58`: the optional packet-loss argument); `Docs/evidence/s116/vfx/` (`README.md` with 11 PNGs); `Docs/evidence/s116/materials/` (`README.md`, `materials.csv`, `_raw.json`, `_gaps.json` and `fp_idle_<NAME>.png` for the eight weapons); `Docs/evidence/s116/baseline/README.md` with six PNGs; `Docs/evidence/s116/aug/README.md` with eight PNGs; `Docs/evidence/s116/handik/README.md` with `fp_idle_handik_on_debug1.png` and `fp_idle_handik_off_ssHandIK0.png`; `Docs/CHANGELOG.md`. No asset, map or source file was saved or edited, and the editor was left with no dirty map or content package.
+
+### TESTING
+
+PIE over MCP with `capture_image source=game`: six baseline frames and eight AUG frames as listed above (**E6** for the frames produced, not reviewed for acceptance). The hand-IK run read the live components and bone positions over MCP Python for the reach and socket numbers (**E5**) and toggled `ss.HandIK` for the comparison, then restored it; the `ss.HandIK.Debug` output never reached a readable log, so Alpha was not read directly, and `r.MotionBlurQuality` was set back to 4 on the assumption that 4 is the default. PIE was ended with no dirty packages. **NOT RUN:** the retargeted preview on `SK_FP_Arms_Rifle`; a third-person mid-reload frame; socket inspection in the baseline session; any acceptance review of pose or timing; any measurement of real-time reload duration, since the captures came from a slow-motion run. Nothing here is E7 or E8. The weapon material review used MCP asset reads (**E1**) and eight first-person idle PIE captures (**E6**); **NOT RUN** there: third-person frames, A417 (no assets), and any acceptance review. The weapon VFX run used PIE captures (**E6**, Cortex job `6d80cef8`) and an asset and code read (**E1**, Cortex job `842b1fa7`); **NOT RUN** there: the A4 on dirt and rock, concrete, impact sound, real speed, third person, a read of the Default impact bucket, and any acceptance review. The R-106 lag-compensation runs were two-client ListenServer PIE at about 150 ms on Red Gum (**E7**, in PIE only): run 6 (Cortex job `805f7811`) exited 1 with `RESULT: FAIL`, and run 7 (Cortex job `e81f5e2e`) printed `RESULT: PASS` with the forged shot blocked (`RewoundMiss 2 commit blocked 2`). The run 7 exit code was not printed and its full stdout was not saved. Run 8 (Cortex job `e0ea1745`, `Tools/Unreal/run_pie_checks.cmd /Game/Maps/L_RedGum_01 5`, `Net PktLoss 5` beside `Net PktLag 120`, round trip 107 ms) exited 0 and printed `RESULT: PASS - pktloss=5` with the forged shot blocked (`RewoundMiss 2 commit blocked 2`), no shot lost and no Traceback (**E7**, in PIE only, one run); its full stdout was not saved. **NOT RUN** there: any dedicated server (R-09), and any other latency.
+
+### ASSETS
+
+None created. The AUG mesh and clip already exist in `Content/Animations/Imported` and were read only; the temporary `SkeletalMeshActor` was destroyed and the captures are evidence images, not game assets.
+
+### RISKS
+
+None new; R-101, R-104, R-106 remain open.
+
+### DEFECTS FOUND
+
+The idle frame showing no hand on the grip is now observed at runtime (**E5** for the numbers, **E6** for the captures, Cortex job `7071123f`) and remains a candidate for R-101, not a judged result. The earlier read-only code review (Cortex job `48edef71`, **E1**) blamed the hand-IK reach guard `FVector::Distance(Upper, Target) <= ArmLength * MaxReachFactor` in `SSHandIKMeshComponent.cpp` around line 774; the runtime measurement **disproves** that, because the guard passes at idle. Where the solved hand lands is still undiagnosed (since placed by Cortex job `aaa5f2d6`, see COMPLETED; the sentence is left as written): candidates are the per-weapon `GripNudge`, the hold rotation, `HandRotationOffset` and the elbow hint. The weapon and arms leaving the view during the reload are the Session 106 addendum 38 stopgap working as designed, not a defect. The bot reload ability returning `False`, so no third-person mid-reload frame exists, found in the job result. The missing Python APIs listed above, found by calling them. `L_Test_BrolgaCrash` earlier left dirty was not loaded in this session. Also new, found by reading the source against the **E5** runtime value: `MaxReachFactor` in `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSHandIKMeshComponent.h` (around line 251) is declared `UPROPERTY(EditAnywhere, Category = "Hand IK")` without the `Config` specifier, so the `MaxReachFactor=1.6` at line 380 of `Config/DefaultGame.ini` (the Session 097 tuning) is never loaded and the runtime reads the 1.05 default. The fix is to add `Config` to that `UPROPERTY`; it was not applied in this session because the editor was open, so a build would have hit locked DLLs, and because the 1.6 value is itself still marked a candidate pending producer review. No new risk id is raised. The weapon material review (Cortex job `d074f8f7`) found the five material gaps listed in COMPLETED (colour-only flat materials, direct optic glass, four instances at master defaults, no roughness or metallic map, hand-tuned brightness gain); none is judged or fixed here. The weapon VFX check found no impact decal on any surface and every hit surface on `DefaultPhysicalMaterial`, traced by the code read (Cortex job `842b1fa7`, **E1**) to `SurfaceType_Default` having no impact bucket; this is a likely cause and not a verified one, it is not fixed, and no new risk id is raised. Two defects were found in the R-106 harness and diagnostic, and neither is in the game. First, a stale camera point of view in the same-call fire: the forged shot was judged 0 in both passes of run 6, found by its `SSFORGE_WTRACE` line showing `camrot=(0,90)` with the weapon trace hitting `Landscape_1`; the control rotation and the fire shared one editor call and the PlayerCameraManager refreshes only on tick. It is fixed by Cortex job `7aaba36a` (aim, wait 0.4 s, then fire) and run 7 shows `camrot=(-5,123)` hitting `B_Hero_ShooterMannequin_C_4`. Second, the diagnostic enum name: run 5 (Session 115) failed with `type object 'TraceTypeQuery' has no attribute 'TRACE_TYPE_QUERY4'`, found in its log, because Unreal Python names the member after the custom channel; fixed by Cortex job `613d3301`. No new risk id is raised.
+
+### NEXT ACTION
+
+The producer picks decision 7 using the Session 116 captures.
+
+### Addendum - 2026-11-09 afternoon: zero/recoil baseline, D-2 plugin allow-list, semi-auto A25/A9
+
+**COMPLETED**
+
+First, the zero and recoil baseline was audited read-only (Cortex jobs `68855482`, which returned no output, and `ed3099a6`; **E1**). The evidence is in `Docs/evidence/s116/zero_recoil/README.md`. Dated update notes were added to `Docs/NEXT_PRIORITIES.md` sections 5.2, 5.3 (A25), 5.4 item 2 and 5.6, and the original text was kept.
+
+Second, the R-106 work was committed as `3fbf2b72` under producer decision D-1, which limits the commit to the project's own paths and does not push (**E1**, git history). `Docs/CHANGELOG.md` and `Docs/NEXT_PRIORITIES.md` were committed whole, so they carry the Session 112 to 114 text. The run logs under `Docs/evidence/s115/lagcomp/` were force-added because `*.log` is ignored.
+
+Third, under producer decision D-2, the `AdaptivePathfindingSystem` entry in `SouthernSpear.uproject` now has `"TargetAllowList": ["Editor"]`. The diff was read and the JSON parse exited 0 (**E2**). It takes effect on the next editor start and is not committed.
+
+Fourth, under producer decision D-3, semi-auto is now meant to be enforced for the rows with `bFullAuto=False`, which are the A25 and the A9. The cause was found by source reading (Cortex job `d8f0ebd1`, **E1**): Lyra's `ULyraAbilitySystemComponent::ProcessAbilityInput` re-activates each `WhileInputActive` ability every frame while input is held, and it reads the policy from the ability's class default object. Both the Lyra pistol and rifle fire abilities are `WhileInputActive`, so the `bFullAuto` flag had no effect. The fix is content only (Cortex job `0547596b`, read back in the editor; **E2**). A new `/SSExp_ObjectiveAssault/Weapons/Common/GA_SS_Weapon_Fire_Semi` is a child of `GA_Weapon_Fire_Pistol_C` whose class default object sets the activation policy to `OnInputTriggered`. `AbilitySet_SS_A25_Semi` now grants it. A new `AbilitySet_SS_A9_Semi`, a copy of the vendored pistol set, grants it too, and `WID_SS_A9` points at that set. No vendored Lyra asset or source file was changed. A runtime grant check in PIE (Cortex job `9106b826`; **E5**) showed that with each weapon active, the A25 and the A9 grant `GA_SS_Weapon_Fire_Semi_C` with `OnInputTriggered`, and the A88 grants `GA_Weapon_Fire_Rifle_Auto_C` with `WhileInputActive`. `Tools/Unreal/setup_weapons.py` was updated (Cortex job `01c6d54f`) so that the import chain re-creates and keeps this setup. Its diff was reviewed and its AST parse exited 0 (**E2**), but the script was not run.
+
+**FILES CHANGED**
+
+`Docs/NEXT_PRIORITIES.md` (modified); `Docs/evidence/s116/zero_recoil/README.md` (new); `Docs/evidence/s116/semiauto/README.md` (new); `SouthernSpear.uproject` (modified, the D-2 allow-list); `Tools/Unreal/setup_weapons.py` (modified); `Docs/CHANGELOG.md` (this addendum); and under `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/`, `A25/AbilitySet_SS_A25_Semi.uasset` (modified), `A9/WID_SS_A9.uasset` (modified), `A9/AbilitySet_SS_A9_Semi.uasset` (new) and `Common/GA_SS_Weapon_Fire_Semi.uasset` (new). The list was taken from the working tree (**E2**).
+
+**ASSETS**
+
+Two assets are new: `GA_SS_Weapon_Fire_Semi` and `AbilitySet_SS_A9_Semi`. Two are modified: `AbilitySet_SS_A25_Semi` and `WID_SS_A9`. No vendored Lyra asset was changed (**E2**).
+
+**TESTING**
+
+After the `NEXT_PRIORITIES` edit, `Tools/Validation/validate_project_docs.cmd` passed (Cortex job `47ac7345`; **E1**, command output).
+
+Not run: the held-trigger test that would prove one shot per press. Two attempts were made, with 90 injected ticks in total, and no shot resulted. Python cannot simulate a held trigger, so this is not evidence either way (**E5** attempt, no result). The producer hand check was requested as decision D-4. `setup_weapons.py` was not executed. No C++ build or automation suite was needed or run for this change.
+
+**RISKS**
+
+No new risk ID is raised. One limit stands: one shot per press is a client input policy. The server cannot see press edges and only caps the cyclic rate through `FSSFireRateWindow`. Bots activate through `TryActivateAbility` and are not affected. The held-trigger behaviour is unverified (see TESTING).
+
+**DEFECTS FOUND**
+
+(a) `bFullAuto=False` was never enforced, and the earlier swap of the pistol ability did not help, because the pistol ability is also `WhileInputActive` (found by source reading, Cortex job `d8f0ebd1`; **E1**). (b) The A9 had no project-owned ability set and used Lyra's pistol set directly (found by asset read, Cortex job `0547596b`; **E1**). (c) Two stale comments still say that `bFullAuto` is not enforced: `Config/DefaultGame.ini` near line 341, and `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSWeaponStatsSubsystem.h` lines 25 and 26. They are not yet updated (**E1**).
+
+**NEXT ACTION**
+
+Producer hand check in PIE: hold fire for 2 s on the A25 (expect one round) and on the A88 (expect automatic fire). This is decision D-4.
+
+### Addendum - 2026-11-09 evening: Red Gum nav, graphics survey and section 14, comment fixes
+
+**COMPLETED**
+
+First, the Red Gum navigation was rebuilt in an attended editor session (Cortex job `4658ead1`; **E5**, a live editor driven over MCP). `RebuildNavigation` ran in 4.80 s. Coverage was measured with the `sample_ground` method from `audit_map_playability.py`, run through `Docs/evidence/s116/nav/measure_nav.py`. It was 43.1 % before the rebuild and 43.1 % after it (1501 of 3481 ground cells). The cause is the layout of the scene. The `NavMeshBoundsVolume` is 720 by 600 m, sitting inside a 1022 by 1022 m landscape. Of the cells inside the volume, 99.7 % have navmesh, and the 1976 cells outside the volume have none. `Content/Maps/L_RedGum_01.umap` was saved with the rebuilt navigation. The evidence is in `Docs/evidence/s116/nav/README.md`.
+
+Second, a play-area check (Cortex job `acd5368e`; **E1**, a read of the scene inventory) found that the objectives, both deployments and every recorded bot route lie inside the volume. Red Gum has no play-boundary actor. Its only boundary is a ceiling BlockingVolume. So the ground outside the navigation volume is walkable by players and unreachable for bots. The 43 % figure is therefore a real gap, not only a wrong denominator. Producer decision D-8 asks how to fix it.
+
+Third, Wandarra's navigation was not done. A `load_map` of `L_Wandarra_01` after the Red Gum save raised the fatal "World Memory Leaks" assertion (`EditorServer.cpp:1951`) and the editor process exited (**E5**, live). This is the known trap of holding a world reference across `load_map`, listed in CLAUDE.md under the Unreal Python gotchas. The agent did not restart the editor.
+
+Fourth, the upscaler survey and rendering inventory (Cortex jobs `cd0d72fb`, `d9fa0bba` and `21facaab`; **E1**) answered producer decision D-6. Confirmed on GitHub: AMD FidelityFX SDK 2.4.0 ships FSR Upscaling 4.1.2, which is newer than the installed UE plugin 4.1.1 and extends ML upscaling to RDNA 2 and RDNA 3. Intel XeSS 3's Unreal plugin supports UE 5.8, and XeLL needs 5.8.2 or later. Not confirmed: a UE 5.8 build of FSR 4.1.2, the DLSS plugin's status, and the latest Anti-Lag 2 version. The evidence is in `Docs/evidence/s116/graphics/README.md`. Nothing was installed and no config was changed. `Docs/NEXT_PRIORITIES.md` gained section 14, a PROPOSED graphics and performance pass with stages G0 to G4. G0 sets the producer targets, G1 takes a packaged baseline, G2 takes measured cheap wins, G3 covers upscalers and latency, and G4 covers quality fixes. Producer decision D-7 asks for the performance target.
+
+Fifth, the stale comments that said `bFullAuto=False` is not enforced were corrected in `Config/DefaultGame.ini` (lines 341 and 342) and in `SSWeaponStatsSubsystem.h` (lines 25 and 26) (Cortex job `2f3f6458`; **E1**, comment-only edits). Neither edit changes behaviour. The header change recompiles on the next build.
+
+Sixth, producer decision D-4 accepts the semi-auto change at the E5 runtime-grant level from the afternoon addendum. The held-trigger proof stays NOT RUN.
+
+**FILES CHANGED**
+
+`Content/Maps/L_RedGum_01.umap` (modified, re-saved with the rebuilt navigation); `Docs/evidence/s116/nav/README.md` and `Docs/evidence/s116/nav/measure_nav.py` (new); `Docs/evidence/s116/graphics/README.md` (new); `Docs/NEXT_PRIORITIES.md` (modified, section 14 added); `Config/DefaultGame.ini` (modified, comment lines 341 and 342); `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSWeaponStatsSubsystem.h` (modified, comment lines 25 and 26); and `Docs/CHANGELOG.md` (this addendum). The list is the set of edits made in this session (**E1**, taken from the session's record of edits, not from a fresh `git status`).
+
+**ASSETS**
+
+`L_RedGum_01.umap` was re-saved with the rebuilt navigation; its modification time changed (**E2**). No new third-party asset was added (**E1**).
+
+**TESTING**
+
+After section 14 was added, `Tools/Validation/validate_project_docs.cmd` passed (Cortex job `80ec37ae`; **E1**, command output).
+
+Not run: the Wandarra navigation rebuild, because the editor crashed on `load_map` (see COMPLETED); any C++ build, since the header change is comment-only and recompiles on the next build; any packaged or PIE performance measurement. The held-trigger proof from the afternoon addendum also remains NOT RUN.
+
+**RISKS**
+
+No new risk ID is raised, and R-82 still stands. Two items are not yet recorded as risks. The Red Gum play-area gap, where 1976 of the 3481 ground cells lie outside the navigation volume, is a live map defect whose fix is decision D-8. Holding a world reference across `load_map` crashes the editor, which is a tooling risk that the CLAUDE.md gotcha already describes.
+
+**DEFECTS FOUND**
+
+(a) Red Gum has no play boundary; its only boundary is a ceiling BlockingVolume (found by a read of the scene inventory, Cortex job `acd5368e`; **E1**). (b) The editor crashes on `load_map` after a navigation save, with the "World Memory Leaks" assertion (found live, Cortex job `4658ead1`; **E5**). (c) The scalability thresholds are Lyra's unchanged defaults, and there is no Windows device profile (found by config reading, Cortex job `d9fa0bba`; **E1**).
+
+**NEXT ACTION**
+
+Restart the editor with MCP. Then rebuild and measure Wandarra's navigation in a fresh editor session, without holding any world reference across `load_map`. Producer decisions D-8 (the Red Gum play boundary) and D-7 (the performance target) remain open.
+
+### Addendum - 2026-11-09 night: Wandarra navigation rebuilt, Red Gum play boundary added, performance target recorded
+
+**COMPLETED**
+
+First, the Wandarra navigation was rebuilt in a live attended editor over MCP (Cortex job `c4dda8fa`; **E5**). Before the rebuild, `measure_nav.py` read 0.0 % coverage (0 of 900 ground cells). The stored navmesh was unusable: on load the log warned that its saved origin (X=15000, Y=-15000) was not aligned with the 988 uu tile size, and the navmesh instance was recreated. The only volume, `SS_MAP_W_NavBounds`, is 300 by 300 by 30 m and covers the whole 307 by 301 m level, so extent was not the cause. The first `RebuildNavigation` was refused with `navigation build is locked (flags: 0x20)`. The second, about 24 s later, built in 0.20 s. Coverage after the rebuild was 99.9 % (899 of 900). `Content/Maps/L_Wandarra_01.umap` was saved, and there was no World Memory Leaks crash. The evidence is in the "Wandarra retry" section of `Docs/evidence/s116/nav/README.md`.
+
+Second, under producer decision D-8, Red Gum has a play boundary. Four BlockingVolumes, `SS_Boundary_N`, `SS_Boundary_S`, `SS_Boundary_E` and `SS_Boundary_W`, were added to `Content/Maps/L_RedGum_01.umap`. Each is 2 m thick, with its outer face on the edge of the navigation volume, and spans z -15 to +50 m. Navigation was rebuilt in 4.95 s and the map was saved. A nav guard over 156 PlayerStart-to-objective walks gave a maximum growth of 0.0 m and 0 unreachable walks: PASS (**E5**). The volumes do not carve the navmesh inside their 2 m footprint. That they block player movement is **E1** only (default BlockingVolume collision), not tested in PIE. A pre-existing BlockingVolume of about 921 by 922 by 112 m was left untouched; its purpose is not checked. The evidence is in `Docs/evidence/s116/redgum_boundary/` (`README.md`, `walks.py`, `walks_before.json`, `walks_after.json`).
+
+Third, under producer decision D-7, the performance target is recorded: a 60 fps floor at 1080p with upscaling, with the RTX 3060 / RX 6600 class as the minimum GPU. It is DECIDED in `Docs/NEXT_PRIORITIES.md` section 14, stage G0 (Cortex job `cf1e163d`), and ACCEPTED in `Docs/PERFORMANCE_BUDGETS.md` (Cortex job `ed50d462`). The target is not met: the 8-bot packaged build measured 19.3 ms and is CPU-bound. Still open: the quality tiers, and whether hardware ray tracing is required or optional. The two files state the frame budget as 16.6 ms and 16.7 ms respectively. Both round 16.67 ms; neither file was edited for this.
+
+**FILES CHANGED**
+
+`Content/Maps/L_Wandarra_01.umap` (modified, saved with the rebuilt navigation); `Content/Maps/L_RedGum_01.umap` (modified, four `SS_Boundary_*` volumes added, saved with the rebuilt navigation); `Docs/evidence/s116/nav/README.md` (modified, the final "Next step" section now records that the Wandarra retry is done); `Docs/evidence/s116/redgum_boundary/` (new: `README.md`, `walks.py`, `walks_before.json`, `walks_after.json`); `Docs/CHANGELOG.md` (this addendum). `Docs/NEXT_PRIORITIES.md` and `Docs/PERFORMANCE_BUDGETS.md` hold the D-7 text but were not edited in this addendum. Their changes are already in the working tree and are not committed (see NEXT ACTION).
+
+**ASSETS**
+
+No new asset file. The four `SS_Boundary_*` volumes are actors inside `L_RedGum_01.umap`. No actor was added or moved in `L_Wandarra_01.umap`.
+
+**TESTING**
+
+Wandarra coverage was measured before and after the rebuild over MCP (**E5**), and the log lines were read (**E1**). Red Gum's nav guard over 156 walks passed (**E5**). Neither change was tested in PIE. **NOT RUN:** a PIE walk into the Red Gum walls, so the boundary's blocking is unproven in play; bots on Wandarra in PIE; the automation test suite; `Tools/Unreal/setup_weapons.py`.
+
+**RISKS**
+
+No new risk IDs.
+
+**DEFECTS FOUND**
+
+(a) Wandarra's stored navmesh was unusable until rebuilt: its origin was not aligned with the tile size (found in the load log, **E1**). (b) The first `RebuildNavigation` on Wandarra was refused because navigation build was locked (flags 0x20). The cause was not found; the second call succeeded. A coverage read between the two calls (6.2 %, `building: true`) was partial data and is not a result. (c) Red Gum had no play boundary; its only boundary was a ceiling BlockingVolume. The four `SS_Boundary_*` volumes close this (D-8), but the blocking is not yet proven in PIE. (d) The pre-existing BlockingVolume of about 921 by 922 by 112 m on Red Gum has an unchecked purpose. (e) The D-7 target is not met: 19.3 ms, CPU-bound, against 16.67 ms. (f) The frame budget is written as 16.6 ms in `PERFORMANCE_BUDGETS.md` and 16.7 ms in `NEXT_PRIORITIES.md`; both round 16.67 ms. Not edited.
+
+**NEXT ACTION**
+
+Matt answers D-5, then commit today's paths explicitly with `git commit --only`.
+
+### Addendum - 2026-11-09 late: G2 bot cost investigation and client-side animation culling (D-10)
+
+**COMPLETED**
+
+A read-only G2 investigation was run (Cortex jobs `59f25f93`, `8a783a14` and `e3569278`; **E1**). The evidence is in `Docs/evidence/s116/graphics/G2_INVESTIGATION.md`. The minimap capture is event-driven: it recaptures only after about 18 m of movement, since commit `75444a03` (2026-09-27). The 2.5 to 2.8 ms in `Docs/evidence/s104/perf/gpu_baseline_dryriver.txt` was profiled right after teleports, so it is a per-capture cost and not a per-frame cost. Bots had no animation culling: the engine default `AlwaysTickPoseAndRefreshBones` applied, update-rate optimisation was off, and no Animation Budget Allocator was in use. The one Control Rig on the bot path is `CR_Mannequin_FootPlant` in `ABP_Mannequin_Base`; this comes from name-table evidence and is not proven to be the 1.5 ms cost. Producer decision D-10 chose the low-risk batch, then measure.
+
+The batch is implemented in `SouthernSpearLyraBridge` (**E2**, not compiled). The cvar `ss.BotAnimCull` defaults to 1, on clients only: pawns the local player does not control use `OnlyTickPoseWhenRendered` and update-rate optimisation. 0 keeps the previous behaviour. 2 applies in every net mode and is for measurement only, because it can leave server hit-zone bones stale. The reload-audio transition is now checked at 10 Hz for pawns the local player does not control. The grenade visual subsystem follows spawns instead of iterating every actor every 0.1 s.
+
+**FILES CHANGED**
+
+`Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSCharacter.cpp`, `Private/SSGrenadeVisualSubsystem.cpp`, `Public/SSCharacter.h` and `Public/SSGrenadeVisualSubsystem.h` (+110/-7 in total); `Docs/evidence/s116/graphics/G2_INVESTIGATION.md` (new); `Docs/NEXT_PRIORITIES.md` (G2 correction appended to its line); `Docs/CHANGELOG.md` (this addendum).
+
+**ASSETS**
+
+None.
+
+**TESTING**
+
+`python Tools/validate_architecture.py` exit 0; `python Tools/check_unity_names.py` exit 0. **NOT RUN:** the editor build, the automation suite, and the PIE A/B measurement of `ss.BotAnimCull` 0 against 1 (same spot and bot count, as a client), because the editor was open and locks the DLLs. Nothing in this change is E3 or above.
+
+**RISKS**
+
+No new risk id. Culling also applies to other human players' pawns on a client; this is cosmetic only. Server-side bone evaluation is unchanged at the default.
+
+**DEFECTS FOUND**
+
+The NEXT_PRIORITIES G2 line described the minimap as 2.5 to 2.8 ms per frame. It was found stale by reading `SSMinimapWidget.cpp` lines 186 and 254 and the git history (**E1**), and is corrected by the appended bracket. A worker report claimed `ABP_Mannequin_Base` has no `LODThreshold`; the asset holds 8 `LODThreshold` strings (advisor grep, **E1**), so that claim was wrong.
+
+**REVIEW FIX (2026-11-10)**
+
+A read-only review on 2026-11-10 (Cortex job `2de6eb4a`, GitHub Copilot, claude-sonnet-5.5) found two medium defects in `ASSCharacter::UpdateBotAnimCull`, and the advisor confirmed both by reading `SSCharacter.cpp` (**E1**). First, when culling was off the code hard-wrote `AlwaysTickPoseAndRefreshBones` and update-rate optimisation off on the body mesh, overwriting the mesh's own settings, so `ss.BotAnimCull 0` was not the previous behaviour as the paragraphs above state. Second, `OnlyTickPoseWhenRendered` also stops montage ticking off screen, so `UpdateWeaponAudio`, which reads `GetCurrentActiveMontage()` to hear a reload start, could miss reload sounds. The repair (Cortex job `50b2b88e`, Freebuff) saves the mesh's `VisibilityBasedAnimTickOption` and `bEnableUpdateRateOptimizations` on the first update and restores them when not culling, and the culled state now uses `OnlyTickMontagesWhenNotRendered` with update-rate optimisation on, so montages still tick off screen while bone poses are skipped. `SSGrenadeVisualSubsystem.h` gained a `class AActor;` forward declaration, and `SSCharacter.h` gained three cache members and an include of `Components/SkeletalMeshComponent.h`. `python Tools/validate_architecture.py` exited 0 and `python Tools/check_unity_names.py` exited 0; the change remains **E2** because it is not compiled, no automation suite was run and no PIE measurement was taken (the editor was open and locks the DLLs).
+
+**BUILD AND SUITE (2026-11-10)**
+
+With the editor closed, the build and the automation suite were run on 2026-11-10 (Cortex job `bbac4290`, Freebuff, shell). `Tools/Validation/build_editor.cmd`, which builds `SouthernSpearEditor` Win64 Development, exited 0 with "Result: Succeeded", and `SSCharacter.cpp` and `SSGrenadeVisualSubsystem.cpp` were compiled in that run (log `Build/build_editor.log`), so the D-10 culling change is now **E3**. `Tools/Validation/run_automation_suite.cmd` exited 0 with 100 `Result={Success}` lines and 0 `Result={Fail` lines (log `Build/automation_suite.log`), so the existing suite passes (**E4** for the suite); both counts were re-counted from the logs by the advisor. No test exercises `ss.BotAnimCull` itself, so the change itself is not E4, and the PIE A/B measurement of `ss.BotAnimCull` 0 against 1 is **NOT RUN**: it needs the editor reopened with MCP.
+
+**INI CLEAN-UP (D-15, 2026-11-10)**
+
+Producer decision D-15 keeps `MaxReachFactor` at 1.05. The property is a plain member at `SSHandIKMeshComponent.h` line 252 with no `Config` specifier, so the `MaxReachFactor=1.6` key added to `Config/DefaultGame.ini` in Session 097 was never read. Cortex job `a6c48cb1` (Freebuff) removed the dead key and its two-line Session 097 comment and replaced them with a two-line comment that records why the value stays at 1.05 (diff -3/+2, read by the advisor; **E1**). No behaviour changes, because the runtime already used 1.05.
+
+**PIE A/B ATTEMPT (D-13, 2026-11-10): DEFECT FOUND**
+
+The PIE A/B measurement of `ss.BotAnimCull` was attempted (producer decision D-13; Cortex job `56c98ac0`, claude-sonnet, unreal) and produced no numbers, so the comparison remains **NOT RUN** and the culling change stays at **E3** with the suite passing (**E4**). The client session was set up on `L_DryRiver_01` with 8 bots, with the server world at UEDPIE_0, the client world at UEDPIE_1 and 9 pawns. The editor then crashed before any measurement: the worker ran the `God` console command on the client player controller, and the log shows `Cmd: God` and `LogLyra: Warning: ServerCheat: God` about 2,373 times in a single frame, followed by `LogPython: Error: SystemError: unknown opcode` and exception 0xC00000FD (stack overflow). The advisor found this by reading `Saved/Crashes/UECC-Windows-EA876C6843910B097C9C25A6CB6CA818_0000/SouthernSpear.log`. The cause is Lyra forwarding the cheat through `ServerCheat` and re-entering itself in a single-process PIE client, not the culling code. The rule for later runs is that a cheat command must never be run on a PIE client player controller. The evidence is in `Docs/evidence/s116/graphics/BOT_ANIM_CULL_AB_BLOCKED.md`. The PIE play setting was left on Client in the editor's per-user settings, which are saved and not tracked.
+
+**PIE A/B RESULT (D-16, 2026-11-10)**
+
+The A/B measurement was completed on 2026-11-10 as the retry after the crash of job `56c98ac0` (Cortex job `24b4f150`, claude-sonnet, unreal), in PIE with the play setting on Client, one client and one process, on `L_DryRiver_01` with 8 bots. No cheat command was run and there was no crash. The evidence is in `Docs/evidence/s116/graphics/BOT_ANIM_CULL_AB.md`. Each cell was sampled for 5 s with the camera pinned at about (-2898, -8910, 1462), FOV 90, yaw 65.6 facing the bots and 245.6 facing away. Mean frame time in ms was 115.0 facing and 113.9 away at `ss.BotAnimCull` 0, 113.2 and 114.7 at 1, 103.1 and 102.8 at 2, and 112.9 and 113.7 at the 0 repeat, so run-to-run drift is about 2 ms. `frame_timing` reported the game thread bound, at about 101 to 131 ms, which is about 8 fps with a flat 125 ms p95 ceiling that may be a PIE frame clamp. The bot mesh tick option was read back in the client world: at 1 every one of the 8 bots held `ONLY_TICK_MONTAGES_WHEN_NOT_RENDERED`, and at 0 they returned to `ALWAYS_TICK_POSE`, the mesh's own setting, so the restore works. That runtime switch of the tick option is **E5**, and the performance numbers are indicative only, being one run per cell in PIE in a single process that holds both the server and the client. The reading is that value 1 gives no measurable gain on the client, and that value 2 is about 11 ms lower mostly because it also culls the server world's bots in the same process, so it says nothing about a dedicated server or a shipping client. The new finding is that the PIE client is game-thread bound at about 115 ms per frame, so bot animation is not the main G2 cost and the remaining cost is unidentified. **NOT RUN:** `stat anim`, an Unreal Insights trace, a standalone or packaged client, and a dedicated server.
+
+**GAME-THREAD PROFILE (D-17, 2026-11-10)**
+
+The profile ran on 2026-11-10 (Cortex job `9603f1f9`, Claude Sonnet, unreal) in PIE Client, one client and one process, on `L_DryRiver_01` with 8 bots, from the A/B camera pose and at `ss.BotAnimCull` 1. It used `stat dumpave` over 120 frames, plus `frame_timing`. The evidence is in `Docs/evidence/s116/graphics/GAME_THREAD_PROFILE.md`. `FrameTime` was 108.7 ms. Only about 22 ms sits inside any stat scope: World Tick 8.1 ms, Slate 5.6 ms and Deferred Tick 4.6 ms, which is the MCP request itself. The other 85.9 ms (79% of the frame) is the unscoped Self of `FrameTime`. The GPU was about 11.2 ms. None of the static-survey suspects rose above about 2 ms: the part actors took about 1.7 ms at 9 per world, HandIK about 1.3 ms and character movement about 0.8 ms. HUD state, the lag-comp recorder and the director were not seen above 0.15 ms, and the director spikes were not measurable. At `ss.BotAnimCull` 0 the shape was the same, with FrameTime Self at 86.4 ms. The unscoped time is most likely a wait: the render thread, RHI, present, or the Pixel Streaming 2 capture, which runs in the editor with `CaptureUseFence` true. That was not tested. The measured numbers are **E5** and the causes are **E1** hypotheses. The reading is that the PIE ceiling of about 8 fps is not explained by SS gameplay code, so bot culling and HandIK work will not recover it. **NOT RUN:** an Unreal Insights trace, the measurement with Pixel Streaming 2 stopped, a standalone measurement, and reading the retarget flags on the part actors.
+
+**PIXEL STREAMING A/B (D-18, 2026-11-10)**
+
+The A/B ran on 2026-11-10 (Cortex job `8b519ccd`, Claude Sonnet, unreal) in the same PIE Client setup as D-17, on `L_DryRiver_01` with 8 bots and at `ss.BotAnimCull` 1. Pixel Streaming 2 auto-streams the PIE viewport (`AutoStreamPIE` true). The streamer was stopped and restarted from the toolbar. No setting or ini was changed. Measured with `stat dumpave` over 120 frames and `frame_timing`, `FrameTime` Self was 89.76 ms with streaming ON, 91.34 ms OFF and 90.30 ms ON repeat, and `dumpave` `FrameTime` was 120.63, 129.66 and 129.15 ms. The GPU was about 12.5 ms in all runs. The verdict is **E5**: Pixel Streaming 2 capture is not the cause, and the about 90 ms of unscoped game-thread time stays with streaming off. Caveats: one run per state, bot counts fell from 8 to 4 to 6 between top-ups, round 1 ended during the run, and only the streamer was stopped while the plugin stayed loaded. The trace `Saved/Profiling/s116_ps2_off.utrace` (48.1 MB, streaming off, about 13 s, 290 frames, mean 128.56 ms) has not been opened in Unreal Insights yet; it stays under `Saved/` and is not in git. A side finding, observed and not tested, is that stopping or starting a streamer toggles the editor CPU-throttling setting, and an editor "9,764 changes to source content files" import dialog was open during the run, so whether the source-file watcher costs game-thread time is untested (**E1** hypothesis). The evidence is in `Docs/evidence/s116/graphics/PIXEL_STREAMING_AB.md`.
+
+**INSIGHTS TIMER EXPORT (D-19, 2026-11-10)**
+
+The D-18 trace `Saved/Profiling/s116_ps2_off.utrace` was analysed without the Insights UI after producer decision D-19 (Cortex job, Claude Opus; **E5** for the observed trace). `UnrealInsights.exe -NoUI -AutoQuit` ran the analysis and then `TimingInsights.ExportTimerStatistics E:/SouthernSpear/Saved/Profiling/s116_ps2_off_gt_timers.csv -threads=GameThread`, passed with `-ExecOnAnalysisCompleteCmd=@=<response file>`; the log line reads "Exported timing statistics to file". Two earlier attempts wrote no CSV. The first lost the backslashes in the trace path under Git Bash. The second passed the command inline, and Insights ran the analysis but exported nothing. The response-file form worked. The CSV holds 774 timers, stays under `Saved/` and is not in git. Times are seconds in the CSV and milliseconds here, and totals were divided by the 291 engine frames (`FEngineLoop::Tick` call count).
+
+`Tick_Engine` is where the missing time sits. It has 291 calls, 26,370.2 ms of exclusive time in total and 90.6 ms per frame, with a per call average of 90.6 ms (min 80.7, max 105.6, median 90.0). Its inclusive time is 33,909.3 ms, or 116.5 ms per frame, which is 90.6 percent of the 128.6 ms `FEngineLoop::Tick` frame. Named children account for only about 25.9 ms of that, so about 90 ms of every frame is work inside the engine tick with no named child scope. That matches the unscoped `FrameTime` Self of 85.9 ms in D-17 and about 90 ms in D-18. So the time is not a render-thread wait and not Pixel Streaming 2 capture. In the editor the engine tick is `ULyraEditorEngine`/`UEditorEngine::Tick`, so this is editor-side work inside that call. Which code it is remains unknown. The SS scopes are small by comparison: skinned mesh component ticks 3.4 ms per frame over 275,454 calls, character movement 2.2 ms, parallel animation evaluation 1.8 ms, and `GameThreadWaitForTask` 3.3 ms over only 16 calls. `RenderGraphExecute` (2,942 calls, 33,791.0 ms exclusive, 116.1 ms per frame, 11.5 ms per call) and `EndDrawingViewport` (1,196 calls, 13,219.1 ms exclusive, 45.4 ms per frame) also appear in the GameThread export, but the thread filter's coverage of them was not checked, so their per-frame values cannot be added to the game-thread frame. An untested hypothesis (**E1**) is editor work such as the content-directory watcher or auto reimport, because an editor dialog reporting "9,764 changes to source content files" was open during the runs. Method, both tables and the caveats are in `Docs/evidence/s116/graphics/INSIGHTS_TIMERS.md`.
+
+**DECISION D-20 (2026-11-10)**
+
+The producer chose to stop the PIE frame-time investigation here. The PIE client's ~8 fps on Dry River is recorded as editor overhead: about 90 ms per frame of unscoped work inside the editor engine tick (`Tick_Engine`). It is not SS gameplay code, not bot animation, not Pixel Streaming and not a render-thread wait. Which editor code it is was not found, and the content-watcher hypothesis is untested. PIE frame times are not a measure of game performance. Bot cost is to be measured outside the editor.
+
+**NEXT ACTION**
+
+Return to the work order in Docs/NEXT_PRIORITIES.md. PIE frame rate is editor overhead (D-20), so measure bot cost only outside the editor.
+
+### Addendum - 2026-11-10: per-weapon camera recoil measured in PIE (A6)
+
+**COMPLETED**
+
+NEXT_PRIORITIES A6 (recoil feel in a running game) took its first measurement on 2026-11-10. Per-weapon camera recoil was measured in standalone PIE on `L_RedGum_01`, hip fire, standing still, at `ss.Recoil.Scale` 1 with `ss.Ballistics` 0 and untouched (Cortex job `e8c7bca2`, claude-sonnet; read prep job `7f2a2fed`, freebuff). The method is a new script, `Tools/Unreal/pie_recoil_check.py`, driven over MCP: the real path `SSFire` with per-frame control-rotation samples, plus the rules path `SSRecoilTest 5`.
+
+For A88, A88G, A89, MAG58, A4, A416, A25 and A9 the first-shot pitch and yaw, the burst kick total and the recovered fraction all match the rows in `Config/DefaultGame.ini` lines 346-360 within 0.1 %. That is **E5** (standalone runtime observed) for the camera kick path using the configured rows. It is not a feel acceptance: that is a producer judgement (**E8**) and has not been given.
+
+**FILES CHANGED**
+
+`Tools/Unreal/pie_recoil_check.py` (new); `Docs/evidence/s116/recoil/` (new: `README.md`, `recoil_run.log`, `results.json`, `trace_<W>.json`); `Docs/CHANGELOG.md` (this addendum). Not committed.
+
+**TESTING**
+
+The measurement is the test and it is E5. In `recoil_run.log` the per-weapon JSON lines come from a first analysis that missed the last kick of a burst; `results.json` is the corrected recompute. **NOT RUN:** A417, because no `ID_SS_A417` item definition exists and it cannot be equipped; the aimed, crouched and moving stances; client net mode PIE; repeat runs; other maps; and a real 5-shot burst at normal frame rate, since PIE ran at about 7 to 9 fps and real bursts gave 2 to 4 shots, so the 5-shot totals come from `SSRecoilTest`.
+
+**RISKS**
+
+None new.
+
+**DEFECTS FOUND**
+
+None.
+
+### Addendum - 2026-11-10: Red Gum bot round in PIE and editor background throttle A/B (A7)
+
+**COMPLETED**
+
+NEXT_PRIORITIES A7 (maps) took its first bot round on `L_RedGum_01` since the 2026-11-09 boundary volumes and nav rebuild (Cortex jobs `19cd53b6` partial and `9c6a7476` full run). Standalone PIE, 8 AI bots topped up with `SpawnOneBot`, and the round clock set to 300 s on the live director only, because the map URL options have no PIE route. Nothing was saved.
+
+Run 1 (job `19cd53b6`) is partial: 104 of 420 game s observed with the round still running, game time advanced only between tool calls, and there was no capture. Its files are kept as `run1_*`.
+
+Run 2 (job `9c6a7476`) finished the round. Team Two captured A at 60.48 game s, B at 159.44 s and C at 235.89 s and won 3-0 with about 108 s of the 300 s clock left. No bot fell through the landscape (lowest z 86 cm) and no `SS_Boundary_*` volume was touched (smallest margin 161 m). The stuck rule (moved <= 3 m over >= 30 s) flagged 3 of the 5 evaluable bots: `_9` stationary for ~82 s about 87 m from any objective, a real candidate whose cause was not investigated; `_6` ambiguous; `_15` a false positive while holding an objective. That is **E5** (standalone runtime observed), one round with weak statistics; it is not a map acceptance.
+
+Throttle A/B: editor "Use Less CPU when in Background" ON gave 8.18 fps (117.4 ms/frame) and OFF 9.23 fps (108.1 ms/frame), +12.8 %. So the background throttle is not the ~8 fps PIE cap and does not explain the ~90 ms of unscoped engine-tick work (D-17 to D-20). The setting was restored to True and read back, and nothing was saved.
+
+**FILES CHANGED**
+
+`Docs/evidence/s116/redgum_round/` (new: `README.md`, `run1_*`, `run2_*`); `Docs/CHANGELOG.md` (this addendum). Not committed.
+
+**TESTING**
+
+The bot round is the test and it is E5. **NOT RUN:** client and dedicated net modes; repeat rounds; the reversed throttle order (OFF then ON); the cause of bot `_9`; and bot positions during the first 21 game s of run 2, which the sampler missed because it started after PreRound.
+
+**RISKS**
+
+None new (R-82 context).
+
+**DEFECTS FOUND**
+
+A possible stuck bot, `_9` on Red Gum, found by the stuck rule over the run 2 samples. Unconfirmed and not investigated.
+
+### Addendum - 2026-11-10: Red Gum stuck bot _9 diagnosis
+
+**COMPLETED**
+
+The stuck bot `_9` flagged by the A7 round on `L_RedGum_01` was investigated on 2026-11-10. In run 2 it stood at exactly (7593,-8712,430) cm from game 181 s to 248 s, about 67 s and 87 m from any objective. The diagnosis is in `Docs/evidence/s116/redgum_round/BOT9_DIAG.md`.
+
+Map, nav and geometry are ruled out (**E5**, Cortex job `6b417567`). At that point P the navmesh query projects onto connected mesh (landscape z 337.65, pawn 79 cm above it), and paths from P and from (9500,-9200) to objectives B and C are all valid and not partial, at 11358, 21043, 13084 and 22179 cm. Only landscape and foliage lie within 5 m of P, no `SS_Boundary_*` volume is near, and a bot teleported to P walked away at once.
+
+The remaining explanation is AI state (**E1**). `ASSObjectiveAssaultDirector::SteerIdleBots` (`Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp:340-346`) skips any bot whose blackboard key `BotBusyBlackboardKey` (read from the live director as `TargetEnemy`) holds any object; it never checks that the object is a live enemy, and nothing in the director clears a stale key.
+
+A sampler run over the same round (Cortex job `566f760a`, run 3) was **partial**: game 18 to 154 s only, objective A active, 243 bot-samples, 0 idle episodes. `TargetEnemy` was set in 16 samples: 8 held a dead pawn (`_4` held one for 12.4 s but kept moving and the key cleared itself), 6 held a live enemy out of sight at 42 to 47 m, 2 were live and visible. The stale-key-pins-bot hypothesis is **not reproduced**, and not refuted for game 154 to 300 s.
+
+The cause of `_9`'s stand-still is **not found**. The leading hypothesis stays the stale `TargetEnemy` skip: E1 for the source, plus the E5 observation that the key can hold a dead pawn.
+
+**FILES CHANGED**
+
+`Docs/evidence/s116/redgum_round/BOT9_DIAG.md` (new); `Docs/evidence/s116/redgum_round/bot9/run3_bb.json` (new); `Docs/CHANGELOG.md` (this addendum). Not committed.
+
+**TESTING**
+
+The two jobs are the test: `6b417567` for the nav, path and behaviour checks (**E5**) and `566f760a` run 3 for the blackboard sampling (**E5**, partial). The director source reading is **E1**.
+
+**NOT RUN**
+
+Game 154 to 300 s with objectives B and C under blackboard sampling; the director's per-tick steer decision, which is not visible to Python; bot `_9` itself under sampling; and no fix was made.
+
+**RISKS**
+
+None new.
+
+**DEFECTS FOUND**
+
+The director treats a dead `TargetEnemy` as busy, found by reading `SSObjectiveAssaultDirector.cpp` and by the run 3 sampling (**E1** and **E5**); its effect on movement is not shown.
+
+### Addendum - 2026-11-10: director ignores a dead TargetEnemy (D-22)
+
+**COMPLETED**
+
+Producer decision D-22 is to fix the Objective Assault director so a dead or un-possessed `TargetEnemy` no longer counts as busy (Cortex jobs: edit `08a2b1b2` Freebuff, review `fd695317` Copilot, build and suite `c915da95` Freebuff). The diagnosis that led to it is the addendum above and `Docs/evidence/s116/redgum_round/BOT9_DIAG.md`, where run 3 saw the blackboard key hold a dead pawn for 12.4 s.
+
+`ASSObjectiveAssaultDirector::SteerIdleBots` (`Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp`) now skips a bot only if `BotBusyBlackboardKey` holds a valid non-pawn object, or a valid pawn that has a controller. Lyra un-possesses a dead pawn, so a dead enemy no longer pins a bot out of the steer loop. The header comment in `SSObjectiveAssaultDirector.h` is updated to match, and the change uses engine types only and adds no module dependency.
+
+The review approved with notes (**E1**). Its medium note was that a live pawn without a controller, such as a held-out pawn, would now count as not busy. That was checked against source: the held-out path un-possesses and then destroys the pawn at once (`Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSDeploymentSpawningComponent.cpp:60-63`), and no code enters a pawn into a vehicle, so no live un-possessed target exists today.
+
+**FILES CHANGED**
+
+`Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp`; `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Public/SSObjectiveAssaultDirector.h`; `Docs/evidence/s116/redgum_round/BOT9_DIAG.md` (nearest boundary corrected to S at about 212 m); `Docs/CHANGELOG.md` (this addendum). Not committed.
+
+**TESTING**
+
+`python Tools/validate_architecture.py` exited 0 and `python Tools/check_unity_names.py` exited 0. `Tools/Validation/build_editor.cmd` exited 0 with `SSObjectiveAssaultDirector.cpp` compiled and `UnrealEditor-SouthernSpearObjectives.dll` relinked, so the change is **E3**. `Tools/Validation/run_automation_suite.cmd` exited 0 with 100 `Result={Success}` lines and 0 `Result={Fail` lines (`Saved/Logs/SouthernSpear.log`), so the existing suite passes and is **E4**. No test exercises the busy check itself.
+
+**NOT RUN**
+
+A PIE bot round with the fix, so there is no runtime evidence that bot stand-stills stop and **E5** is not reached; no new automated test for the busy check.
+
+**RISKS**
+
+None new. If vehicle seats are added, a live un-possessed enemy pawn would count as not busy, so the busy test is to be revisited then.
+
+**DEFECTS FOUND**
+
+`BOT9_DIAG.md` named the wrong nearest boundary: P is about 212 m from the S boundary, not 283 m (E is about 283 m). Found by a reviewing worker's arithmetic and corrected in that file.
+
+### Addendum - 2026-11-10: B3 packaging preflight, editor-only module references in tracked content
+
+**COMPLETED**
+
+NEXT_PRIORITIES B3 (choose a packaging target) took its preflight on 2026-11-10. A read-only byte scan of all **10,607 git-tracked `.uasset` and `.umap` files** looked for `/Script/<Module>` for each editor-only module, because a package that names a module absent from a cooked build cannot load there. Cortex job `19bbdf6b` (freebuff) ran the scan; the reviewing advisor re-ran two of the counts and matched them. The module table, counts and NOT RUN items are in `Docs/evidence/s116/b3_preflight/README.md`.
+
+Six editor-only modules are declared: `LyraEditor` (Editor, `SouthernSpear.uproject`), `GameplayMessageNodes` (UncookedOnly, `Plugins/GameplayMessageRouter/GameplayMessageRouter.uplugin`), `LyraExtTool` (Editor, `Plugins/LyraExtTool/LyraExtTool.uplugin`), `SouthernSpearObjectivesEditor` (Editor, `Plugins/SouthernSpearObjectives/SouthernSpearObjectives.uplugin`), `UE5AIAssistant` (Editor, `Plugins/UE5AIAssistant/UE5AIAssistant.uplugin`) and `VibeUE` (Editor, `Plugins/VibeUE/VibeUE.uplugin`).
+
+`LyraEditor`, `SouthernSpearObjectivesEditor`, `UE5AIAssistant` and `VibeUE` have **0 references**. `GameplayMessageNodes` appears in **24 files**, all Lyra and ShooterCore Blueprint graph assets naming node classes such as `K2Node_AsyncAction_ListenForGameplayMessages`; the module is UncookedOnly and its graph nodes are stripped at cook, so the references are judged benign. `LyraExtTool` appears in **1 file**, `Plugins/LyraExtTool/Content/EUW_MaterialTool.uasset`; the plugin is not enabled in `SouthernSpear.uproject`, so its content is not cooked. The control, `/Script/SouthernSpear`, was found in **16 files** (maps and Southern Spear blueprints), so the scan resolves module names and the zeros are not a broken pattern. LFS pointer stubs skipped: **0**.
+
+That is **E1** (content inspected). A cook pass was not run and it is the authoritative check; packaging a server is still blocked by R-09.
+
+**FILES CHANGED**
+
+`Docs/evidence/s116/b3_preflight/README.md` (new); `Docs/CHANGELOG.md` (this addendum). Not committed.
+
+**TESTING**
+
+The scan is the test and it is E1: `git ls-files "*.uasset" "*.umap"` (10,607 files) plus one `grep -l -a -F "/Script/<Module>"` pass per module, with the `VibeUE` (0) and `GameplayMessageNodes` (24) counts re-run independently by the advisor and matched. The control count is what shows the pattern works. Nothing was saved, imported or opened in the editor.
+
+**NOT RUN**
+
+A cook, which is the authoritative check of whether an editor-only reference reaches a cooked package; packaging of any target, server included (R-09); and any scan of untracked, generated or git-ignored content such as `Content/Sourced/`.
+
+**RISKS**
+
+None new.
+
+**DEFECTS FOUND**
+
+None.
+
+### Addendum - 2026-11-10: hand IK MaxReachFactor is a Config property, DefaultGame.ini sets 1.6 (D-25)
+
+**COMPLETED**
+
+`USSHandIKMeshComponent::MaxReachFactor` (`Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSHandIKMeshComponent.h`) carried no `Config` specifier, so the `MaxReachFactor=1.6` that Session 097 wrote into `Config/DefaultGame.ini` was never read and the runtime value stayed at the code default `1.05`. Source inspection found the dead ini line, and producer decision D-15 then removed it and kept 1.05.
+
+Producer decision D-25 (2026-11-10) supersedes D-15. The property is now `UPROPERTY(Config, EditAnywhere, Category = "Hand IK")`, its default is still `1.05f`, and `[/Script/SouthernSpearLyraBridge.SSHandIKMeshComponent]` in `Config/DefaultGame.ini` sets `MaxReachFactor=1.6` with a comment citing D-25, so the setting is live rather than decorative.
+
+The value gates how far the hand IK target may sit from the shoulder as a factor of arm length; at 1.6 the solver reaches targets it previously rejected. It is an animation behaviour change, not a cosmetic rename. Cortex job `6d7278c4` (freebuff) made the edits and the reviewing advisor read the diff.
+
+**E3 and E4** were reached for the code and the existing suite. No test reads `MaxReachFactor`, so the passing suite shows **no regression**, not that 1.6 is applied at runtime.
+
+**FILES CHANGED**
+
+`Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSHandIKMeshComponent.h`; `Config/DefaultGame.ini`; `Docs/CHANGELOG.md` (this addendum). Not committed.
+
+**TESTING**
+
+`Tools/Validation/build_editor.cmd` exited 0 (SouthernSpearEditor Succeeded): **E3**. `Tools/Validation/run_automation_suite.cmd` exited 0 with 100/100 `Result={Success}`, including `SouthernSpear.Bridge.HandIK` `BendDigits`, `GripHold`, `RotateHand` and `Solve`: **E4**, no regression. The suite was run by Cortex job `5c378f12` (claude-haiku).
+
+**NOT RUN**
+
+A PIE check that the realised value is 1.6 at runtime, and a controlled first-person and third-person look at the hold with it, so **E5** and **E6** are not reached; the editor was closed for this work. A88 animation remains unfinished (R-101, R-104).
+
+**RISKS**
+
+None new.
+
+**DEFECTS FOUND**
+
+The config-ignored value: a `Config`-less `UPROPERTY` left the Session 097 ini entry unread, so the runtime kept 1.05 while the file said 1.6. Found earlier by source inspection, and recorded in the `DefaultGame.ini` comment under D-15.
+
+### Addendum - 2026-11-10: PIE check of D-25 (MaxReachFactor 1.6 live) and D-22 (no bot stall in 127.5 s on Red Gum)
+
+**COMPLETED**
+
+Cortex job `bfe876bd` (claude-sonnet) ran one Play-in-Editor session over MCP in the open editor, loading `/Game/Maps/L_RedGum_01` without saving, and the reviewing advisor read `Docs/evidence/s116/d22_d25_pie/README.md`. Two open questions were checked in that one session.
+
+**D-25.** `USSHandIKMeshComponent::MaxReachFactor` reads **1.6000000238** (float32 of 1.6) on the live component (`CharacterMesh0` of `B_Hero_ShooterMannequin_C_0` at game 0.8 s) and **1.6000000238** on the CDO `/Script/SouthernSpearLyraBridge.SSHandIKMeshComponent`. The code default is 1.05, so the value comes from `Config/DefaultGame.ini`: the `Config` specifier added under D-25 is live, not decorative. **E5, PASS.**
+
+**D-22.** A Red Gum Objective Assault round with 8 AI at round start (log "Steered 8 idle bot(s)"), 13 distinct AI pawns across respawns, phase `InProgress` from game ~10 s, sampled every >= 5 game s from game 9.6 to 137.1 s: **26 rows, 127.5 s of live round**. Rule: a bot alive (health > 0) at every sample in a >= 30 s window whose horizontal movement stays < 100 cm. **Stalls found (>= 30 s still): 0.** Four pawns lived >= 30 s (`_1` 92 s, `_7` 127 s, `_14` 61 s, `_8` 41 s); the longest still run was 5.2 s (`_1`) and 5.0 s (`_7`), and 0 s for the other two. Objective 0 `North Paddock` was captured by TeamTwo and objective 1 `Homestead` captured; the round was still `IN_PROGRESS` at 140.3 s when sampling stopped.
+
+The D-22 trigger state was present and the bot kept moving. Bot `_8` held **dead, un-possessed** pawns in `TargetEnemy` at five samples from **14.7 to 35.3 s (>= 20.6 s)** - `_9` (health 0, no controller) at 14.7, 20.0, 25.1 and 35.3 s and `_10` (health 0, no controller) at 30.2 s - the state that made the old `SteerIdleBots` skip bot `_9`. Over that span `_8` moved from (-10597,-8808) to (-8637,-12588) cm, **~4,260 cm in 20.6 s**, so it was not stalled, and the director logged "Steered N idle bot(s)" every 2 s tick with changing counts (8, 7, 6 ... 0 ... 3). Whether the steer touched `_8` specifically is not observable from Python; the fix's skip rule (live possessed target only) stays **E1** from source, and the observed outcome is **E5**.
+
+**Verdict:** E5 for A; E5 for the observed window in B, partial - a pass for the window run, not a proof for the full round, the 165 to 248 s window or all seeds. Nothing was saved; `ss.Ballistics` read 0.0 before play and was not touched.
+
+**FILES CHANGED**
+
+`Docs/evidence/s116/d22_d25_pie/` (`README.md`, `a_maxreach.json`, `b_analysis.json`, `b_samples.json`, new); `Docs/CHANGELOG.md` (this addendum). Not committed.
+
+**TESTING**
+
+The PIE session is the test: MCP `execute_python_code` with `auto_save=false`, `LevelEditorSubsystem.load_level` then `editor_request_begin_play()`, one idle local `LyraPlayerController`, no cheats or console commands, a Slate post-tick sampler holding plain data only, then `editor_request_end_play()` and `Tools/Unreal/ss_clean_globals.py` (`CLEANED ['les', 'c']`). D-25 values are in `a_maxreach.json`; the stall rows and analysis are in `b_samples.json` and `b_analysis.json`. Log lines `Saved/Logs/SouthernSpear.log` 3058 to 4514 (`LogSSObjectives`). Nothing was saved, imported or opened for edit.
+
+**NOT RUN**
+
+A full-length round covering 165 to 300 s and objectives B and C, where bot `_9` stalled at 165 to 248 s in the earlier run; the per-bot steer decision (not exposed to Python); client and dedicated net modes, and a bot placed by hand with a stale key. Sampling stopped at game 137 s. At a ~5 s row cadence a 30 s window needs 7 consecutive rows and the movement threshold is checked on those rows only, so the power is low: only 4 bots lived >= 30 s. A controlled first-person and third-person visual review of the hold at 1.6 (**E6**) was not run.
+
+**RISKS**
+
+None new.
+
+**DEFECTS FOUND**
+
+None.
+
+## Session 117 - 2026-11-12 - A88 reload retarget preview sampled; SS-owned impact surfaces written; weapon material quick wins saved; client package still not run
+
+### COMPLETED
+
+Four producer decisions were taken on 2026-11-12: D-32 (decision 7, option A: the A88 reload starts from `AUGReloadMerged_Anim` through `RTG_AUG_to_FPRifle`), D-33 (Southern Spear owns its impact surfaces), D-34 (weapon material quick fixes now, the texture pass later) and D-37 (no push yet: the branch is 55 commits ahead and the LFS budget was raised under D-35).
+
+**D-32, the A88 reload retarget preview.** A new script, `Tools/Unreal/aug_reload_retarget_preview.py` (Cortex job `297aa70a`), created one asset, `/Game/SouthernSpear/Animations/Preview/AUGReload_FPRifle_Preview`, by retargeting the AUG clip with the existing retargeter. The first sampling pass returned invalid numbers: it composed the hand position as `weapon_world.inverse() * hand_world`, which a sanity check (Cortex job `06fa649c`) exposed - a real left-to-right hand gap of at most 72.4 cm, arm lengths constant at 25.1 and 26.7 cm, and a hand spread about twice the 34.8 cm reference pose. The visual check was **NOT RUN**. The sampling was corrected to `inverse_transform_location` (Cortex job `e7df8e46`): the left hand's forward projection against `RightHand` runs -9.6 to +27.2 cm, is behind the grip at 0.6, 0.79, 1.19, 1.39 and 1.79 s, and peaks at 9.6 cm. Those numbers are **E5**; the forward axis, taken from the arms reference pose (`RightHand` -> `LeftHand`), is an **E1** inference. The path likely does not reach the A88 magazine well (left hand at most 9.6 cm behind the grip, E5; forward axis E1 inference; well position not measured), so a hand-path rework is the next step. The retargeter chain mapping is not readable from Python. Evidence: `Docs/evidence/s117/aug_retarget/README.md`.
+
+**D-33, SS-owned impact surfaces.** The design read came first (Cortex job `a28739bd`, **E1**): Lyra's weapon trace sets `bReturnPhysicalMaterial` (`Source/LyraGame/Weapons/LyraGameplayAbility_RangedWeapon.cpp:208`), but `SSCharacter.cpp` dropped the hit's physical material, no map ground material has a physical material assigned, and most ground material instances live in git-ignored packs. Implemented (Cortex jobs `d2dee184`, plus the fixes in `069d3888` after the Copilot review `51f328dd`): `Config/DefaultEngine.ini` defines SurfaceType4 Dirt, 5 Rock, 6 Metal and 7 Wood; `ESSImpactSurface` gains Metal and Wood; `FSSImpactDustRules::FromPhysMat` maps a physical material to a surface; a new `USSImpactSettings` (`Public/SSImpactSettings.h`, `Private/SSImpactSettings.cpp`) holds the styles, deliberately empty so no decal is placed until the assets exist, and `MaxDecals` 48; decals spawn with oldest-first eviction; `SSCharacter` passes the surface through; and a new automation test, `SouthernSpear.Bridge.ImpactDust.SurfaceType`, was added to `Private/Tests/SSImpactDustTests.cpp`. Review defects fixed: a `RemoveAllSwap` reorder, a Concrete-to-Hard behaviour change, a per-hit retry load, and a fade that ran with `DecalSeconds <= 0`. `python Tools/validate_architecture.py` exited 0 and `python Tools/check_unity_names.py` exited 0. This is **E2** only: it is not compiled and the suite was not run, because the editor was open. Physical materials, decal materials and the surface assignment are **NOT DONE**.
+
+**D-34, weapon material quick fixes.** `Tools/Unreal/fix_weapon_material_quickwins.py` (Cortex jobs `6598213d`, and the review fix `37b06a9c` for a dry run that had mutated assets in memory). The editor run (Cortex job `f9deef45`) dry-ran 8 assets, saved 8 real changes with 0 errors, and a repeated dry run found 0 changes (**E5**). Changes: 7 A89 instances `WeaponBrightness` 4.0/1.6 -> 2.2; `MI_A89_mk48_mod_0_camo_co` Metallic 0.2; `MI_A88G_aimpoint_dot_ca` reparented from `M_SS_FlatPBR` to `M_SS_OpticGlass`. Skipped: 3 default instances (no maps) and glass per slot. First-person idle captures of the A89 and the A88G before and after are **E6**, not reviewed for acceptance: the A89 reads darker and the A88G shows no visible change, because the live `SM_A88G` does not use that instance. The master brightness gain is still re-applied by `Tools/Unreal/upgrade_weapon_materials.py:44-46` through `Tools/weapon_import_chain.sh`, so any FBX rebuild reverts these rows. The producer's visual call is pending (D-38). Evidence: `Docs/evidence/s117/materials/README.md`.
+
+**The client package was not run.** An earlier detached cook ended `ExitCode=-1` after 3,393 s with 0 `LogCook` errors and no crash, so it was an external kill whose cause is undetermined (Cortex job `c8c56381`). The rerun was refused (exit 2) because the editor was open. Nothing here is a packaging result.
+
+### FILES CHANGED
+
+`Tools/Unreal/aug_reload_retarget_preview.py` (new); `Tools/Unreal/fix_weapon_material_quickwins.py` (new); `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSImpactSettings.h` (new); `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSImpactSettings.cpp` (new); `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSImpactDustSubsystem.cpp`, `Public/SSImpactDustSubsystem.h`, `Private/Tests/SSImpactDustTests.cpp` and `Private/SSCharacter.cpp` (modified); `Config/DefaultEngine.ini` (modified, the four surface types); `Docs/evidence/s117/aug_retarget/README.md` and `Docs/evidence/s117/materials/` (`README.md` with `fp_idle_A89_before.png`, `fp_idle_A89_after.png`, `fp_idle_A88G_before.png`, `fp_idle_A88G_after.png`); `Docs/CHANGELOG.md`. The list is the set of edits and new files recorded by the jobs above, not a fresh `git status`, and none of it is committed (D-37 keeps the branch unpushed).
+
+### TESTING
+
+`python Tools/validate_architecture.py` exited 0 and `python Tools/check_unity_names.py` exited 0 for the D-33 change (**E1**, the two guards; they are static checks, so the change stays **E2**). The D-34 editor run (Cortex job `f9deef45`) is the runtime observation: 8 assets changed on the first real run, 0 errors, 0 changes on the repeat dry run (**E5**), with four first-person idle captures (**E6**, not reviewed for acceptance). The D-32 numbers are **E5** readings off the live preview asset.
+
+**NOT RUN:** the editor build and the automation suite for the D-33 change (the editor was open and locks the DLLs), so `SouthernSpear.Bridge.ImpactDust.SurfaceType` has never executed and nothing here is **E3** or **E4**; a visual check of the retargeted AUG reload preview on the first-person arms; any acceptance review of the D-34 captures; the client package (refused while the editor was open); and any PIE run of the new decal path. Nothing this session is **E7** or **E8**.
+
+### ASSETS
+
+One asset was created: `/Game/SouthernSpear/Animations/Preview/AUGReload_FPRifle_Preview`, editor content and a preview only, not a game asset. Eight existing weapon material instances were modified by the D-34 run. No new third-party asset was imported, and `Docs/ASSET_REGISTER.md` needs no row for a retargeted preview of a clip already recorded.
+
+### RISKS
+
+No new risk id is raised (the register's latest is R-132). R-101 and R-104 remain open: the A88 reload is still unfinished and the preview's hand path likely does not reach the magazine well (left hand at most 9.6 cm behind the grip, E5; forward axis E1 inference; well position not measured). The D-34 quick wins are not durable while the import chain re-applies the master gain, and the D-33 impact work is uncompiled, so both are recorded here rather than as register rows.
+
+### DEFECTS FOUND
+
+(a) The first AUG preview sampling composed the hand position in the wrong space (`weapon_world.inverse() * hand_world`), producing 150-230 cm left-to-right hand gaps that the sanity check disproved (found by Cortex job `06fa649c`; fixed in `e7df8e46`); the 66-72 cm hand spread against the 34.8 cm reference pose is what that sanity check actually measured, and it is still open for a visual check. (b) The D-34 script's dry run mutated assets in memory (found by review, Cortex job `37b06a9c`). (c) The D-33 change was reviewed and four defects were then fixed (Cortex job `51f328dd`): a `RemoveAllSwap` reorder, a Concrete-to-Hard behaviour change, a per-hit retry load, and a fade running with `DecalSeconds <= 0`. (d) `Tools/Unreal/upgrade_weapon_materials.py:44-46` still re-applies the brightness gain that the D-34 run just corrected, so the fix does not survive a rebuild through `Tools/weapon_import_chain.sh` (found by reading the script). (e) The client cook ended `ExitCode=-1` with no error and no crash, an external kill whose cause was not determined (found in Cortex job `c8c56381`).
+
+### NEXT ACTION
+
+Close the editor, build SouthernSpearEditor and run the automation suite for the D-33 impact change.
+
+### Addendum - 2026-11-13: the D-33 impact surface code compiles and the suite passes; four producer decisions recorded
+
+**COMPLETED**
+
+**D-33 compiled and tested.** `Tools/Validation/build_editor.cmd` exited 0 with "Result: Succeeded" (`Build/build_editor.log:151`), compiling the new `SSImpactSettings.h` and `SSImpactSettings.cpp`, the `SSImpactDustSubsystem` changes, the `SSCharacter.cpp` surface pass-through and the four review fixes, so the D-33 change moves from **E2** to **E3**. `Tools/Validation/run_automation_suite.cmd` then exited 0 with **101** `Result={Success}` and **0** `Result={Fail}` (`Build/automation_suite.log`, 694 lines, line 694 "TEST COMPLETE. EXIT CODE: 0"), including the two new tests `SouthernSpear.Bridge.ImpactDust.Rules` and `SouthernSpear.Bridge.ImpactDust.SurfaceType`: **E4**, no regression.
+
+**Producer decisions (four).** D-38: keep `WeaponBrightness` 2.2 on the A89 and fix the near-black receiver in the A89 texture pass, so the D-34 quick wins stand. D-40: the A88 reload step 2 is the retargeted AUG clip plus a curve-driven left-wrist override to the magazine well, with a small bridge C++ change. D-41: the rig cant and offset are decided after the captures, not now. D-42: scope the first-person work to the A88 and the A88G; the third person (R-104) keeps the current reload.
+
+**The client package rerun was started** through the app (`Tools/Validation/package_client.cmd`). Its result is pending and is **NOT RUN** in this addendum.
+
+**FILES CHANGED**
+
+`Docs/CHANGELOG.md` (this addendum only). `Build/build_editor.log` and `Build/automation_suite.log` are the evidence read, git-ignored artifacts, not edits. Nothing is committed (D-37 keeps the branch unpushed).
+
+**TESTING**
+
+`Tools/Validation/build_editor.cmd` exited 0, SouthernSpearEditor "Result: Succeeded" (`Build/build_editor.log:151`): **E3**. `Tools/Validation/run_automation_suite.cmd` exited 0, 101/101 `Result={Success}` and 0 `Result={Fail}` (`Build/automation_suite.log`, count taken from the log): **E4**.
+
+**NOT RUN**
+
+PIE captures of the D-33 impact dust and decals, so **E5**, **E6** and **E7** are not reached for the impact path; whether the decals appear at runtime is unobserved, though the settings do hold them: `Config/DefaultGame.ini:581-585` has `[/Script/SouthernSpearLyraBridge.SSImpactSettings]` with four `+Styles` rows mapping SurfaceType4-7 to `MI_SS_Decal_Dirt`, `MI_SS_Decal_Rock`, `MI_SS_Decal_Metal` and `MI_SS_Decal_Wood` under `/Game/SouthernSpear/VFX/Decals/`. The client package rerun's result. Nothing here is **E8**.
+
+**ASSETS**
+
+Not new in this addendum. The D-33 surface assets were created earlier in Session 117 by editor jobs (**E2**): the physical materials `Content/PhysicsMaterials/PM_SS_Dirt.uasset`, `PM_SS_Rock.uasset`, `PM_SS_Metal.uasset` and `PM_SS_Wood.uasset` (SurfaceType4-7), the decal material `M_SS_Decal_Base` with the four `MI_SS_Decal_*` instances, and the in-map surface assignment made by `Tools/Unreal/assign_impact_physmats.py` on `L_RedGum_01`, `L_Saltbush_01` and `L_DryRiver_01`. Their runtime use is **NOT RUN**: no PIE capture was taken (see above).
+
+**RISKS**
+
+None new (the register's latest is R-132). R-101 and R-104 remain open.
+
+**DEFECTS FOUND**
+
+`Tools/Validation/run_automation_suite.cmd:12` counts successes with a bare `find /c /v ""`, which resolves to the Unix `find` under Git Bash and walks `C:`, printing `FINDSTR: Write error` and no count (found in the build worker output). The script's exit code is unaffected, and the count above was taken from the log instead.
+
+**NEXT ACTION**
+
+Measure the magazine-well gap in the editor (D-32 step 2), then run the step 1 captures.
+
+### Addendum - 2026-11-13: D-59 tracks the two One File Per Actor maps; D-61 makes the Brolga crash airframe ADF
+
+**COMPLETED**
+
+**D-59, One File Per Actor for two maps (producer, 2026-11-13).** `L_MarringaPoint_01` (3,222 actors) and `L_Saltbush_01` (1,823 actors) are now One File Per Actor. `.gitignore:203-206` ignores `Content/__ExternalActors__/*` and `Content/__ExternalObjects__/*` and re-admits only `Content/__ExternalActors__/Maps/` and `Content/__ExternalObjects__/Maps/`, so the two maps' actor files are committable while every other external-actor folder stays ignored. Local commit `65f4169f` ("Maps: One File Per Actor for Saltbush and Marringa Point, track their actors (D-59)") holds it: 5,052 files changed, 15,172 insertions, 6 deletions. That commit is **not pushed**: GitHub LFS is full at 10 GB, so the remote does not carry the actor files. The actor counts are the producer's and were not re-counted here; this addendum's position on them is **E1**.
+
+**D-61, the Brolga crash airframe is ADF (producer, 2026-11-13).** The downed aircraft in the Brolga fiction is an **ADF S-70A Black Hawk** supporting 3 ACR that came down overnight in the showground; 3 ACR holds the town to secure the crash site, the crew and the cargo, and MAF (the Murasian Armed Forces, a competent conventional force) pushes in to seize them. This replaces the earlier MAF-transport fiction. The ADFRC S-70A wreck (L-0021) therefore keeps its ADF camouflage and markings and is not repainted. Recorded in `Docs/reference/CRASH_CLASS_MAP_STUDY.md` §5, `Docs/reference/BROLGA_BLOCKOUT_SPEC.md` and `Docs/NEXT_PRIORITIES.md` §13. Nothing was repainted, re-imported or re-placed in the level: this is a fiction decision written into documents (**E1**), and the Brolga map is still unbuilt and unauthorised.
+
+**FILES CHANGED**
+
+`Docs/reference/CRASH_CLASS_MAP_STUDY.md` (the §5 fiction and airframe paragraphs), `Docs/reference/BROLGA_BLOCKOUT_SPEC.md` (the fiction caveat), `Docs/NEXT_PRIORITIES.md` (§13 crash airframe paragraph), `Docs/CHANGELOG.md` (this addendum). `.gitignore` and the OFPA commit `65f4169f` predate this addendum and were read, not edited, here. No new risk id (the register's latest is R-132).
+
+**TESTING**
+
+`python Tools/validate_project_docs.py` exited 0 after these edits: documentation integrity only, since no code, asset or level changed. The OFPA state is **E1**: `git log --oneline -1 65f4169f` returns that commit and `git show --stat 65f4169f` reports 5,052 files changed, but neither map was loaded.
+
+**NOT RUN:** no editor or PIE load of `L_MarringaPoint_01` or `L_Saltbush_01` to confirm the external actor files resolve on a fresh checkout; no `git push` (GitHub LFS is full); no capture of the crash site. Nothing here is **E5**, **E6**, **E7** or **E8**.
+
+**ASSETS**
+
+None new. The change is a fiction decision about an asset already recorded (ADFRC S-70A wreck, L-0021, pack provenance unchanged) and no repaint was made, so there is no derived asset.
+
+**RISKS**
+
+No new risk id. `65f4169f` is local only, so the OFPA actor files exist on this machine alone until the LFS budget allows a push.
+
+**DEFECTS FOUND**
+
+None.
+
+**NEXT ACTION**
+
+Push local commit `65f4169f` once the GitHub LFS budget allows, then load `L_MarringaPoint_01` and `L_Saltbush_01` to confirm the tracked external-actor files resolve.
+
+### Session 118 addendum: map audit fixes, Wandarra nav, OFPA commit (D-59)
+
+**COMPLETED**
+
+**D-59, One File Per Actor for two maps (producer, 2026-11-13).** `.gitignore` now re-admits only `Content/__ExternalActors__/Maps/` and `Content/__ExternalObjects__/Maps/`, the rest of both external-actor roots staying ignored, so the two maps' actor files are committable while every other external-actor folder stays out. `L_MarringaPoint_01` is One File Per Actor: its `.umap` fell from 275,456,208 B to 39,642 B with 3,222 actor files beside it; `L_Saltbush_01` fell from 57,758,686 B to 27,954 B. Local commit `65f4169f` holds it (5,052 files, LFS). The commit is **not pushed**, because the repository's GitHub LFS budget is exceeded (R-120), so the actor files exist in this checkout alone. The sizes and counts are the commit's and neither map was loaded for this addendum: **E1**.
+
+**The map audit is phase-aware.** `Tools/Unreal/audit_map_playability.py` and `Tools/Unreal/audit_map_in_editor.py` now resolve deployment checks per phase from the `SSPhase<N>` start tags instead of treating every start as one pool, list spawn exposure per phase, and define `nav_rebuilt` as nav cells > 0 rather than a rebuild having been requested; `SS_REBUILD_NAV=1` issues its rebuild in a separate call, so the measurement reads persisted nav data. Component cover is new: a four-direction inward complex probe around each component. `Tools/Unreal/audit_phase_check.py` (new) runs 81 checks, all passing, exit 0: **E4**, pure Python with no editor.
+
+**Wandarra's nav mesh now sits at the origin.** `Tools/Unreal/build_wandarra_level.py` places the `RecastNavMesh` at the origin. The level's nav mesh had been built at (15000,-15000), which is not tile aligned, so the saved nav data was dropped on the next load (found by the s118 audit as nav 0%). `L_Wandarra_01` had its nav mesh moved to the origin, was rebuilt and saved (10,538,050 B); a fresh load reports 899 nav cells, 100% coverage and projection resolving at ObjA, ObjB and ObjC: **E5**, editor world, not PIE.
+
+**Deployment starts.** Red Gum phase 2 now holds 8 + 8 starts, and 16 Saltbush starts were moved 1.5 m.
+
+**Audit s118f (editor measurement, E5).** Numbers from `Docs/evidence/s118/s118f_redgum.json`, `s118f_saltbush.json` and `s118f_wandarra.json`:
+
+- **Red Gum:** nav 40%; crossing p90 30 m FAIL; hard:soft 1.63 FAIL; density 0.18 FAIL; starts, exposure and parity (1/8/4%) PASS.
+- **Saltbush:** nav 96%; crossing 8 m PASS; sightline 352 m FAIL; hard:soft 3.39 FAIL; parity 12/11/15% FAIL.
+- **Wandarra:** crossing 30 m FAIL; sightline 310 m FAIL; hard:soft 9.16 FAIL; parity A 47%, B 2%, C 54% (A and C FAIL).
+- Spawn exposure is 0 in every phase on all three maps.
+
+**FILES CHANGED**
+
+`.gitignore`; `Tools/Unreal/audit_map_playability.py`; `Tools/Unreal/audit_map_in_editor.py`; `Tools/Unreal/audit_phase_check.py` (new); `Tools/Unreal/build_wandarra_level.py`; the maps `L_MarringaPoint_01`, `L_Saltbush_01`, `L_Wandarra_01` and `L_RedGum_01`; the One File Per Actor files under `Content/__ExternalActors__/Maps/`; `Docs/evidence/s118/s118e_redgum.json`, `s118e_saltbush.json`, `s118e_wandarra.json` and the three `s118f_*.json`; and `Docs/CHANGELOG.md` (this addendum). The script, map and evidence changes belong to the s118 work this addendum records, not to this edit; nothing in the list was re-run or re-measured here.
+
+**TESTING**
+
+`python Tools/Unreal/audit_phase_check.py` exited 0 with 81 checks passing (**E4**, pure Python, no editor). The s118f editor audit and the Wandarra fresh load are the runtime observations (**E5**, editor measurement, not PIE). `Tools/Validation/validate_project_docs.cmd` exited 0 on this documentation edit.
+
+**NOT RUN:** no PIE, no bot round and no capture on any of the three maps, and no editor build or automation suite for the audit scripts, so nothing in this addendum is **E6**, **E7** or **E8**.
+
+**ASSETS**
+
+No new assets. `L_MarringaPoint_01` and `L_Saltbush_01` are the same levels in One File Per Actor form, and `L_Wandarra_01` and `L_RedGum_01` were re-saved, so their register rows stand and no licence row is owed.
+
+**RISKS**
+
+No new risk id (the register's latest is R-132). R-120 stays open, so `65f4169f` and the map saves exist on this machine alone. The s118f failures - Red Gum's nav 40% with its crossing p90, hard:soft and density results, Saltbush's 352 m sightline and 3.39 hard:soft, Wandarra's 30 m crossing, 310 m sightline and 9.16 hard:soft - are measurements awaiting the next action, recorded here rather than as register rows.
+
+**DEFECTS FOUND**
+
+(a) The first component-cover version read `UPrimitiveComponent` bounds (`bounds_origin`, `bounds_box_extent`), which are not script visible, so 1,730 components were skipped and cover reported 0 on every map (found by the s118e audit); the read was corrected to `unreal.SystemLibrary.get_component_bounds` behind the pure gate `cover_component_box`. (b) `L_Wandarra_01`'s `RecastNavMesh` sat at (15000,-15000), not tile aligned, so the saved nav data was dropped on load and the map audited at nav 0% (found by the s118 audit); the level was moved to the origin and `Tools/Unreal/build_wandarra_level.py` now places it there. (c) The audit's `nav_rebuilt` flag reported a rebuild having been requested rather than nav data having been persisted, so a map with no nav could read as rebuilt; it is now nav cells > 0, with the rebuild issued in a separate call.
+
+**NEXT ACTION**
+
+Investigate Wandarra walk parity A/C (47%/54%) and the hard:soft classification before any map edit. (superseded by the follow-up below)
+
+#### Follow-up: D-62 and D-63 (2026-11-14)
+
+**D-62 (producer): Wandarra has per-phase deployment starts.** `L_Wandarra_01` now holds 48 `PlayerStart`s tagged `SSPhase0`, `SSPhase1` and `SSPhase2`, 8 + 8 per phase, so each phase draws on its own pair of start groups instead of the whole pool. `Docs/evidence/s118/s118g_wandarra.json` reports walk parity ObjA 0%, ObjB 2% and ObjC 6% (PASS, where s118f measured 47%, 2% and 54%), spawn exposure 0/64 in each phase, and starts PASS. Still FAIL on the same file: the open crossing p90 of 30 m and a maximum sightline of 310 m. The `.umap` is 10,608,679 B. This is an editor measurement, **E5**, not PIE.
+
+**D-63 (producer): the hard:soft cover rule is report-only.** In `Tools/Unreal/audit_map_playability.py` the ratio now passes `None` and is reported rather than judged: the 1:3 target came from the Dry River blockout (`Docs/MAPS_DRYRIVER.md:122`), which is one map's layout, while the probe classifies cover by height only and skips instanced components, so it cannot settle the ratio for another map. `Tools/Unreal/audit_phase_check.py` runs 99 checks, all passing, exit 0: **E4**, pure Python.
+
+**The earlier Wandarra parity null is explained.** The parity figures were null because the map had no nav mesh at the time, so `nav_chain` returned 0.0 rather than a walk length; once the nav mesh sat at the origin and was baked, the walk lengths resolved (s118f, then s118g after D-62).
+
+**NEXT ACTION**
+
+Reduce Red Gum's and Wandarra's open crossings (p90 30 m) and long sightlines with nav-checked cover, per `Docs/MAP_REVIEW_METHOD.md`.
+
+#### Session 118 addendum: Wandarra cover screens, D-65 sightline report-only (2026-11-14)
+
+**COMPLETED**
+
+**First cover-screen run on Wandarra (E5, editor measurement).** `Tools/Unreal/place_cover_screens.py` stood 9 rows, 27 pieces, on `L_Wandarra_01` and rejected 3 candidate rows. The open crossing did not move: its p90 stayed 30 m and `over_20m_pct` stayed 32 against the baseline, per `Docs/evidence/s118/s118h_wandarra_before.json`, `s118h_wandarra_after.json` and `place_cover_Wandarra.json`. This is an editor measurement, **E5**, not PIE.
+
+**Why the first run missed (E1, code read).** The audit probes a 90 cm simple trace in 12 rays 30° apart. The rows were laid on the deployment axis, which falls between two rays, so a row could stand in the crossing without closing a ray the audit measures; 5 of the 9 rows stood on map-edge samples, whose open run is always capped by the world edge; the pieces' tops reached 115 cm, below the 140 cm the audit counts as hard cover; and the report recorded no sample points, so a row could not be aimed at the worst entries.
+
+**The fixes (E2; pure checks E4).** `Tools/Unreal/audit_map_playability.py`: every worst entry now carries `bearing_deg`, the direction of its longest clear ray, with a tie resolved to the middle of the longest circular run of equal maximum rays and `null` when every ray is equal, plus an `edge` flag; edge samples are no longer ranked as the worst open crossing; `open_crossing_m` records its `samples` as `[x, y, r]`. `Tools/Unreal/place_cover_screens.py`: a row stands perpendicular to the worst sample's bearing, its pieces are 140 cm, and `SS_ROW_PIECES` sets the row length (default 5). The nav guard is split into `SS_PHASE=place` and `SS_PHASE=verify`, because a `BUILDPATHS` call completes on an editor tick and cannot be measured inside the call that issued it. `python Tools/Unreal/audit_phase_check.py` passed 197 checks, `python Tools/Unreal/place_cover_check.py` passed 245, and `py_compile` accepted both scripts: **E4**.
+
+**Second cover-screen run (E5, editor measurement).** The props' complex-as-simple collision blocks the audit's simple trace, so the rows register where the first run's did not. 6 rows, 30 pieces, stood and 6 candidates were rejected by `keep_clear_18m`. `over_20m_pct` fell from 32 to 29, the p90 stayed 30 m, and of 204 common sample points 5 reduced and none got worse. The map saved at 10,681,629 B. Evidence: `Docs/evidence/s118/s118i_wandarra_before.json`, `s118i_wandarra_after.json` and `s118i_place_cover_Wandarra.json`. **E5**.
+
+**D-65: Red Gum's sightline is report-only.** `Tools/Unreal/audit_map_playability.py` already sets the maximum-sightline pass to `None` when the map's diagonal exceeds 1.5× the blockout diagonal, so the 220 m rule is reported for Red Gum rather than judged against it.
+
+**FILES CHANGED**
+
+`Tools/Unreal/audit_map_playability.py`; `Tools/Unreal/place_cover_screens.py`; `Tools/Unreal/place_cover_check.py`; `Content/Maps/L_Wandarra_01.umap` (re-saved by the second run); `Docs/evidence/s118/s118h_wandarra_before.json`, `s118h_wandarra_after.json`, `place_cover_Wandarra.json`, `s118i_wandarra_before.json`, `s118i_wandarra_after.json` and `s118i_place_cover_Wandarra.json`; and `Docs/CHANGELOG.md` (this addendum). The script, map and evidence changes belong to the s118 work this addendum records, not to this edit; nothing in the list was re-run or re-measured here.
+
+**TESTING**
+
+`python Tools/Unreal/audit_phase_check.py` exited 0 with 197 checks passing, `python Tools/Unreal/place_cover_check.py` exited 0 with 245 checks passing, and `python -m py_compile` accepted both scripts (**E4**, pure Python, no editor). The two Wandarra runs are editor measurements (**E5**, editor world, not PIE). `Tools/Validation/validate_project_docs.cmd` exited 0 on this documentation edit.
+
+**NOT RUN:** no PIE, no bot round and no capture on Wandarra, so nothing in this addendum is **E6**, **E7** or **E8**.
+
+**RISKS**
+
+No new risk id. R-120 stays open and the map save exists on this machine alone. The split guard has not yet been run as the two editor jobs it requires, so the cover rows standing on Wandarra are placed but not nav-verified.
+
+**DEFECTS FOUND**
+
+(a) The second run's nav guard measured a stale navmesh: 7 `BUILDPATHS` calls completed in 1.8 s, so the guard read nav data from before the rows stood and the saved rows are not nav-verified (found by the run's own summary); this is what the `SS_PHASE=place` / `SS_PHASE=verify` split answers. (b) `bearing_deg` was 0 on every entry of that run, because the bearing fix landed after it, so neither run placed a row by a measured bearing (found by reading the run's JSON).
+
+**NEXT ACTION**
+
+Run the split guard on Wandarra as two editor jobs, `SS_PHASE=place` and then `SS_PHASE=verify` once the navmesh has finished, and then the same on Red Gum.
+
+#### Session 118 addendum: parity coordinates in the map audit (2026-11-14)
+
+**COMPLETED**
+
+**Walk parity now records the coordinates behind its figures.** In `Tools/Unreal/audit_map_playability.py` each objective's `team_one` and `team_two` entries carry the team's phase centroid, the start that stands for the team (`sampled`, with its `label` and `xy`), the walk of every start in the phase (`walks_m`, min, median, max and n through `walk_stats`, capped at 16 starts by `WALK_STATS_CAP`) and the objective's own `objective_xy`, so a proposal to move a start can be checked against the JSON rather than re-measured by hand. The helpers are `start_centroid`, `nearest_row`, `walk_stats` and `team_parity`, in the pure block `Tools/Unreal/audit_phase_check.py` extracts: **E1** (source read) and **E2** (implemented). No editor ran.
+
+**Saltbush analysis (E0 proposal, read-only, from documents).** `Docs/evidence/s118/s118f_saltbush.json` records a walk imbalance of A 74/84 m (12%), B 103/116 m (11%) and C 60/51 m (15%), each above the audit's 10% limit. The proposal is to move whole phase groups about 6 m: `DeployB_P0_*` to (-1410, 4100) cm, `DeployB_P1_*` to (-2120, 6670) and `DeployA_P2_*` to (2560, 16250). None of it is measured; any move must recheck spawn exposure 0, `goal_seen` and the 18 m keep-clear.
+
+**Still open.** The 30 `SS_CoverScreen_` pieces saved on `L_Wandarra_01` were nav-checked against a stale navmesh, so they need the `SS_PHASE=place` then `SS_PHASE=verify` rerun before they count as verified (waiting on Claude quota, decision D-66).
+
+**FILES CHANGED**
+
+`Tools/Unreal/audit_map_playability.py` (the parity coordinates) and `Docs/CHANGELOG.md` (this addendum). The script change belongs to the s118 work this addendum records, not to this edit; nothing in it was re-run or re-measured here.
+
+**TESTING**
+
+`python Tools/Unreal/audit_phase_check.py` exited 0 with 235 checks passing, and `python -m py_compile` accepted `Tools/Unreal/audit_map_playability.py` and `Tools/Unreal/place_cover_screens.py`: **E4**, pure Python, no editor. `Tools/Validation/validate_project_docs.cmd` exited 0 on this documentation edit.
+
+**NOT RUN:** no editor, PIE, bot round or capture, so nothing in this addendum is **E5**, **E6**, **E7** or **E8**.
+
+**DEFECTS FOUND**
+
+(a) The parity series wrote `series[-1] = walks[t][0]` where it meant to add an entry, so a start measured at its representative position overwrote the previous walk instead of contributing its own (found by reviewing the script diff, before any run); it is now `series.append(walks[t][0])` (around line 1039).
+
+**RISKS**
+
+None new. The Saltbush walk moves are a proposal only, and the Wandarra cover pieces stay unverified until the split guard runs.
+
+**NEXT ACTION**
+
+Rerun Wandarra cover with `SS_PHASE=place` and then `SS_PHASE=verify` in the editor.
+
+#### Session 118 addendum: spawn-group mover and editor-script review fixes (2026-11-14)
+
+**COMPLETED**
+
+**Spawn-group mover (E1 source read, E2 implemented).** `Tools/Unreal/move_phase_starts.py` moves one player-start group (a label prefix such as `DeployB_P0_`) rigidly so the group's XY centroid lands on a target. Its settings are environment variables: `SS_MAP`, `SS_MOVES` (a JSON list of `{prefix,x,y}`), `SS_DRY_RUN` (default 1) and `SS_MAX_SHIFT_CM` (default 1200). The run is refused as a whole if any group refuses — no match, an empty prefix, a non-finite target, or a shift over the limit — and no group is moved; each start keeps its height above ground through downward traces, one `BUILDPATHS` is issued, and the map is never saved. The pure block is `Tools/Unreal/move_phase_starts_check.py`.
+
+**Editor-script review (E1, read-only, Copilot gpt-6-luna).** Five issues were found; four are fixed and one is kept by design. (a) A NaN or infinite target passed the shift limit and is now refused. (b) `Tools/Unreal/place_cover_screens.py` measured in `verify` when the nav build state was unreadable; it now fails closed with the note "navigation build state unknown: not measuring". (c) `verify` trusted the pending JSON from any map, so the pending file now records `map_path`, `verify` refuses a mismatch, and only `SS_CoverScreen_` actors are deleted. (d) `SS_DRY_RUN=off` was read as a dry run, and `dry_run_from` now accepts `off` and `n`. (e) `place` deleting the existing screens before re-placing is intended: the map is not saved until `verify` passes.
+
+**FILES CHANGED**
+
+`Tools/Unreal/move_phase_starts.py` and `Tools/Unreal/move_phase_starts_check.py` (new); `Tools/Unreal/place_cover_screens.py` and `Tools/Unreal/place_cover_check.py` (the review fixes); and `Docs/CHANGELOG.md` (this addendum). The script changes belong to the s118 work this addendum records, not to this edit; nothing in them was re-run or re-measured here.
+
+**TESTING**
+
+`python Tools/Unreal/place_cover_check.py` exited 0 with 273 checks passed, `python Tools/Unreal/move_phase_starts_check.py` exited 0 with 129 checks passed, and `python -m py_compile` accepted the scripts: **E4**, pure Python. `Tools/Validation/validate_project_docs.cmd` exited 0 on this documentation edit.
+
+**NOT RUN:** no editor, PIE or map change, so nothing in this addendum is **E5**, **E6**, **E7** or **E8**.
+
+**DEFECTS FOUND**
+
+(a) A NaN or infinite move target passed the shift limit, so a group could be moved by a non-finite amount (found by the read-only review). (b) `verify` measured cover when the nav build state could not be read, so a result could be reported against an unbaked navmesh (found by the same review). (c) `verify` would act on a pending file written by another map (found by the same review). (d) `SS_DRY_RUN=off` was read as a dry run (found by the same review). All four are fixed; (e) the delete-then-place order is intended, not a defect. The old `Build/place_cover_L_Wandarra_01_pending.json` has no `map_path`, so `verify` will refuse it and the rerun re-places first.
+
+**RISKS**
+
+None new. The mover has not been run in an editor, so no player start has moved; the Wandarra cover pieces stay unverified until the split guard runs.
+
+**NEXT ACTION**
+
+Rerun Wandarra cover with `SS_PHASE=place` then `SS_PHASE=verify` in the editor.
+
+#### Session 118 addendum (2026-11-14 b): Wandarra cover re-placed nav-verified; Saltbush spawn moves tried and reverted
+
+**COMPLETED**
+
+**Wandarra's cover screens were re-placed and are now nav-verified.** The 30 `SS_CoverScreen_` pieces from the earlier run had been checked against a stale navmesh, so they were deleted, `BUILDPATHS` was issued, and `Tools/Unreal/place_cover_screens.py` ran its two-phase guard. `SS_PHASE=place` stood 8 rows of 40 pieces and refused 4 candidate rows by the 18 m keep-clear; `SS_PHASE=verify` then walked the 40 guarded walks and every row holds the 1.12x + 5 m rule. The audit before and after the run records over_20m_pct 32 to 28, the p90 still 30 m (capped, censored), walk parity 0/2/6% unchanged, spawn exposure 0/64 in each phase, starts 8+8 in each of the three phases, and nav 899 cells. `L_Wandarra_01.umap` was saved at 10,702,534 B. Evidence: `Docs/evidence/s118/s118j_wandarra_before.json`, `s118j_wandarra_after.json` and `place_cover_Wandarra.json`. This is an editor-world measurement of an implemented guard (**E1** source read, **E2** implemented); no PIE ran, so it is not **E5**, **E6**, **E7** or **E8**.
+
+**Saltbush spawn moves were tried twice and both reverted.** `L_Saltbush_01` was not saved and is unchanged on disk. The baseline is walk parity 12/11/15% with spawn exposure 0/0/0. The targets proposed from the earlier document-derived plan did not match the map's labels - starts carry the `SS_MAP_Saltbush_` prefix, and phase 0's team-two group is `SS_MAP_Saltbush_DeployB` plus `_01`..`_11` - and one target exceeded the mover's 12 m shift cap, so the run refused rather than moved anything. Ordered `SS_MOVES` (narrow prefixes first, with a zero-move claim) were used instead. Try 1 shifted 6.5/0/4.5/5 m: parity 6/6/4 and exposure 0/1/3, reverted. Try 2 shifted 4/0/2.5/3.5 m: parity 9/8/7 and exposure 0/0/1 (DeployA_P2_07 against DeployB_P2_02, 84 m), reverted. The re-audit after the revert reads 12/11/15 and exposure 0/0/0. Evidence: `Docs/evidence/s118/s118k_saltbush_before.json`, `s118k_saltbush_after.json`, `s118k_dryrun_move_phase_starts_L_Saltbush_01.json`, `s118l_saltbush_after.json`, `s118l_saltbush_reverted.json`, `s118l_move_phase_starts_revert.json`, `move_phase_starts_L_Saltbush_01_dryrun.json`, `move_phase_starts_L_Saltbush_01_apply.json` and `move_phase_starts_L_Saltbush_01_revert.json`. Decision D-73 is pending: a third plan that moves team two's phase-2 group 4.5 m away from ObjC.
+
+**FILES CHANGED**
+
+`Tools/Unreal/place_cover_screens.py` (the trace enum name); `Content/Maps/L_Wandarra_01.umap` (re-saved by the guarded run); the s118 evidence files listed above; and `Docs/CHANGELOG.md` (this addendum). The script, map and evidence changes belong to the s118 work this addendum records, not to this edit; nothing in the list was re-run or re-measured here.
+
+**TESTING**
+
+`python -m py_compile Tools/Unreal/place_cover_screens.py` exited 0 and `python Tools/Unreal/place_cover_check.py` exited 0 with 273 checks passed (**E4**, pure Python, no editor). The Wandarra and Saltbush runs are editor-world measurements (see COMPLETED); no PIE, bot round or capture ran, so nothing here is **E5**, **E6**, **E7** or **E8**. `python Tools/validate_project_docs.py` exited 0 on this documentation edit.
+
+**RISKS**
+
+No new risk id. R-120 stays open and the Wandarra map save exists on this machine alone. Saltbush's walk parity stays at 12/11/15% until D-73 is answered; both trial moves made spawn exposure worse, so the map's starts are as they were.
+
+**DEFECTS FOUND**
+
+(a) `Tools/Unreal/place_cover_screens.py:687` called `unreal.DebugDrawTrace`, which is not an attribute on this engine, so the verify pass could not draw its guard traces; it now calls `unreal.DrawDebugTrace` (found by the editor job reading the code). (b) The document-derived Saltbush move plan did not match the map's start labels and included a target beyond the 12 m cap, so it was refused as a whole rather than partly applied (found by the mover's own refusal in the dry run).
+
+**NEXT ACTION**
+
+Answer D-73 on the Saltbush phase-2 move, then run the Red Gum cover pass with the same two-phase guard.
+
+#### Session 118 addendum (2026-11-14 c): Saltbush starts saved, mover fix, P2 parked, off-nav audit fix, Red Gum cover
+
+**COMPLETED**
+
+**Saltbush's phase 0 and phase 1 player starts were moved and saved.** `L_Saltbush_01` kept 36 moved start actors (external-actor files) plus the re-saved navmesh. The after-audit `Docs/evidence/s118/s118o_saltbush_after.json` reads walk parity 9/8/15% and spawn exposure 0 in all three phases. This is a headless editor audit of a saved map (**E1** source read, **E2** implemented); no PIE ran.
+
+**`Tools/Unreal/move_phase_starts.py` was fixed so actors call `modify()` before the move.** Without it the save skipped the moved starts, so an applied run could report a move the map never held. A typo was fixed in the same edit.
+
+**Saltbush phase-2 parity (15%) is parked after four attempts.** Every phase-2 group move that was tried opened new sight lines, so the phase-2 starts were left where they are. The idea recorded for later is a cover screen between `A_P2` and `B_P2_02`/`B_P2_06`/`B_P2_11`, or a per-start nudge instead of a group move.
+
+**The map audit no longer counts off-nav samples.** `Tools/Unreal/audit_map_playability.py` and `Tools/Unreal/audit_phase_check.py` now exclude off-nav samples from the worst-crossing list and report a new metric, `over_20m_pct_on_nav`, so a crossing is measured where a player can actually walk.
+
+**Red Gum's cover screens were placed and verified.** `Tools/Unreal/place_cover_screens.py` stood 9 rows of 45 pieces on `L_RedGum_01`, and `verify` kept 9 of 9 rows across its 40 guarded walks. The audit reads over_20m 51 to 49%, over_20m_pct_on_nav 12 to 10%, p90 still 30 m (capped, censored), walk parity 1/8/4% and spawn exposure 0 in all three phases. `L_RedGum_01.umap` was saved at 43,911,057 B. Evidence: `Docs/evidence/s118/s118p_redgum_before.json`, `s118q_redgum_before.json` and `s118q_redgum_after.json`; **E1** source read, **E2** implemented, editor-world measurement, not **E5**.
+
+**FILES CHANGED**
+
+`Tools/Unreal/move_phase_starts.py`, `Tools/Unreal/audit_map_playability.py` and `Tools/Unreal/audit_phase_check.py`; the `L_Saltbush_01` start external-actor files under `Content/__ExternalActors__/Maps/L_Saltbush_01/` and `Content/Maps/L_RedGum_01.umap` (saved by the runs); the s118 evidence files listed above; and `Docs/CHANGELOG.md` (this addendum). The script, map and evidence changes belong to the s118 work this addendum records, not to this edit; nothing in that list was re-run or re-measured here, and no image is committed under `Docs/evidence/`.
+
+**TESTING**
+
+`python Tools/validate_project_docs.py` was run on this documentation edit (exit code in the completion report). The numbers above are the earlier s118 jobs' own evidence files, read back for this record; no command in this edit produced them.
+
+**NOT RUN:** no PIE, no bot round, no capture and no build (no compile, cook or package) ran for this addendum, and no editor was opened by this edit. Nothing here is **E5**, **E6**, **E7** or **E8**.
+
+**RISKS**
+
+No new risk id. R-120 stays open: both map saves exist on this machine alone and the push is held. The crossing p90 is still capped at 30 m on every map, so `over_20m_pct_on_nav` and not p90 is the metric to read. Saltbush's sightline result of 352 stays report-only under D-65, and its phase-2 walk parity stays at 15%.
+
+**DEFECTS FOUND**
+
+(a) `Tools/Unreal/move_phase_starts.py` moved actors without calling `modify()`, so the save skipped a moved start and a run could report a move the map did not hold (found when the saved map did not match the mover's report). (b) The audit's worst-crossing list counted samples off the navmesh, so crossings a player could never walk inflated the result; it now excludes them and reports `over_20m_pct_on_nav` (found while comparing Red Gum's on-nav and whole-map figures). (c) Each attempted Saltbush phase-2 group move opened new sight lines, which is why phase 2 was parked rather than moved.
+
+**NEXT ACTION**
+
+Commit the s118 map and tooling work locally (push held, LFS budget R-120).
+
+#### Session 118 addendum (2026-11-14 d): A88/A88G reload hybrid - mag-well gap, curve-driven left hand, AUG clip
+
+**COMPLETED**
+
+**The A88/A88G reload hand gap was measured in the editor, not in PIE.** Sampling `A_FP_Rifle_Reload_AUG` at t=1.274 s, the left hand reads 48.84 cm (`LeftHand`) and 48.32 cm (`LeftHandMiddle1`) from the `MagWell` socket, the same on A88 and A88G. The cause is a clip-mode reload that ran no IK override: Phase -1 with Alpha 0. Evidence: `Docs/evidence/s118/s118r3_a88_magwell_gap.json`. This is an editor-world measurement (**E1** source read, **E2** implemented); no PIE ran, so it is not **E5** or **E6**.
+
+**Two earlier attempts (s118r, s118r2) were superseded:** one sampled a mirrored frame and the other used the wrong check threshold.
+
+**The reload now drives the left hand from a curve.** `FSSFirstPersonWeapon` gains `LeftHandMagWellCurve`, `MagWellHandOffsetCm` (0,0,-6) and `MagWellHandMaxAlpha`; `UpdateReload` drives the left hand to the `MagWell` socket by the `SS_LeftHandMagWell` curve through a new `FSSHandIK::BlendTarget`. The code is **E3** compiled, and the suite passed **E4** 102/102 including the new `SouthernSpear.Bridge.HandIK.CurveReloadBlend`.
+
+**The curve was authored and read back.** `SS_LeftHandMagWell` was added to `A_FP_Rifle_Reload_AUG` with keys 0@0.30, 1@0.55, 1@1.65, 0@1.95 s, and reads back 0 / 1 / 0.50 at t=0.2 / 1.0 / 1.8 s (**E2**).
+
+**The loadout rows now use the AUG clip instead of the lower-out stopgap.** In `Config/DefaultGame.ini` the A88/A88G rows carry `ReloadClip=Reload_AUG` and `bReloadLowerOut=False`, replacing the producer's Session 106 lower-out workaround under D-40/D-42. This is first person only; third person is unchanged under R-104. To revert, set `bReloadLowerOut=True` and remove `ReloadClip`.
+
+**The settings test was updated but not yet rebuilt or run.** `SSFirstPersonSettingsTests.cpp` now asserts `ReloadClip==Reload_AUG` and no `LeftHandReload` path for A88/A88G; that assertion is **E2** only.
+
+**PIE captures were not obtained.** Three attempts failed: the editor hit its token budget; the arms were looked up on the wrong object; and a reopened editor loaded `L_DefaultEditorOverview`, which has no deploy. The arms exist only after `SSClassSelectWidget` OnDeploy on a gameplay map. The visual result is unknown and no **E5** or **E6** claim is made.
+
+**FILES CHANGED**
+
+`Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSFirstPersonSubsystem.h` and `.cpp`, `Public/SSHandIKMeshComponent.h` and `.cpp`, `Private/Tests/SSHandIKTests.cpp` and `Private/Tests/SSFirstPersonSettingsTests.cpp`; `Config/DefaultGame.ini`; `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/FirstPerson/Rifle/A_FP_Rifle_Reload_AUG.uasset`; the evidence file `Docs/evidence/s118/s118r3_a88_magwell_gap.json`; and `Docs/CHANGELOG.md` (this addendum). The code, config, curve and evidence changes belong to the s118 reload work this addendum records, not to this edit; nothing in that list was re-run or re-measured here.
+
+**TESTING**
+
+The 102/102 suite result recorded above is the reload work's own **E4** result and includes `SouthernSpear.Bridge.HandIK.CurveReloadBlend`; it predates the `SSFirstPersonSettingsTests.cpp` edit and does not cover it. The compile and suite run are **E3**/**E4** as recorded, not as re-run by this documentation edit.
+
+**NOT RUN:** the C++ was not rebuilt and the suite was not re-run after the `SSFirstPersonSettingsTests.cpp` change, so its new assertions are **E2** only. No PIE, no bot round and no capture succeeded for the A88/A88G reload; the visual result is unknown. No editor was opened by this edit and nothing here is **E5**, **E6**, **E7** or **E8**.
+
+**ASSETS**
+
+The animation curve `SS_LeftHandMagWell` added to `A_FP_Rifle_Reload_AUG` in `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/FirstPerson/Rifle/A_FP_Rifle_Reload_AUG.uasset`, authored with keys 0@0.30, 1@0.55, 1@1.65, 0@1.95 s. No new source asset, licence or register entry.
+
+**RISKS**
+
+No new risk id. R-101 stays open: the reload's first-person result is measured in the editor only and no PIE capture exists. R-104 (third person) is untouched, because the change is first person only. Visual acceptance of the hybrid reload is unverified, so nothing is claimed for **E5** or **E6**.
+
+**DEFECTS FOUND**
+
+(a) The A88/A88G clip-mode reload ran with no IK override (Phase -1, Alpha 0), leaving the left hand 48.84 cm from the `MagWell` socket (found by editor sampling at t=1.274 s). (b) The first two measurement attempts were unusable: s118r sampled a mirrored frame and s118r2 used the wrong check threshold. (c) Three PIE capture attempts failed on the editor's token budget, a wrong object lookup for the arms and an editor reopened on `L_DefaultEditorOverview`, so no viewport image exists.
+
+**NEXT ACTION**
+
+PIE FP reload captures for A88/A88G on L_RedGum_01 after deploy, then rebuild and run the suite.
+
+#### Session 118 addendum (2026-11-14 e): A88/A88G reload captured in PIE, the AUG clip was never played and is now gated on the held row
+
+**COMPLETED**
+
+**The first PIE capture of the A88/A88G reload on a gameplay map was taken on `L_RedGum_01` and it failed.** At t=0.2, 0.8, 1.2 and 1.8 s the left hand stayed 24.6 to 33 cm from the `MagWell` socket on both weapons (A88: 27.11, 31.78, 24.57, 32.95 cm; A88G: 27.52, 31.76, 25.00, 32.95 cm), including the frames where the `SS_LeftHandMagWell` curve is 1. Evidence: `Docs/evidence/s118/s118t_a88_reload_pie/result.json`, with the two viewport frames beside it. This is a controlled PIE capture read back against its numbers (**E6**), and the reload is defective: the hand never reaches the magazine.
+
+**The defect was found by reading the source after the capture.** In `SSFirstPersonSubsystem.cpp` `UpdateArmsAnimation` the `ReloadClip` override was gated on `ActivePathRow`, which is null for the rows that carry no reload path (A88, A88G), so `A_FP_Rifle_Reload_AUG` never played and `SS_LeftHandMagWell` read 0. The gate now tests `HeldRow`, which is set on every held row; the change is two lines.
+
+**The recapture after the fix shows the clip playing.** The curve reads 1.0 at t=0.8 and 1.2 s, which is the AUG clip playing, and the left hand is 1.71 cm from the `MagWell` at t=0.8 and 1.2 s on the A88 and at t=1.2 and 1.8 s on the A88G. Evidence: `Docs/evidence/s118/s118u_a88_reload_pie/result.json` (**E5** measured in PIE).
+
+**Visually the reload is still not accepted.** At t=1.2 s the rifle is below the frame in both shots and only a sleeve is visible, so the capture shows the hand tracking the socket but no weapon to review; a frame series is being captured. Nothing here is **VISUALLY_REVIEWED**, and third person is unchanged (R-104).
+
+**FILES CHANGED**
+
+`Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSFirstPersonSubsystem.cpp`; the evidence files `Docs/evidence/s118/s118t_a88_reload_pie/result.json` and `Docs/evidence/s118/s118u_a88_reload_pie/result.json`; and `Docs/CHANGELOG.md` (this addendum). The source and evidence changes belong to the s118 reload work this addendum records, not to this edit; nothing in that list was re-run or re-measured here.
+
+**TESTING**
+
+`Tools/Validation/build_editor.cmd` exited 0 (**E3** compiled) and `Tools/Validation/run_automation_suite.cmd` exited 0 with 102 of 102 tests `Result={Success}` (**E4**). `python Tools/validate_architecture.py` passed with the one accepted SS010 font note (R-75) and `python Tools/check_unity_names.py` passed. The PIE captures above are the runtime evidence (**E5** measured; **E6** for s118t).
+
+**NOT RUN:** multiplayer, and third person. No image is committed under `Docs/evidence/`.
+
+**DEFECTS FOUND**
+
+(a) The A88/A88G reload never played its clip in PIE: `UpdateArmsAnimation` gated the `ReloadClip` override on `ActivePathRow`, which is null for rows with no reload path, so `A_FP_Rifle_Reload_AUG` never played, `SS_LeftHandMagWell` read 0 and the left hand stayed 24.6 to 33 cm from the `MagWell` (found by the s118t PIE capture, then traced in `SSFirstPersonSubsystem.cpp`). (b) The s118t frames at t=1.2 s show the rifle below the frame, so the fix has numeric proof and no visual evidence yet.
+
+**NEXT ACTION**
+
+Review the A88 reload frame series and decide whether to raise the rifle into view during the reload (D-41).
+
+#### Session 118 addendum (2026-11-15 f): D-33 impact decals spawned nothing, because the cue carries the physical material and no hit result
+
+**COMPLETED**
+
+**Impact decals were not spawning on any surface, and the cause was the cue's parameter set, not the decal style table.** Read against the source (**E1**): Lyra's `GA_Weapon_Fire` fires `GameplayCue.Weapon.Rifle.Impact` from `MakeGameplayCueParametersFromHitResult`, which fills only `Location`, `Normal` and `PhysicalMaterial` and leaves the effect context empty. `ASSCharacter::HandleGameplayCue` read only `EffectContext.GetHitResult()`, so the surface resolved to `SurfaceType_Default` and `SpawnDecal` returned early on finding no style for it (`SSImpactDustSubsystem.cpp`, around line 259). The handler now falls back to `Parameters.PhysicalMaterial`, `Parameters.Location`, `Parameters.Normal` and `Parameters.TargetAttachComponent` when the effect context holds no hit result, and the cue path logs at Verbose as `SSCueImpact`.
+
+**FILES CHANGED**
+
+`Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSCharacter.cpp`.
+
+**TESTING**
+
+`Tools/Validation/build_editor.cmd` exited 0 (**E3** compiled). `Tools/Validation/run_automation_suite.cmd` exited 0 with 102 tests `Result={Success}` and no failure (**E4**, `Saved/Logs/SouthernSpear.log`). `validate_architecture` and `check_unity_names` passed. In PIE on `L_RedGum_01` (**E5**): before the fix `SSFire` fired and the magazine went 30 to 28, the reported surface was `SurfaceType4`, and zero decal components existed (`Docs/evidence/s118/s118x_impact_decals/run5.json`); after the fix two `MI_SS_Decal_Dirt` decal components sat within 1.0 cm of the hit, with the log showing `surface=4 ctxHit=0 cuePhysMat=PM_SS_Dirt` (`Docs/evidence/s118/s118y_impact_decals_fix/result.json`), and the close-ups counted 5 and 4 decals (`closeup.json`). Visual evidence was captured and reviewed (**E6**) and the decal was **not visible**: about 8 x 6 cm, dark on red dirt, and covered by Lyra's spark burst in all three captures, so visual acceptance is **not** achieved. Those images are local only and none is committed.
+
+**NOT RUN:** the rock surface after a physical material is assigned to it, and the material-specific look of the decal at a usable size.
+
+**DEFECTS FOUND**
+
+(a) The impact cue's surface lookup ignored the physical material the cue actually carries, so every surface decal was skipped as `SurfaceType_Default` (found by PIE firing plus the source read). (b) `StaticMeshActor_1332`, a rock, still resolves to `SurfaceType_Default`: the name-based physical material assignment in `Tools/Unreal/assign_impact_physmats.py` missed it, so rock coverage is incomplete. (c) The decal is not visible at its current size, about 8 x 6 cm; raised to the producer as card D-83.
+
+**NEXT ACTION**
+
+Per D-83.
+
+#### Session 118 addendum (2026-11-15 g): rock physical materials matched by mesh asset path, so the rock surface resolves and the rock decal spawns
+
+**COMPLETED**
+
+**The rock pass in `Tools/Unreal/assign_impact_physmats.py` now matches rock meshes by static mesh asset path instead of by actor name.** A mesh path containing `rock`, `boulder`, `stone`, `cliff`, `outcrop` or `granite` is assigned `PM_SS_Rock`, and a skip list (`tree`, `log`, `vehicle`, `building`, `well`, `ridge`, `dirt` and others) keeps non-rock geometry out of the match. The same pass now reverts earlier over-matches, so the name-based assignments that addendum f recorded as incomplete are undone rather than left in place. The script was re-run and the maps saved (**E2**, editor readback, `Docs/evidence/s118/s118z_rock_physmats.json`): `L_RedGum_01` 46 components across 5 meshes with 79 over-matches reverted; `L_Saltbush_01` 956 components across 21 meshes, 65 of them new, with the external actor files (OFPA) saved; `L_DryRiver_01` 422 components across 46 meshes with 20 over-matches reverted. The readback records `StaticMeshActor_1332` on `L_RedGum_01` as `/Game/RuralAustralia/StaticMeshes/Rocks/Rock_M_01/SM_Rock_M_01` with `phys_material_override` `PM_SS_Rock`.
+
+**FILES CHANGED**
+
+`Tools/Unreal/assign_impact_physmats.py`; `Content/Maps/L_RedGum_01.umap`, `Content/Maps/L_DryRiver_01.umap`, `Content/Maps/L_Saltbush_01.umap` and the 69 `Content/__ExternalActors__/Maps/L_Saltbush_01/` actor files the save rewrote; the evidence `Docs/evidence/s118/s118z_rock_physmats.json` and `Docs/evidence/s118/s118z_rock_pie.json`; and `Docs/CHANGELOG.md` (this addendum). The map and script changes belong to the s118 rock work this addendum records, not to this edit.
+
+**TESTING**
+
+In PIE on `L_RedGum_01` (**E5**): a rifle shot into the rock `StaticMeshActor_1332` (`SM_Rock_M_01`) took the magazine from 30 to 29, the log printed `SSCueImpact surface=5 ctxHit=0 cuePhysMat=PM_SS_Rock`, simple and complex traces both read surface 5, and one `MI_SS_Decal_Rock` decal component existed 0.5 s after the shot where there had been none (`Docs/evidence/s118/s118z_rock_pie.json`). The earlier `SurfaceType_Default` reading on this same rock (addendum f) was a trace read in the test script, not a game defect. The screenshot is local only and no image is committed under `Docs/evidence/`. **NOT RUN:** the decal-to-impact distance was not measured, and rock decals were not reviewed visually, so **E6** is not claimed for rock.
+
+**NEXT ACTION**
+
+decal visibility per producer card D-83.
+
+#### Session 118 addendum (2026-11-15 h): the D-85 decal capture was rejected (marks not visible), and the D-41 reload run most likely read stale settings
+
+**COMPLETED**
+
+**D-85 was answered with a PIE decal capture on `L_RedGum_01`, and the capture was rejected.** The pawn was held at (9134, 5898, 121.7) cm with yaw -191.4, three shots were fired, and each of the three was traced to `PM_SS_Dirt` (surface 4) before the shot. After firing, three `MI_SS_Decal_Dirt` decal components existed, size (12, 16, 16), 384 to 401 cm from the camera, with `MaxDecals` 96. Evidence: `Docs/evidence/s118/s118ac_decal_visible/result.json`. That is **E5** (measured in a PIE run) and **E6** (a close-up image was captured and reviewed by Cortex), and the review is **REJECTED**: the marks are not distinguishable from the ground texture, so the feature is visually defective. The PNGs are local only and none is committed under `Docs/evidence/`.
+
+**The capture script is saved but was not run as one script.** `Tools/Cortex/pie_decal_capture.py` is the script saved by that job; it has not been executed end to end as a single script and is **untested** in that form. A follow-up is asked as D-86.
+
+**The A88 reload run most likely read stale first-person settings (E1, source and config read).** In run `f6d8d831` the `SS_LeftHandMagWell` curve read 0.0 and the rifle was out of view for most of the clip. `USSFirstPersonSettings` is read at engine start, the `Config/DefaultGame.ini` A88 row (`ReloadClip=Reload_AUG`, `bReloadLowerOut=False`) was rewritten about 11 minutes before that run, and HEAD still carries `bReloadLowerOut=True`, so the editor that ran it is likely to have used the settings it read at launch rather than the row. This is not proven: that run's log was overwritten, so what it actually read cannot be read back. The discriminator is the existing `Reload clip override` log line. A re-test on a freshly launched editor is asked as D-87.
+
+**FILES CHANGED**
+
+`Tools/Cortex/pie_decal_capture.py` (new, saved by the capture job); the evidence `Docs/evidence/s118/s118ac_decal_visible/result.json` with its local-only PNGs beside it; and `Docs/CHANGELOG.md` (this addendum). The script and evidence changes belong to the s118 work this addendum records, not to this edit; nothing in that list was re-run or re-measured here.
+
+**TESTING**
+
+The decal numbers above are the capture's own PIE run on `L_RedGum_01` (**E5**), read back from `Docs/evidence/s118/s118ac_decal_visible/result.json`, and the close-up image beside it was reviewed and rejected (**E6**, REJECTED). `python Tools/validate_project_docs.py` was run on this documentation edit (exit code in the completion report). No command in this edit produced any of the measured numbers.
+
+**NOT RUN:** no editor was opened by this edit; `Tools/Cortex/pie_decal_capture.py` was not executed end to end as one script; the A88 reload re-test (D-87) did not run. Nothing here is **E7** or **E8**.
+
+**DEFECTS FOUND**
+
+(a) The impact decals spawn and are still not distinguishable from the ground texture at their current size, so D-85's acceptance is rejected (found by the PIE close-up capture and Cortex's review of it). (b) `Tools/Cortex/pie_decal_capture.py` is saved but untested as a single script, so repeating the capture is not yet one command (found when the run was driven step by step; D-86). (c) Run `f6d8d831` most likely used the first-person settings read at engine start instead of the rewritten `Config/DefaultGame.ini` row, so its reload result may not describe the configuration under test (found by reading `SSFirstPersonSubsystem.cpp`, the config row and the file's rewrite time; unproven, because the run's log was overwritten; D-87).
+
+**NEXT ACTION**
+
+Re-test the A88 reload on a freshly launched editor once D-87 is answered.
+
+#### Session 118 addendum (2026-11-15 i): D-87 answered, the A88 reload defect reproduces on a fresh editor, so stale settings were not the cause
+
+**COMPLETED**
+
+**The A88 first-person reload was re-measured in PIE on a freshly launched editor, and the defect is still there.** The editor opened its log at 18:51:20 and `Config/DefaultGame.ini` was last written at 12:33:21, so the editor read the A88/A88G rows `ReloadClip=Reload_AUG`, `bReloadLowerOut=False` at launch. `FSSFirstPersonWeapon` is not a BlueprintType, so Python cannot read the loaded rows; the decisive proof is the runtime line `LogSSFirstPerson: Reload clip override A_FP_Rifle_Reload_AUG (2.18 s) scaled to montage 2.20 s.`, which is only logged when `bReloadLowerOut` is off. On `L_RedGum_01` at (9526, 5819, 123.7), yaw -131.4, pitch -5, slomo 0.25, magazine 20 and spare 120 before the reload, the `SS_LeftHandMagWell` curve read **0.0 at all five frames** (t=0.206, 0.614, 0.945, 1.204, 1.532 s), the `hand_l` to `MagWell` gap read 13.75, 64.4, 20.74, 18.88 and 35.49 cm, and the rifle projected below the frame (y about 2584 of 1222) in all five. The idle frame (gap 13.94 cm, rifle on screen) shows the rifle; frames 0.2 to 1.5 s show a sleeve only. Evidence: `Docs/evidence/s118/s118ac_reload_fresh/result.json`, `idle.png`, `f0_t0.2.png` to `f4_t1.5.png`: **E5** measured in PIE, **E6** idle and t=0.9 s viewed by Cortex (rifle absent in the reload frame), **REJECTED**.
+
+**The run is one command now.** `Tools/Cortex/pie_reload_capture.py` is a slate post-tick state machine that runs in a single `execute_python_code` call (load map, PIE, deploy, teleport, reload, five frames, end PIE, write the JSON); it ran once end to end.
+
+**FILES CHANGED**
+
+`Tools/Cortex/pie_reload_capture.py` (new), the evidence directory `Docs/evidence/s118/s118ac_reload_fresh/` (six PNGs, local only, and `result.json`), and `Docs/CHANGELOG.md` (this addendum). No C++, ini, asset or map was edited or saved.
+
+**TESTING**
+
+The numbers above are this run's own PIE measurement (**E5**); no other command produced them. No dirty content or map package was left, PIE was ended. `python Tools/validate_project_docs.py` was not run by Cortex.
+
+**NOT RUN:** no build, no suite, no bot round, and no change to the cause; why the curve reads 0 while the clip plays is not diagnosed. The earlier 1.0 / 1.71 cm result (s118u) is not reproduced.
+
+**DEFECTS FOUND**
+
+(a) With the AUG clip confirmed playing, the curve reads 0.0 for the whole clip on a fresh editor and the rifle leaves the frame, so the s118u curve 1.0 reading is not reproduced and the stale-settings explanation for run `f6d8d831` is disproved. The gap figures here are measured to the `hand_l` bone, which may differ from the earlier `LeftHand` measurement, and the curve is read on the arms' anim instance in the same tick as the frame.
+
+**NEXT ACTION**
+
+Find why `SS_LeftHandMagWell` reads 0 while `A_FP_Rifle_Reload_AUG` plays, starting with whether the curve survives in the asset and whether `GetCurveValue` on the arms' anim instance sees it; this needs a decision on whether to edit C++ or the asset.
+
+#### Session 118 addendum (2026-11-15 j): the reload curve was read on the hidden third-person body, and the Saltbush nav guard could not take the new walls in
+
+**COMPLETED**
+
+**`Tools/Cortex/pie_reload_capture.py` was corrected to read the first-person arms, and the curve then read 1.0 (E2 source edit, E5 measured in PIE).** The script had read the hidden third-person body mesh, which is also a `USSHandIKMeshComponent` (`SSCharacter.cpp:87`), so the 0.0 it reported was not the curve the arms' anim instance plays: the s118ac curve 0 reading was a measurement of the wrong component, not a defect in the clip. It now reads the `SS_FirstPersonArms` component and the `LeftHand` bone. Re-run on `L_RedGum_01` in PIE, `SS_LeftHandMagWell` read **0 at t=0.2 s and 1.0 from t=0.6 s to 1.5 s**, the `LeftHand` to mag-well gap read **77.67 cm then 1.71 cm, held**, and the rifle was off screen in all five reload frames and visible at idle. Evidence: `Docs/evidence/s118/s118ae_reload_arms/result.json`. The rifle dropping out of frame is still open and awaits producer decision **D-84**.
+
+**The cover-screen nav guard now walks four starts per team per phase.** `Tools/Unreal/place_cover_screens.py` samples four starts per team per phase (`SSPhase<N>` tags) and walks each to that phase's objective, chosen by `SequenceIndex`; the Saltbush keep-clear distance is **13 m** (producer **D-89**). `python Tools/Unreal/place_cover_check.py` passes **372 checks, exit 0** (**E4**, headless script).
+
+**Three rows of three boulder cover pieces were placed and saved on `L_Saltbush_01` (E2).** `SS_CoverScreen_000` to `SS_CoverScreen_008` are in the map. Evidence: `Docs/evidence/s118/s118af_saltbush_place.json` and `Docs/evidence/s118/s118af_saltbush_verify.json`.
+
+**FILES CHANGED**
+
+`Tools/Cortex/pie_reload_capture.py` and `Tools/Unreal/place_cover_screens.py`; `Content/Maps/L_Saltbush_01.umap` and the `SS_CoverScreen_000` to `SS_CoverScreen_008` actor files under `Content/__ExternalActors__/Maps/L_Saltbush_01/`; the evidence `Docs/evidence/s118/s118ae_reload_arms/result.json`, `Docs/evidence/s118/s118af_saltbush_place.json` and `Docs/evidence/s118/s118af_saltbush_verify.json`; and `Docs/CHANGELOG.md` (this addendum). The script, map and evidence changes belong to the s118 work this addendum records, not to this edit; nothing in that list was re-run or re-measured here.
+
+**TESTING**
+
+**The phase-2 walk audit gap is the metric, not the paths (E1 source read, E5 editor nav query).** P2 walks moved by **at most 17.3 cm** between the before and after runs, and the objective-only walks measured **Team One 25735 cm against Team Two 24439 cm**, about **5%**, so the 15% gap the parity audit reports comes from its straight-polyline distance, not from paths the pawn actually walks. The new per-start guard produced **72 walks, 9 of them null**, all nine between the phase-0 Team Two starts `DeployB_04` and `DeployB_07` and every target.
+
+`python Tools/Unreal/place_cover_check.py` -> **372 checks passed, exit 0** (**E4**, headless, its checks and not a PIE run). No command in this edit produced any of the numbers above.
+
+**NOT RUN:** no build, no automation suite and no bot round; the rifle-drop cause (D-84) was not touched; the Saltbush walls were not proven walkable by a nav query the bake actually took in; and no image is committed under `Docs/evidence/`. Nothing here is **E6**, **E7** or **E8**.
+
+**DEFECTS FOUND**
+
+(a) An editor `load_map` from `L_RedGum_01` crashed with `World Memory Leaks` (`EditorServer.cpp:1951`) after a PIE capture in the same session, while a fresh editor loaded the map without it, so a capture and a map load in one editor session can still collide (found by the editor job that ran the capture). (b) The nine new pieces are `BlockAll` with simple collision and `can_ever_affect_navigation=true`, yet nav projects under their centres and on their tops: the scripted `BUILDPATHS` did not take them in (see **R-82**), so the nav guard did not prove walkability on Saltbush, and the earlier Wandarra and Red Gum guard runs are equally unproven (found by a read-only editor query). Keep-or-remove is producer decision **D-90**, pending.
+
+**NEXT ACTION**
+
+Act on producer decision D-90 for the Saltbush phase-2 walls.
+
+#### Session 118 addendum (2026-11-15 k): the Saltbush Team Two phase-0 starts left the stock pens, and D-90 removed the walls
+
+**COMPLETED**
+
+**Both starts now have full (non-partial) paths to all three objectives (E2 map edit, E5 editor nav query on the existing navmesh).** `DeployB_04` moved about 4.3 m west, (-612, 5792, -128) to (-958, 5992, 28), and `DeployB_07` moved (-607, 6353, -48) to (-1007, 6353, 112); the paths read 9138 / 10824 / 15409 cm to objectives 0/1/2 for `DeployB_04` and 9511 / 10463 / 15048 cm for `DeployB_07`. Both now stand on `SS_Landscape_North` ground outside the pens, 100 cm above it as `DeployB_11` does; tags, team and rotation were kept. Both had stood on `SS_Salt_Struct_StockPens`, on an isolated nav island where every path to the three objectives was partial, and `DeployB_07` was also about 100 cm above the pen floor. Saved with `save_dirty_packages`. Evidence: `Docs/evidence/s118/s118ag_saltbush_pens_starts.json`.
+
+**Producer decision D-90 ("Remove the walls") removed all 19 `SS_CoverScreen_*` actors from `L_Saltbush_01`, and the map was saved (E2).** Nineteen, not nine: an earlier placement run left ten pieces, `SS_CoverScreen_000` to `SS_CoverScreen_009`, that the later nine-piece run did not remove. None of them had been committed. Zero remain. The reason is that phase 2 is about 5% out of parity even on the paths pawns really walk, and the pieces' nav effect could not be proven (addendum j). Evidence: `Docs/evidence/s118/s118ah_saltbush_walls_removed.json`.
+
+**FILES CHANGED**
+
+`Content/Maps/L_Saltbush_01.umap`, the two PlayerStart actor files and the 19 removed `SS_CoverScreen_*` actor files under `Content/__ExternalActors__/Maps/L_Saltbush_01/`, the two evidence files named above, and `Docs/CHANGELOG.md` (this addendum). The map and evidence changes belong to the s118 work this addendum records, not to this edit; nothing in that list was re-run or re-measured here.
+
+**TESTING**
+
+The path figures are the editor's own nav query against the existing navmesh, not a bake: objectives 0/1/2 read 9138 / 10824 / 15409 cm for `DeployB_04` and 9511 / 10463 / 15048 cm for `DeployB_07`, every one of them full rather than partial, where the same walks were partial before the move (**E5**, editor nav query). The start moves and the map save are **E2**, and so are the 19 deletions. No command in this edit produced any of those numbers; `python Tools/Unreal/place_cover_check.py` was not run for it.
+
+**NOT RUN:** no BUILDPATHS, no PIE, no bot round and no build, so the new starts are not **E6**, **E7** or **E8** and the cover-screen guard's nine null walks are not re-measured; no image is committed under `Docs/evidence/`.
+
+**DEFECTS FOUND**
+
+(a) `Tools/Unreal/place_cover_screens.py` re-ran its cleanup on Saltbush and left the ten earlier pieces, `SS_CoverScreen_000` to `SS_CoverScreen_009`, standing instead of removing them, so a later run of the guard counted 19 pieces where it expected 9 (found when the guarded delete counted 19 instead of 9). The cleanup has not been fixed.
+
+**NEXT ACTION**
+
+Act on producer decision D-84 for the A88 rifle dropping out of view during the reload.
+
+## Session 120 addendum - 2026-11-22 - Bluestone per-phase starts (D-105): pre-apply check failed, nothing applied
+
+**BLOCKED** Dry run of `Tools/Cortex/bluestone_phase_starts_s120.py` on the live L_Bluestone_01 gave 48 rows. 16 of the 32 new P0/P2 starts change ground by over 300 cm, and a downward trace at each planned XY hits a `StaticMeshActor` prop, not Landscape: 7 on `SM_Qua_Sla_Water_01` (z 49), 9 on quarry rock meshes (`Ledge_Rock_L/M`, `Cluster_Rock_S_02`, `Pile_Rock_S_01`). Per the D-105 stop rule nothing was applied: no tags changed, no actors spawned, map not saved, s120i audit not run (E5, live editor trace; no PIE). Awaiting producer decision on retargeting the P0/P2 shift, excluding the water and rock meshes from the trace, or hand-fixing the 7 water rows.
+
+**NEXT ACTION** Producer picks a retarget option for the Bluestone P0/P2 starts, then rerun the dry run and the trace check.
+
+## Session 120 addendum - 2026-11-22 - Bluestone retarget, objectives and phase-0 nudge (D-105, D-106, D-107)
+
+**COMPLETED**
+
+The pre-apply retarget check stopped twice, so nothing was applied on that path: 16 of the 32 new P0/P2 starts landed on quarry props. Bluestone has no Landscape. Its floor is made of `/Engine/BasicShapes/Cube` slabs (`SS_MAP_Rim_N` and `SS_MAP_Rim_S`), so the downward trace had nothing to hit but props.
+
+D-105 was then applied. The P0 DeployB centroid moved to (15298,4127) and the P2 DeployA centroid to (13244,-4326). 48 starts were checked and the map was saved. Parity is now A 50.2%, C 59.7% (fail) and B 1.8%.
+
+D-106 moved two objectives. Objective A moved from (16011,-3020) to (20011,-6220), giving 12.4% parity with walks of 136 m and 119 m. Objective C moved from (16011,2980) to (19611,980), giving 0.3% parity. Objective B is unchanged at 1.8%. Null paths are 0, spawn exposure is still 64/64, and the crossing p90 is 30 m.
+
+D-107 moved TeamOne's 8 `SSPhase0` starts by 13.6 m (1100,800 cm) and the map was saved. The script estimates phase-A parity moves from 12.37% to 0.02%. That figure is a script estimate only. The re-audit (evidence label s120l, `Build/map_playability_s120l_L_Bluestone_01.json`) confirms it on the live map: walk parity A 0.016%, B 1.81%, C 0.33%; null paths 0; play-box nav 100%; spawn exposure still 64/64 in every phase; crossing p90 30 m; cover 0.06 per walkable cell (target 0.3). Nothing was changed by the re-audit and the map was clean at exit.
+
+- Spawn-line cover (D-108 open): `Tools/Unreal/place_cover_screens.py` gained an opt-in `SS_MODE=spawnline` mode. It places 350x30 cm wall rows between opposing per-phase spawn groups. It is a dry run unless `SS_APPLY=1`, and `SS_PHASE=verify` runs the nav guard after an apply. The Bluestone ground rule now accepts `SS_MAP_Rim_` cube slabs and the QuarrySlate `Patch_Tracks` and `Ledge_Rock` meshes. **E2.**
+- Three editor dry runs on L_Bluestone_01 placed nothing and saved nothing: run 1 gave 0 of 6 rows, run 2 gave 2 of 6 and run 3 gave 3 of 6.
+- Ravenshoe per-phase start plan written: `Tools/Cortex/phase_starts_ravenshoe.json` and `Docs/evidence/s120/s120m_ravenshoe_phase_plan.md`. **E0.**
+
+**FILES CHANGED**
+
+`Content/Maps/L_Bluestone_01.umap` (starts moved and map saved for D-105 and D-107; objectives moved for D-106), `Tools/Cortex/bluestone_nudge_p0_s120d.py` (D-107 nudge script), `Docs/evidence/s120/s120j_bluestone_objectives.json` (summary text corrected: Objective C moved 41 m, not 4 m; 16011,2980 to 19611,980 is 41.2 m), and `Docs/CHANGELOG.md` (this addendum).
+- `Tools/Unreal/place_cover_screens.py`: the opt-in `SS_MODE=spawnline` mode and the widened Bluestone ground rule.
+- `Tools/Unreal/place_cover_screens_check.py`: new pure Python test.
+- `Tools/Cortex/phase_starts_ravenshoe.json` and `Docs/evidence/s120/s120m_ravenshoe_phase_plan.md`: new, written as E0 only.
+
+**TESTING**
+
+The parity, walk, null-path and exposure figures come from editor audits on the live map, which is **E5** (editor nav and trace queries, no PIE). The start moves and map saves are **E2**. The D-107 phase-A result is **E5** from the s120l re-audit (0.016%). No PIE, bot round or build was run, so nothing here is **E6**, **E7** or **E8**.
+
+- `python Tools/Unreal/place_cover_screens_check.py` prints "Bluestone cover screen checks passed" (pure Python, **E4**).
+- `python Tools/Unreal/place_cover_check.py` still passes with 394 checks (**E4**).
+- Three editor dry runs on L_Bluestone_01 (**E5** for the trace counts). Walls were not placed and the map was not saved.
+- Run 3's planned layout would reduce exposed opposing pairs at eye height from 64 to 58 (phase 0), 49 (phase 1) and 52 (phase 2), out of 64. These are planned-layout counts from the dry run, not measured after placement.
+- The Ravenshoe editor dry run did not run because the editor was on another map.
+- The 64/64 figure in the NOT RUN line below predates these dry runs. The spawn-line mode now exists, but its apply and verify stages have not run.
+
+**NOT RUN:** The spawn line-of-sight check is not run: 64/64 needs a spawn-line row mode in the cover tool, and the crossing-hotspot dry run blocked 0 of 64 spawn pairs. No image is committed under `Docs/evidence/`.
+
+**RISKS**
+
+Objective A is now a longer walk for both teams (about 119 m each), but phase-A parity meets the 10% target. The 64/64 spawn exposure is unresolved, so spawns can be seen from the crossing. Bluestone's floor is made of Cube slabs rather than Landscape, so the terrain-based retarget and trace checks do not apply there and any future start placement must account for that.
+
+**DEFECTS FOUND**
+
+The retarget pre-apply check did not account for quarry props under the planned start points: 16 of 32 starts landed on `StaticMeshActor` props (7 on `SM_Qua_Sla_Water_01`, 9 on quarry rock meshes). The check caught it and nothing was applied. The objective C summary in `s120j_bluestone_objectives.json` misstated the distance as 4 m; it is 41 m, and it is corrected.
+
+- Dry run 3 found that the spawns sit on high rims. Walls 18 m out sit downslope, and rim-to-rim eye lines pass over them.
+- Dry runs 1 and 2 rejected rows on ground checks that did not accept the Bluestone cube slabs or quarry meshes. The ground rule was widened to accept them.
+- Producer decision D-108 is open: closer keep-clear, place 3 rows, or move the spawns.
+
+**NEXT ACTION**
+
+Act on decision D-108 for the Bluestone spawn sight lines: dry-run the chosen wall layout, then ask the producer before placing it.
+
+## Session 120 addendum - 2026-11-23 - Ravenshoe per-phase starts applied (D-110), audit s120p, ground probe
+
+**COMPLETED**
+
+`Tools/Cortex/phase_starts.py` was run unmodified with `phase_starts_ravenshoe.json` (SS_APPLY=1, SS_DELETE_SOURCES=1) on the open L_Ravenshoe_01. It spawned 48 starts, 8 per team per phase tagged SSPhase0/1/2, with no ground misses, deleted the 16 old untagged starts, and saved the map. **E2.**
+
+The s120p audit (`Build/map_playability_s120p_L_Ravenshoe_01.json`) gives these results. Objective B (phase 1) has 0.08% parity with 82.9 m for both teams and 0 null paths. Objective A (phase 0) has parity null: all 16 nav paths came back partial or null, although the dry run predicted 0.4%. Exposure is 63/64 in phase 0 and 64/64 in phase 1. The audit has no phase 2 row because the map has no phase 2 objective. The crossing p90 is 30 m. The nav play box is 97%. **E5.**
+
+The ground probe found that the floor between spawns is `SS_Raven_Geo_Terrain` throughout, with `SS_Raven_Geo_Bridge` and one `SS_Raven_Cover_ramp_west_01` rock on the phase 0 and 2 lines. **E5.**
+
+Follow-up work after the s120p entry:
+
+- The editor diagnosis found a defect in `Tools/Unreal/audit_map_playability.py`. The real nav path was measured only when the straight-line `nav_chain` estimate completed (around line 1181). On Ravenshoe phase 0 that chain broke for all 16 starts, so ObjA parity was null even though every start had a complete nav path (132-136 m, ending 0.5 m from ObjA). The tool now always measures the real path. `nav_path_length` still returns None when the path misses the objective. Other maps' parity figures may shift at their next audit. **E2** (`py_compile` exit 0); `Tools/Unreal/audit_phase_check.py` 281 checks passed. **E4.**
+- `Tools/Unreal/place_cover_screens.py`: spawnline mode now accepts Ravenshoe through `ravenshoe_floor` (labels `SS_Raven_Geo_Terrain*`, `SS_Raven_Geo_Bridge*`) via `floor_ok`. Bluestone is unchanged. `Tools/Unreal/place_cover_screens_check.py` passes, and `Tools/Unreal/place_cover_check.py` passes 394 checks (its refusal-string check now names five maps). **E4.**
+- The spawnline 10 m start keep-clear (D-108) also landed. A Bluestone dry run (`Docs/evidence/s120/s120o_bluestone_spawnline_10m_dryrun.json`) plans 0 of 64 exposed pairs in phases 0-2, with Team One rows of 9/8/9 pieces. Nothing was placed; placement awaits D-111. **E5** (dry run only).
+- Audit s120q (`Build/map_playability_s120q_L_Ravenshoe_01.json`, after the fix above): ObjA parity 0.478% with 0 null paths, ObjB parity 0.079%, exposure 63/64 in phase 0 and 64/64 in phase 1, crossing p90 30 m. **E5.** The Ravenshoe spawnline dry run places one 6-piece Team One row in phases 0 and 2 (exposure 63 to 60); phase 1 gains nothing. Evidence: `Docs/evidence/s120/s120q_ravenshoe_audit_and_walls_dryrun.json`. **E5** (dry run only).
+- Height profile s120r (`Docs/evidence/s120/s120r_ravenshoe_height_profile.json`, script `Tools/Cortex/ravenshoe_height_profile.py`): phase 0 starts sit 10-12 m above the valley. Phase 1 starts are 90 m apart across a shallow bowl. At an 11 m stand-off, blocking 90% of pairs needs walls about 4.4 m tall in phase 0 and 3.3-3.5 m tall in phase 1. **E5.** Producer decision D-112 is open.
+
+**FILES CHANGED**
+
+`Content/Maps/L_Ravenshoe_01.umap` and its external actors (starts), `Docs/evidence/s120/s120p_ravenshoe_starts_applied.json`, `Tools/Cortex/ravenshoe_ground_probe_s120p.py`, `Docs/CHANGELOG.md`. Build/ output files were also written (audit, `phase_starts_L_Ravenshoe_01.json`, `s120p_probe.json`).
+
+Follow-up files: `Tools/Unreal/audit_map_playability.py` (nav path fix), `Tools/Unreal/place_cover_screens.py` (Ravenshoe `ravenshoe_floor`, spawnline keep-clear D-108), `Tools/Unreal/place_cover_check.py` (refusal-string check, five maps), `Tools/Cortex/ravenshoe_height_profile.py`, `Docs/evidence/s120/s120o_bluestone_spawnline_10m_dryrun.json`, `Docs/evidence/s120/s120q_ravenshoe_audit_and_walls_dryrun.json`, `Docs/evidence/s120/s120r_ravenshoe_height_profile.json`, `Docs/CHANGELOG.md`. Build/ outputs: `Build/map_playability_s120q_L_Ravenshoe_01.json`.
+
+**TESTING**
+
+No PIE and no cover placed. The editor had 0 dirty packages before and after.
+
+- `py_compile Tools/Unreal/audit_map_playability.py`: exit 0. **E2.**
+- `Tools/Unreal/audit_phase_check.py`: 281 checks passed. **E4.**
+- `Tools/Unreal/place_cover_screens_check.py`: passes. `Tools/Unreal/place_cover_check.py`: 394 checks passed. **E4.**
+- Audit s120q (editor run) and the Ravenshoe spawnline dry run: **E5**, nothing placed.
+- Bluestone spawnline 10 m dry run: **E5**, 0 of 64 exposed pairs planned, nothing placed.
+- NOT RUN: PIE or bot results for these changes; cover placement on either map.
+
+**RISKS**
+
+The ObjA nav path is unresolved in phase 0, so phase-0 parity is unmeasured until it is diagnosed. Superseded by the follow-up above: the null was a measurement defect in the audit tool, fixed there. Parity is now measured (s120q).
+
+**DEFECTS FOUND**
+
+- `Tools/Unreal/audit_map_playability.py` measured the real nav path only when the straight-line `nav_chain` estimate completed. On Ravenshoe phase 0 it broke for all 16 starts, so ObjA parity was null although every start had a complete nav path. Found by an editor diagnosis; fixed in the tool.
+- Phase-0 and phase-1 Ravenshoe starts sit 10-12 m above the valley and 90 m apart across a bowl, so a 90% sight block needs walls of about 3.3-4.4 m (s120r). This is a design constraint, not a tool defect; D-112 is open.
+
+### Ravenshoe spawn concealment (D-112, D-113, D-114)
+
+**COMPLETED**
+
+- `Tools/Unreal/place_cover_screens.py` gained `SS_WALL_SCALE_Z` and `SS_WALL_SCALE_Z_P0`, `SS_WALL_SCALE_Z_P1` and `SS_WALL_SCALE_Z_P2`. Each takes 1.0 to 8.0, where 1.0 is 90 cm of wall; the default 2.2 gives 198 cm. The run writes a `wall_heights` report. `Tools/Unreal/place_cover_screens_check.py` gained parser asserts. **E4.**
+- Tall-wall dry run at 540 cm: SSPhase0/2 went from 63 to 0 exposed, with one 6-piece Team One row (evidence `s120t`). Nothing was placed. **E5** (dry run only).
+- Spread dry runs: `Docs/evidence/s120/s120s` and `s120t`. **E5** (dry run only).
+- D-113 applied: the 16 SSPhase1 starts were moved and the map saved. Audit `Build/map_playability_s120u_L_Ravenshoe_01.json`: phase 1 exposed 0/64, ObjB parity 3.05%. **E5.**
+- D-114 applied: the 16 SSPhase0 and 16 SSPhase2 starts were moved to a flat layout at about z -1700 cm and the map saved. Audit `Build/map_playability_s120v_L_Ravenshoe_01.json`: exposed 0/64 and 0/64 (0/576), ObjA parity 8.03%, ObjB parity 3.05%, 0 null paths, centroid separation 173 m and 205 m. **E5.**
+- ObjA parity rose from 0.48% (s120q) to 8.03%. It is still under the 10% goal, but it is the closest margin on the map.
+- Scripts: `Tools/Cortex/ravenshoe_p1_spread_apply.py` and `Tools/Cortex/ravenshoe_p0p2_spread_apply.py`. `Content/Maps/L_Ravenshoe_01.umap` changed.
+
+**FILES CHANGED**
+
+`Tools/Unreal/place_cover_screens.py`, `Tools/Unreal/place_cover_screens_check.py`, `Content/Maps/L_Ravenshoe_01.umap` (and its external actors), `Tools/Cortex/ravenshoe_p1_spread_apply.py`, `Tools/Cortex/ravenshoe_p0p2_spread_apply.py`, `Docs/evidence/s120/s120u_ravenshoe_spawns_moved_audit.json`, `Docs/CHANGELOG.md`. Build/ outputs: `Build/map_playability_s120u_L_Ravenshoe_01.json`, `Build/map_playability_s120v_L_Ravenshoe_01.json`.
+
+**TESTING**
+
+- `py_compile` on the edited Python files: exit 0. **E2.**
+- `Tools/Unreal/place_cover_screens_check.py`: passed. **E4.**
+- `Tools/Unreal/place_cover_check.py`: 394 passed. **E4.**
+- Tall-wall, spread, and the D-113 and D-114 starts audits (`s120t`, `s120s`, `s120u`, `s120v`): editor nav/trace runs. **E5.**
+- NOT RUN: PIE or bot results for these changes; cover placement on Ravenshoe.
+
+**RISKS**
+
+None new.
+
+**DEFECTS FOUND**
+
+None.
+
+**NEXT ACTION**
+
+Act on decision D-111 for the Bluestone spawn walls.
+
+## Session 121 - 2026-12-05 - Whole-project audit, three weeks of work committed and backed up, rebuild and full suite
+
+### COMPLETED
+
+A whole-project audit found that nothing had been committed since 2026-11-14 and that sessions 118 to 120 existed only in the working tree (599 changed paths), with the offline backup 11 commits behind. The work was committed in four explicit-path commits and pushed to the offline backup: `013260f5` (A88 reload hybrid, hand IK reach, decal materials, editor library helpers), `74472ec2` (map audit, spawn and Cortex tools, validation wrappers, Brolga blockout), `d0dbe059` (documents and text evidence), `e6adfc12` (459 map and external-actor files for Bluestone, Ravenshoe, Saltbush, Wandarra and Marringa Point). Image evidence, Fab packs, `Source/` imports, agent folders and `Docs/reference/AMERICAS_ARMY_2_STUDY.md` were left untracked on purpose. The editor target was rebuilt and the full automation suite run.
+
+### FILES CHANGED
+
+`Docs/CURRENT_STATE.md` (verified date, commit, build and suite lines) and `Docs/CHANGELOG.md` (this entry).
+
+### TESTING
+
+- `Tools/Validation/build_editor.cmd`: exit 0, `Result: Succeeded` (E3).
+- `Tools/Validation/run_automation_suite.cmd`: exit 0, 102 `Result={Success}`, no other result (E4).
+- Python checks, all exit 0 (E4): `test_architecture_guard.py`, `check_casualty_rules.py` (53), `check_lag_comp_rules.py` (46), `check_squad_rules.py` (53), `check_browser_rules.py` (38), `test_rtm_rigs.py`, `test_adfrc_grip.py`, `audit_phase_check.py` (281), `place_cover_check.py` (394), `place_cover_screens_check.py`, `move_phase_starts_check.py` (130). `Backend` `npm test`: 29 of 29.
+- `validate_architecture.py`, `check_unity_names.py` and `validate_project_docs.py` passed before the commits.
+- NOT RUN: PIE, bot rounds, any visual capture, packaging, a dedicated server. The Unreal editor was not running.
+
+### ASSETS
+
+None added. Map files committed through LFS to the offline backup only; GitHub is still blocked by the LFS budget (R-120).
+
+### RISKS
+
+None new. R-106, R-09, R-119 and R-120 stay open. The map readiness figures in `CURRENT_STATE.md` section 4.3 still carry 2026-10-26 numbers for several maps; sessions 119 and 120 re-measured Bluestone, Ravenshoe, Saltbush, Wandarra and Marringa Point in the editor (E5, no PIE) and that table has not been rewritten from them yet.
+
+### DEFECTS FOUND
+
+- Nothing committed for three weeks while the offline backup was 11 commits behind. Found by comparing `git status` and the backup head.
+- `Docs/CHANGELOG.md` has Session 119 at line 8090, out of order with the last sessions at the end of the file.
+
+### NEXT ACTION
+
+Rewrite the section 4.3 map table in `Docs/CURRENT_STATE.md` from the Session 119 and 120 audits (`Docs/evidence/s119`, `Docs/evidence/s120`), then run PIE bot rounds on the five re-edited maps.
+
+## Session 122 - 2026-12-05 - Map readiness table rewritten, Marringa Point PIE bot round over MCP
+
+### COMPLETED
+
+The map table in `Docs/CURRENT_STATE.md` section 4.3 was rewritten from the Session 118 to 120 audits, one row per map, each naming its evidence file (E1, source and evidence inspected). The old 2026-10-26 figures are marked superseded. The editor MCP server was confirmed working (engine reports 5.8.4), and one tracked PIE bot round was run on L_MarringaPoint_01 with `Tools/Unreal/pie_bot_round.py` (E5, runtime observed in PIE). A UE 5.9 upgrade was assessed and not started: only Preview 2 exists, which is not a production release.
+
+### FILES CHANGED
+
+`Docs/CURRENT_STATE.md`, `Docs/CHANGELOG.md`, `Docs/evidence/s122/s122a_marringa_pie_bots.json` (text evidence, raw samples).
+
+### TESTING
+
+- `python Tools/Unreal/pie_bot_round.py s122 62 2.5` exit 0: 62 samples, 2449 rows, 78 pawns, 32 spawns.
+- `python Tools/Unreal/analyse_marringa_pie_bots.py Build/marringa_run_s122.json`: stalls `[]`; 66 of 78 bots left their deployment (DeployA 27 of 34, DeployB 39 of 44); 47 reached an objective (DeployA 20, DeployB 27); DeployA max travel 355 m, DeployB 246.9 m. Seven DeployA starts were occupied; one west start (Extra03) was uncovered.
+- `python Tools/validate_project_docs.py`: PASS, 5 notes.
+- NOT RUN: PIE rounds on Bluestone, Ravenshoe, Saltbush, Wandarra and Red Gum (the bot harness is Marringa-specific and needs a per-map port); visual captures; multiplayer; packaging; any UE 5.9 build.
+
+### ASSETS
+
+None.
+
+### RISKS
+
+None new. R-82 (attended nav bake) still applies: Bluestone's resized nav volume has not been re-baked, and Marringa's rebuilt navmesh should be confirmed saved.
+
+### DEFECTS FOUND
+
+`Tools/Unreal/ss_clean_globals.py` cannot be run from a plain shell (it imports `unreal`); it must be run through the editor. No global was left in the editor by this session's PIE script (it uses `execute_python_code` with function wrappers).
+
+### NEXT ACTION
+
+Generalise `Tools/Unreal/pie_bot_round.py` and `pie_marringa_bots.py` to take a map path and objective names, then run the same tracked round on Saltbush, Wandarra and Red Gum (the three FINALISING maps).

@@ -8089,6 +8089,8 @@ Producer: "ground textures / grass isn't rendering ... don't use any Blender ass
 
 ## Session 119 - 2026-11-22 - Saltbush phase 2 parity measured on real paths; Marringa Point R-112 blockers placed, first bake resolves 8 of 48 routes
 
+> **Out-of-order entry (noted 2026-12-16, Session 126):** this Session 119 entry sits between Session 098 and Session 099 in this file. In date order it belongs after Session 118 addendum (k) and before Session 120. It is left here as written; a pointer also sits before Session 120.
+
 **COMPLETED**
 
 **Saltbush phase 2 parity, real navmesh paths (E5, live editor nav query).** The straight-polyline walk metric overstated the imbalance. Real paths from the SSPhase2 starts to `SS_MAP_Saltbush_ObjC_Homestead` give a median imbalance of **3.8%** (TeamOne median 63.4 m, TeamTwo 61.0 m; 12 of 12 starts reached per team). Evidence: `Docs/evidence/s119/s119a_saltbush_p2_paths.json`, from `Tools/Cortex/saltbush_p2_paths.py`. The earlier FAIL (15% against 10%) came from the straight-line metric in `Docs/evidence/s119/s119a_saltbush_audit.md` and is superseded by the path figure.
@@ -13794,6 +13796,8 @@ The path figures are the editor's own nav query against the existing navmesh, no
 
 Act on producer decision D-84 for the A88 rifle dropping out of view during the reload.
 
+> **Out-of-order entry:** Session 119 (2026-11-22) is not missing. It sits between Session 098 and Session 099 in this file; in date order it belongs here, before Session 120. Added 2026-12-16 (Session 126).
+
 ## Session 120 addendum - 2026-11-22 - Bluestone per-phase starts (D-105): pre-apply check failed, nothing applied
 
 **BLOCKED** Dry run of `Tools/Cortex/bluestone_phase_starts_s120.py` on the live L_Bluestone_01 gave 48 rows. 16 of the 32 new P0/P2 starts change ground by over 300 cm, and a downward trace at each planned XY hits a `StaticMeshActor` prop, not Landscape: 7 on `SM_Qua_Sla_Water_01` (z 49), 9 on quarry rock meshes (`Ledge_Rock_L/M`, `Cluster_Rock_S_02`, `Pile_Rock_S_01`). Per the D-105 stop rule nothing was applied: no tags changed, no actors spawned, map not saved, s120i audit not run (E5, live editor trace; no PIE). Awaiting producer decision on retargeting the P0/P2 shift, excluding the water and rock meshes from the trace, or hand-fixing the 7 water rows.
@@ -14274,6 +14278,63 @@ None new; the latest register id stays R-133.
 ### DEFECTS FOUND
 
 - Remaining stale claims in `CURRENT_STATE.md` section 4.3 and `DEVELOPMENT_ROADMAP.md` sections 13-14 and MP-04, plus the ordering wording, found by the Session 126 audit; corrected here.
+
+### NEXT ACTION
+
+Start handoff job 02-W1 (keep the A88 on screen during reload) in the editor lane and job 01-G1 (end an Objective Assault match) in the build lane.
+
+---
+
+## Session 126 addendum 2 - 2026-12-16 - Handoff 08-H2: stale snapshots fixed in CLAUDE.md, NEXT_PRIORITIES and COMBAT_FEEL_REVIEW; Session 119 pointer; website published
+
+### COMPLETED
+
+**Website published (E2 push).** With the producer's yes (handoff 00 decision 11), `python Tools/publish_site.py` built and pushed the public site repository from HEAD `5410dd50`: site commit `0daf59e` ("Publish site from SouthernSpear 5410dd50"). `python Tools/publish_site.py --check` then exited 0 and reported the site up to date with `5410dd50`. The published `data/CHANGELOG.md` and `data/DEVELOPMENT_ROADMAP.md` matched `git show HEAD:` byte for byte (checked with `sha1sum`). Because this entry changes the changelog, the site is rebuilt and pushed again after this commit; the new site commit names it.
+
+**`CLAUDE.md` snapshots corrected (E1).** The test snapshot said 90 tests at Session 105; it now reads 102 of 102 `Result={Success}`, last verified 2026-12-07 (Session 123), with the older 90- and 72-test snapshots marked as history. The CI line said the workflow runs on a self-hosted runner; no runner is registered (R-119) and the runs are cancelled. The open-risks block was updated (R-107 closed, R-120 resolved by design, R-14 superseded, R-106 wording, R-133 added) and the older list is kept as history.
+
+**`Docs/COMBAT_FEEL_REVIEW.md` finished items marked (E1).** Semi-auto enforcement is marked done (Session 116: `GA_SS_Weapon_Fire_Semi`, `AbilitySet_SS_A25_Semi` and `AbilitySet_SS_A9_Semi`; E5 grant check in PIE; held-trigger test NOT RUN; `Tools/Combat/combat_model.py` still prints the old line, verify in 02-W5). Hit validation now records `ss.HitValidation=2` as the project default (Session 123, E2 config and E5 read-back) and the Session 109 lag-compensation recorder and rewind as built (E5 in PIE; Session 116 runs E7 in PIE); R-106 is left open (no package forged-shot test, no remote machine, no dedicated server). The damage-direction arcs are marked done (Session 106 addendum 36: `SSHitFeedback.h`, 51 rules checks E4, seen in PIE E6). Section 7 rows 1, 5 and 6 are marked done; section 9 says the status updates are read from records (E1) and were not re-run.
+
+**`Docs/NEXT_PRIORITIES.md` status block and stale lines corrected (E1).** A 2026-12-16 status block was added at the top (handoff 00 is the work order; editor access; A88 reload `ReloadClip=Reload_AUG`; semi-auto; `ss.HitValidation=2` default; ADR-051; the 2026-12-07 Development package and loopback host/join; code-only GitHub; maps point to `CURRENT_STATE` 4.3). The overtaken lines in the 2026-11-07 block (capture baseline, A88 reload, R-106 "enforcement stays off", R-09 decision, packaged build, publishing, "no current packaged build") and in sections 4, 5.2, 5.4, 5.6 and 6 were marked superseded in place with dated notes, with the old text kept.
+
+**Session 119 changelog pointer added (E1).** Session 119 remains between Session 098 and Session 099 (not moved). A blockquote under its heading says it is out of order, and a second pointer sits before the Session 120 heading where a reader would expect it.
+
+**Handoff 00 tracker and decision 11 updated (E1).** Section 6 gets rows for 08-H1 and 08-H2 (IMPLEMENTED, E1, Session 126). Section 7 item 11 records the producer's yes and the published site commit.
+
+**Audit follow-up (same session, E1).** One independent audit of this addendum found: the VFX citation `CHANGELOG` 13589 pointed at Session 118 addendum d, not the decal record (addendum f is at 13647; the rejected D-85 capture is addendum h at 13689); Saltbush nav coverage was written 97 % instead of 96 %; the `COMBAT_FEEL_REVIEW` preamble and three section headings still described finished work as open; the texel-density step 4 was marked owed (measured and fixed in Session 107, R-123); and two `NEXT_PRIORITIES` lines (A.5 VFX, casualty care) lacked the superseded mark. All were corrected before the commit; the same citation was corrected in `CURRENT_STATE.md` section 5.
+
+### FILES CHANGED
+
+- `CLAUDE.md` (test snapshot, CI runner line, open-risks snapshot; E1)
+- `Docs/COMBAT_FEEL_REVIEW.md` (updated header and evidence line, headings, finished items marked; E1)
+- `Docs/NEXT_PRIORITIES.md` (2026-12-16 status block, superseded lines marked, Saltbush 96 %; E1)
+- `Docs/CURRENT_STATE.md` (section 5 VFX citation corrected to `CHANGELOG` 13647 and 13689; E1)
+- `Docs/handoff/00_START_HERE.md` (tracker rows 08-H1 and 08-H2; decision 11; E1)
+- `Docs/CHANGELOG.md` (Session 119 pointers; this addendum)
+- `Docs/evidence/s126/plan.md` (new; session plan for 08-H2; E1)
+- `Docs/evidence/s126/08-H2/README.md` (new; job record; E1)
+- Public site repository `theantipopau/southernspear-site` (commit `0daf59e` from `5410dd50`, and a further commit from this one; E2)
+
+### TESTING
+
+- `python Tools/validate_project_docs.py`: exit 0, PASS, 5 known notes (E1), run before the edits, after them and again after the audit fixes.
+- `git diff --check`: exit 0.
+- `python Tools/publish_site.py` (from `5410dd50`): exit 0, "published", site commit `0daf59e`; `python Tools/publish_site.py --check`: exit 0, "site up to date with HEAD (5410dd50)".
+- NOT RUN: editor build, automation suite, PIE, captures, packaging (documentation and site only; no C++, asset or config changed).
+
+### ASSETS
+
+None added or changed. No image or binary added to git.
+
+### RISKS
+
+None new: the latest register id stays R-133; next free id R-134.
+
+### DEFECTS FOUND
+
+- Stale snapshots in `CLAUDE.md` (90-test count, CI runner, open-risks list), `Docs/NEXT_PRIORITIES.md` (2026-11-07 status block, VFX and map state, semi-auto "not enforced") and `Docs/COMBAT_FEEL_REVIEW.md` (semi-auto defect, `ss.HitValidation` default 1, "no recorder and no rewind", damage direction indicator). Found by the Session 126 audit and handoff 08-H2; corrected here with evidence.
+- Session 119 sits out of order in `Docs/CHANGELOG.md` (between Session 098 and Session 099). Noted with a pointer; the entry was not moved.
+- The independent audit of this addendum found the citation and wording errors listed under COMPLETED; corrected before the commit.
 
 ### NEXT ACTION
 

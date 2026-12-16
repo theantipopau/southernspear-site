@@ -13999,3 +13999,282 @@ None new. R-82 (attended nav bake) still applies: Bluestone's resized nav volume
 ### NEXT ACTION
 
 Generalise `Tools/Unreal/pie_bot_round.py` and `pie_marringa_bots.py` to take a map path and objective names, then run the same tracked round on Saltbush, Wandarra and Red Gum (the three FINALISING maps).
+
+## Session 122 addendum 1 - 2026-12-05 - Bot rounds on Saltbush, Wandarra and Red Gum; scoreboard sweep throttled (unbuilt)
+
+### COMPLETED
+
+`Tools/Unreal/pie_bot_round.py` now takes a map path, bot target and start filter, ends a leftover PIE world before loading, and exits when the map load fails (a stale PIE world had made `load_level` return False and the first attempt silently re-ran Marringa Point). Tracked PIE bot rounds were run over MCP on the three FINALISING maps (E5). Evidence level for the results below is E5 (runtime observed in PIE); no visual capture (E6) and no multiplayer (E7).
+
+Results (`python Tools/Unreal/analyse_marringa_pie_bots.py`, AI pawns only, 62 samples at 2.5 s, 16 bots requested):
+- Saltbush: 35 AI pawns, 28 left their start, 3 reached an objective, 4 stalls of 35 to 76 s, all near ObjA_DryBowl (60 to 87 m from it).
+- Wandarra: 76 AI pawns, 72 left, 14 reached an objective, 0 stalls.
+- Red Gum Station: 61 AI pawns, 58 left, 10 reached an objective, 0 stalls.
+
+Code: `Plugins/SouthernSpearUI/.../SSPlayerHudSubsystem.cpp` hides Lyra's own scoreboard widget with a `TObjectIterator<UUserWidget>` sweep that ran every frame while Tab was held; it now runs at most four times a second. IMPLEMENTED, NOT COMPILED.
+
+### FILES CHANGED
+
+`Tools/Unreal/pie_bot_round.py`, `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSPlayerHudSubsystem.cpp`, `Docs/CHANGELOG.md`, `Docs/evidence/s122/s122_{Saltbush,Wandarra,RedGum}_pie_bots.json`.
+
+### TESTING
+
+Bot rounds as above. NOT RUN: editor rebuild and test suite for the scoreboard change (closing the running editor was not permitted from this session), Unreal Insights profiling, multi-client PIE, hit-validation reject mode.
+
+### ASSETS
+
+None.
+
+### RISKS
+
+None new. Saltbush ObjA stalls are not yet diagnosed (combat pauses cannot be ruled out; 30 s threshold).
+
+### DEFECTS FOUND
+
+Per-frame widget sweep while Tab held (fixed, unbuilt). `pie_bot_round.py` ignored a failed map load (fixed).
+
+### NEXT ACTION
+
+Close the editor, rebuild and run the suite to verify the scoreboard change, then profile a 16-bot round with Unreal Insights.
+
+Addendum 1 follow-up (same day): the editor was closed at the producer's request, `Tools/Validation/build_editor.cmd` built SouthernSpearEditor (exit 0, "Result: Succeeded"), and `Tools/Validation/run_automation_suite.cmd` ran the full suite (exit 0, 102 lines `Result={Success}`, none failed; log `Build/suite_s122.txt`). The scoreboard sweep change is now COMPILES and TESTED_HEADLESS (E3, E4); its runtime effect was not measured (no Insights profile yet).
+
+## Session 122 addendum 2 - 2026-12-05 - Frame timing of a 16-bot Wandarra round, trace attempts, combat check wired into validate_all
+
+### COMPLETED
+
+- Frame timing (E5, PIE): 14 `PerformanceService.frame_timing` samples during a 16-bot round on L_Wandarra_01 (about 20 pawns). Game thread 33.2 to 48.6 ms (median 34.9, mean 37.5), GPU 18.4 to 24.9 ms (median 21.9), 20.6 to 30.1 fps (median 28.0). Verdict on every sample: GameThread bound, confidence clear. This is editor PIE with the editor's own overhead, not shipping performance. Raw samples: `Docs/evidence/s122/s122_frame_timing_wandarra_16bots.txt`.
+- Attribution of that game-thread cost was NOT achieved. A trace started before the round crashed the editor when PIE began (EXCEPTION_ACCESS_VIOLATION reading 0x88 inside `UnrealEditor-WebSocketNetworking`, crash folder `Saved/Crashes/UECC-Windows-F11A73B24715500885246CBA7AA3F045_0000`; the same round without a trace completed). A trace started mid-round saved 77 MB but `PerformanceService.analyse` reported 0 frames and the headless Insights export held only one tick; `stat dumpframe` wrote nothing to the log. So no per-subsystem cost is known, and the shared-pawn-registry refactor of the tint, kill feed, weapon stats and HUD subsystems was deliberately not done: it would be a guess.
+- `Tools/Validation/check_combat_model.cmd` runs `Tools/Combat/combat_model.py --check` (R-121: fails when a weapon stats row has no per-zone damage; the MAG58 and A417 known gaps are named, not failed) and `validate_all.cmd` now runs it (exit 0, "CHECK OK - 9 weapons"). MAG58 and A417 still need producer-approved 7.62 zone damage rows.
+
+### FILES CHANGED
+
+`Tools/Validation/check_combat_model.cmd` (new), `Tools/Validation/validate_all.cmd`, `Docs/evidence/s122/s122_frame_timing_wandarra_16bots.txt`, `Docs/CHANGELOG.md`, `Docs/evidence/s106/combat_model/combat_model.json` (rewritten by the check).
+
+### TESTING
+
+As above. NOT RUN: a working Insights trace, `stat game` capture, multi-client PIE, hit-validation reject mode.
+
+### ASSETS
+
+None.
+
+### RISKS
+
+R-133: starting an Unreal Insights trace before PIE starts can crash the 5.8.4 editor in `WebSocketNetworking`; mid-round traces on this machine produce unusable files (0 frames). Until fixed, per-subsystem profiling of PIE is blocked and `frame_timing` is the only measurement. Open.
+
+### DEFECTS FOUND
+
+None in project code.
+
+### NEXT ACTION
+
+Get a usable profile: try `-trace=cpu,frame -tracefile=` on the editor command line (file sink, no websocket) for one round, export with `UnrealInsights.exe -NoUI`, then rank game-thread timers before touching any subsystem.
+
+### Session 122 addendum 3 - 2026-12-05 - Working game-thread profile (R-133 workaround) and what it showed
+
+A file-sink trace works: launch the editor with `-trace=cpu,frame,log,bookmark -tracefile=<path>.utrace` (no websocket, no crash), run `pie_bot_round.py`, close the editor, then `UnrealInsights.exe -NoUI -AutoQuit -ExecOnAnalysisCompleteCmd="@=<rsp>"` with `TimingInsights.ExportTimerStatistics ... -threads="GameThread"`. Trace: 358 MB (`Saved/Profiling/s122_file.utrace`, not committed), 2,221 frames over the whole session including load, one 40-sample 16-bot Wandarra round. Top 150 timers by inclusive time: `Docs/evidence/s122/s122_wandarra_gamethread_timers_top150.csv` (E5, editor PIE).
+
+Per frame, averaged over the session (so including map load and editor UI): skinned mesh component ticks 886,035 calls (about 400 per frame) cost 3.0 ms; `B_SS_Soldier_C` 2.6 ms; `ASSCharacterPartActor_RetargetPart` 203,140 calls (91 per frame) 1.7 ms inclusive; `UCharacterMovementComponent` 0.94 ms; bot AI controllers 0.86 ms. `SSClassSelectWidget` ticked all 2,183 frames (0.92 ms) because the round harness leaves the class-select screen open; that is a harness artefact, not a gameplay cost. Editor-only costs (target platform discovery, Mass editor subsystem 1.7 ms, Slate) dominate the rest.
+
+Conclusion: no single SS hotspot. Our own scan loops (tint, kill feed, weapon stats, HUD) do not appear in the top 150, so the shared pawn registry refactor is not justified by data and was not done. The largest SS-owned cost is the per-part retarget (about 91 per frame at 20 pawns). A candidate saving is skipping the retarget of parts not recently rendered, but that risks visible pops and shadows on the local player, so it needs a controlled before and after capture (E6) before changing. `ss.BotAnimCull` already culls bot body animation when off screen. R-133 stays open for the websocket crash; the file-sink method is the workaround.
+
+## Session 123 - 2026-12-07 - Front-end Host/Join, packaged loopback join, hit-validation reject mode, hardware Lumen A/B, first-person rifle retarget
+
+### COMPLETED
+
+**Front-end Host and Join-by-IP (E3 build, E4 suite).** `SSMenuWidget.h/.cpp` gained HOST and JOIN buttons plus an address box: HOST calls `PlayMap(..., bListen=true)` so the selected operation opens as a listen server on the default port 7777, JOIN travels to the address in the new editable text box (default `127.0.0.1:7777`). The editor build exited 0 and the automation suite printed 102 lines `Result={Success}`, none failed. Neither button was driven in a running game: the packaged test below used command-line URLs, so the buttons themselves have no runtime evidence (E4 only).
+
+**Hit validation on by default (E2 setting; E5 read-back; enforcement unverified).** `Config/DefaultEngine.ini` `[SystemSettings]` now sets `ss.HitValidation=2` (ADR-051: 0 off, 1 log only, 2 reject forged hits). Both packaged instances' logs read it back as `LogConfig: Set CVar [[ss.HitValidation:2]]` (E5, packaged run logs). The packaged run fired no forged shot, so enforcement in the package is unverified; the E5 evidence for a rejected forgery is two-client PIE (R-106, Session 109).
+
+**Packaged host/join smoke test on one PC (E5, loopback only; NOT E7).** New `Tools/Validation/run_packaged_hostjoin.cmd` starts the packaged `SouthernSpear.exe` on `L_RedGum_01?listen?NumBots=0`, waits 25 s, starts a second instance on `127.0.0.1:7777`, writes each instance's own log into `Docs/evidence/s123/hostjoin/`, samples liveness at 90 s and stops both process trees by PID at 100 s. The first fixed run exited 0. The logs now kept in `Docs/evidence/s123/hostjoin/` may be from a later run, which exited 6 when the host window was closed by hand at about 26 s (a normal exit, no crash). The client logged `LogNet: Welcomed by server (Level: /Game/Maps/L_RedGum_01, Game: /Game/B_LyraGameMode.B_LyraGameMode_C)`; the host logged `LogNet: Join succeeded: hurleym-2838E7BD4934`; both applied the viewer-relative tint to 2 pawns, as TeamOne on the host and TeamTwo on the client. No fatal error appears in either log, `ss.HitValidation:2` is set in both, and the run measured about 19 FPS with two instances. No host screenshot was ever captured (`host_shot.png` absent) and `client_shot.png` comes from an earlier run of the same script. This is one PC on loopback: no latency, loss, remote machine or forged hit, so it is not E7 and no public-multiplayer claim follows.
+
+**Hardware ray-traced Lumen A/B in the editor on Red Gum (E6).** Same camera per view. An open sunlit foliage view shows no visible difference; the shaded rock view under the canopy renders the Nanite rock face and the shaded ground near black with hardware Lumen, the Session 030 defect, still present on UE 5.8.4 with the RX 9070 XT. Recommendation: keep `r.Lumen.HardwareRayTracing=0`. GPU milliseconds were NOT measured (the editor viewport was throttled at 125 ms), and the cabin view captured no images. No config or map was changed; the cvar was restored to 0. Script `Tools/Cortex/hwrt_ab_capture.py`; details in `Docs/evidence/s123/lighting_hwrt/`.
+
+**First-person rifle pack retargeted (E3 creation, E6 capture; anatomy not accepted).** `Tools/Cortex/fp_anim_retarget_s123.py` retargets `AS_Rifle_Draw`, `_Reload`, `_Reload_Empty`, `_ADS_In` and `_ADS_Out` from the Fab pack (`SK_Mannequin_Arms`, 161 bones) onto `/SSExp_ObjectiveAssault/FirstPerson/Rifle/SK_FP_Arms_Rifle` (55 bones). Zero pack bone names exist in our skeleton, so skeleton swap was impossible; the script builds two IK Rigs (auto template, 29 and 13 chains), an IKRetargeter and runs a batch retarget. The five copies are in `/Game/SouthernSpear/Animations/FP_S123/` along with `IK_S123_RiflePack`, `IK_S123_FP_Arms` and `RTG_S123_RiflePack_to_FP_Arms`. The first pose-capture attempt produced no frames within its three-run budget; a later step, `Tools/Cortex/fp_anim_pose_capture.py`, captured 15 frames (5 clips at 0, 50 and 100%). There is no rifle in the scene and the camera is too distant to judge fingers, wrists, elbows or clipping, so anatomy is NOT accepted and no distortion claim is made; `AS_Rifle_Reload`, `_Reload_Empty` and `_ADS_In` show identical 0% and 50% frames, so their mid-clip motion is unconfirmed. Not wired to gameplay. Details: `Docs/evidence/s123/fp_anim_retarget/result.json`.
+
+**Flat weapon material fix (E1 nothing applied after restore; E2 script fix; plan unreviewed).** New `Tools/Unreal/fix_weapon_flat_materials_s123.py` re-points flat colour-only weapon instances at textured masters. Its last line was `main(APPLY)`, passing `APPLY` into the `dry_run` parameter, so the intended dry-run preview actually applied: it saved 10 weapon meshes (SM_A25, SM_A4, SM_A4_NoMag, SM_A416, SM_A416_NoMag, SM_A88, SM_A88_NoMag, SM_A88G, SM_A88G_NoMag, SM_A9; 22 existing textured material instances across 26 slot assignments, none new) and also saved `L_RedGum_01.umap`. Found by the editor worker's own report and `git status`. Producer D-128 chose to restore all 11 assets from git; done, and `git status` shows them clean (E1). The script now ends `main(dry_run=not APPLY)` with `APPLY = False` in the file (E2, inspected); that fix has not been exercised by a run. Net state: no material change is applied. The plan holds 23 flat material instances across seven weapons (22 in scope, 1 optic-glass lens skipped as out of scope) and differs from the survey estimate (18 instances, 46 slots); that difference is unexplained. `Build/flat_materials_s123_plan.json` is the plan; `Build/flat_materials_s123_applied.json` is the accidental apply output (10 assets saved, 26 slot assignments, warnings that `B_SS_A88` and `B_SS_A89` have no SSVisual component). Neither output has been reviewed and no before/after capture exists, so no visual or texture claim is made.
+
+**Two-PC LAN test paused.** The producer paused the two-machine test for this visual pass (D-125 withdrawn). No two-PC run exists; `run_packaged_hostjoin.cmd` is single-PC loopback only.
+
+### FILES CHANGED
+
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSMenuWidget.h` and `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSMenuWidget.cpp` (Host/Join; +81/-6; E2, built E3)
+- `Config/DefaultEngine.ini` (`ss.HitValidation=2` under `[SystemSettings]`; E2 setting, E5 read-back)
+- `Tools/Validation/run_packaged_hostjoin.cmd` (new; E2)
+- `Tools/Cortex/hwrt_ab_capture.py`, `Tools/Cortex/fp_anim_retarget_s123.py`, `Tools/Cortex/fp_anim_pose_capture.py` (new, editor scripts; E2, their captures E6)
+- `Tools/Unreal/fix_weapon_flat_materials_s123.py` (new; dry run by default after the fix below, E2; not run since the fix)
+- Content: `/Game/SouthernSpear/Animations/FP_S123/` (5 retargeted clips and 3 rig assets, untracked/LFS; E3)
+- Build artifacts (git-ignored): `Build/flat_materials_s123_plan.json`, `Build/flat_materials_s123_applied.json`, `Build/Package/Windows` (E2 outputs)
+- Evidence: `Docs/evidence/s123/hostjoin/` (6 logs and `client_shot.png`), `Docs/evidence/s123/lighting_hwrt/`, `Docs/evidence/s123/fp_anim_retarget/`. Images stay local (LFS budget); only the text evidence is committed (E5 logs and screenshots, E6 lighting)
+- `Docs/CHANGELOG.md` (this entry; record only, no evidence level)
+
+### TESTING
+
+- Editor build (`Tools/Validation/build_editor.cmd`): exit 0 (E3).
+- Automation suite (`Tools/Validation/run_automation_suite.cmd`): exit 0, 102 lines `Result={Success}`, none failed (E4).
+- Packaged host/join (`Tools/Validation/run_packaged_hostjoin.cmd`): the first fixed run exited 0; join, teams and cvars observed as above (E5, loopback only; not E7). A later run exited 6 when the host window was closed by hand at about 26 s (normal exit, no crash), and the logs kept in `Docs/evidence/s123/hostjoin/` may be from that later run; no host screenshot was captured.
+- Hardware Lumen A/B: editor viewport captures, reviewed (E6). GPU cost NOT RUN (viewport throttled).
+- Retarget: assets created (E3); 15 pose frames captured (E6), anatomy NOT RUN (no rifle, distant camera).
+- Flat weapon materials: plan written and an accidental apply saved 10 weapon meshes and `L_RedGum_01.umap`; all 11 were restored from git and `git status` shows them clean (E1). The fixed script has not been run, so its true dry run, plan review and `fp_idle` before/after captures are NOT RUN (E2 script fix only, inspected).
+- NOT RUN: a completed pass of the final copy-window version of the host/join script (the later run exited 6 when the host window was closed by hand at about 26 s), a forged-hit rejection test in the package, any two-PC or remote run, `ss.Ballistics` (stays 0).
+
+### ASSETS
+
+- ENV-024 (Fab First Person Rifle Animations) is the source of the five clips; the retargeted copies are derived assets in `/Game/SouthernSpear/Animations/FP_S123/`, not wired to gameplay. The pack is cleared for use under ADR-035 and is not redistributed; no new licence row is needed (E1 source/licence record; E3 asset creation).
+- The flat-material apply run changed existing weapon material instances only and created no new asset (reuse 22, create 0). All 11 assets it saved (10 weapon meshes and `L_RedGum_01.umap`) were restored from git under D-128 and `git status` shows them clean; no material change is applied (E1, git status).
+- No images or binaries were added to git (LFS budget; E1, `git status`).
+
+### RISKS
+
+None new (no new id; the latest register id is R-133). R-106 is still open: `ss.HitValidation=2` is now the packaged default (E2 config; E5 read-back from the packaged logs), but no forged shot was fired in the package, so package enforcement is unverified and the rejection evidence remains PIE (E5). The Session 030 hardware-Lumen near-black defect is reproduced on 5.8.4 (E6) and hardware ray tracing stays off. The retargeted clips are not wired, so R-101 and R-104 (A88 reload, first and third person) are unchanged (E1). The flat-material apply incident left no asset change after the git restore (E1, git status).
+
+### DEFECTS FOUND
+
+- `Tools/Unreal/fix_weapon_flat_materials_s123.py` applied when it was meant to preview: its last line was `main(APPLY)`, passing `APPLY` into the `dry_run` parameter, so the "dry run" saved 10 weapon meshes (SM_A25, SM_A4, SM_A4_NoMag, SM_A416, SM_A416_NoMag, SM_A88, SM_A88_NoMag, SM_A88G, SM_A88G_NoMag, SM_A9; 22 material instances across 26 slot assignments, none new) and also saved `L_RedGum_01.umap`. Found by the editor worker's own report and `git status`. Producer D-128 chose to restore all 11 assets from git; done, `git status` shows them clean. The script now ends `main(dry_run=not APPLY)` with `APPLY = False` (E2, inspected); that fix has not been exercised by a run.
+- `run_packaged_hostjoin.cmd` stopped only the launcher stub, leaving both child game processes alive. Found by running it; fixed by resolving each child by parent PID and using `taskkill /T /F` by PID. The rerun left no processes (E5).
+- The script read the screenshot from the wrong folder: the packaged `-SSShotAt` file lands in `<Saved>/Screenshots/Windows`, and because its counter is world time the host's copy window had to move to 55-76 s. Both were changed; the rerun that would have shown the copy window was cut short (console closed), so that fix has no completed pass.
+- Three retargeted clips (`Reload`, `Reload_Empty`, `ADS_In`) repeat their 0% pose at 50%, found by looking at the 15 captured frames. Either the retarget is stepped or the pose did not refresh; a close-up 25/75% check is needed.
+- Hardware Lumen still turns shaded Nanite rock and ground near black on Red Gum (Session 030 reproduced, E6). Not fixed; hardware ray tracing stays off.
+
+### NEXT ACTION
+
+Run the fixed flat-material script as a true dry run in the editor and review its plan before applying.
+
+## Session 124 - 2026-12-13 - GitHub becomes code-only; assets stay on this machine
+
+### COMPLETED
+
+**Why.** GitHub's 10 GB Git LFS storage cap has been full since October (billing API: 7,440 GB-hours of LFS storage in each of October, November and December, a constant 10 GB; $0 billed). The local repository holds 54 GB of LFS objects (23,518 distinct objects across all history), so most assets never reached GitHub anyway (R-14 skip flag). The producer chose to take GitHub out of binary storage.
+
+**Code-only GitHub copy (E2 script, E4 self-check, pushed).** New `Tools/publish_code_mirror.py` bare-clones local `main` without smudging, runs `git-filter-repo` with a `--file-info-callback` that drops every file whose blob starts with the LFS pointer header (and nothing else), refuses to publish if any pointer survives in the result tree, and pushes `main` fast-forward only. The filter is deterministic: two independent builds gave the same head, `966d555c`. Result: 2,997 files, a 190 MB pack, largest file 52 MB (`Docs/evidence/ui_session088/_sheet.html`, GitHub warns above 50 MB but accepts). It was pushed to the new private repository `theantipopau/SouthernSpear-code` (no LFS objects sent). The old `theantipopau/SouthernSpear` (0 issues, 0 pull requests, no runners, secrets, releases or webhooks) is to be deleted by the producer, after which the new repository takes the old name; deleting the repository is the only way GitHub frees LFS storage.
+
+**Backup made complete first (E5 file comparison).** The F: backup was missing 5,607 of the 23,518 LFS objects and its `main` was at `6f5ee39d`. Cause: a push to a bare `F:/...` path is not read as a file URL by git-lfs, so it fell back to the GitHub LFS endpoint, which refuses uploads over budget. Pushing to `file:///F:/Backups/SouthernSpear.git` uses git-lfs's standalone local transfer. After `git lfs push --all` there, every referenced object is present on F: (0 missing; E: also has all of them), `main` is `a2041525`, and the three branches that existed only on GitHub (`claude/fervent-galileo-n6pfss`, `claude/modest-rubin-a12h7t`, `code-sync`) are kept on the backup as `github/<name>`.
+
+**Push workflow changed (E2 config).** In `E:\SouthernSpear`, `origin` is now `file:///F:/Backups/SouthernSpear.git` (main tracks it), so plain `git push` backs up commits and LFS objects together; the old GitHub remote is renamed `github-old` until the repository is deleted. `CLAUDE.md`, `Docs/AGENT_OPERATING_CONTRACT.md`, `Docs/RELEASE_AND_PACKAGING_PLAN.md` and `Docs/HANDOVER_FREEBUFF_MUSE.md` state the new rule and mark the `GIT_LFS_SKIP_PUSH` / `git lfs push origin main` rule (R-14) superseded. Older prompts, handovers and evidence that quote the old rule are left as history.
+
+### FILES CHANGED
+
+- `Tools/publish_code_mirror.py` (new; E2, self-check E4)
+- `CLAUDE.md`, `Docs/AGENT_OPERATING_CONTRACT.md`, `Docs/RELEASE_AND_PACKAGING_PLAN.md`, `Docs/HANDOVER_FREEBUFF_MUSE.md` (push rule)
+- `Tools/Upgrade/lyra_port.py` (new, from the UE 5.9 trial work earlier this session: three-way port of the vendored Lyra to a newer Lyra release; dry run against Lyra 5.9 exited 0 with 730 same, 24 take, 3 keep; E2)
+- Local git configuration (not tracked): `origin` repointed, `github-old` added
+- `Docs/CHANGELOG.md` (this entry)
+
+### TESTING
+
+- `python Tools/publish_code_mirror.py --selfcheck`: exit 0, `selfcheck ok` (E4).
+- `python Tools/publish_code_mirror.py --build-only` twice: both heads `966d555c20bbf95950f0845e21155b77c36d5f77`; pointer check passed (E4).
+- Push to `https://github.com/theantipopau/SouthernSpear-code.git`: `* [new branch] main -> main`; GitHub API reports head `966d555c` (E5).
+- LFS completeness: `git lfs ls-files --all -l` oid set compared with the object files under `E:\SouthernSpear\.git\lfs\objects` and `F:\Backups\SouthernSpear.git\lfs\objects`: 0 missing on either (E5).
+- NOT RUN: a fresh clone of the code-only repository opened or built (it has no assets, so it cannot open the project); the self-hosted CI runner against the new repository.
+
+### ASSETS
+
+None added or changed. No asset left this machine.
+
+### RISKS
+
+R-120 (GitHub LFS budget exceeded) is resolved by design once the old repository is deleted: GitHub holds no LFS objects. R-14 is superseded by the same change. The off-machine copy of the assets is now nothing: the only copies are E: and F: on this PC (no new id; the producer accepted local-only assets when choosing this option). CI on GitHub's self-hosted runner can no longer check out assets from GitHub.
+
+### DEFECTS FOUND
+
+- Backups pushed to a bare `F:/Backups/SouthernSpear.git` path silently routed LFS uploads to GitHub and failed over budget, so 5,607 LFS objects were never backed up. Found by comparing oid sets before deleting anything; fixed by pushing to the `file:///` URL and making it `origin`.
+
+**Switch completed (E5).** After the producer granted the `delete_repo` scope, the old `theantipopau/SouthernSpear` was deleted, `SouthernSpear-code` was renamed to `SouthernSpear` (private, default branch `main`), the `github-old` remote was removed, and `python Tools/publish_code_mirror.py` against the default URL answered `Everything up-to-date`.
+
+### NEXT ACTION
+
+Resume the UE 5.9 trial: when the engine build in `F:\UE_5.9` finishes, copy the project to `F:\SouthernSpear59` and run `Tools/Upgrade/lyra_port.py --apply` there.
+
+---
+
+## Session 126 - 2026-12-16 - Housekeeping: handoff plan and 7 Dec edits committed, CURRENT_STATE and roadmap refreshed
+
+### COMPLETED
+
+**The three finished 2026-12-07 edits committed alone (E1).** `Docs/DECISION_LOG.md` (ADR-051, accepted policy: closed alpha on listen servers, packaged dedicated server stays a release gate), `Docs/PROJECT_AUDIT.md` (R-09 notes) and `Tools/Validation/package_client.cmd` (adds Saltbush to the package map list) were written by the 2026-12-07 session and left uncommitted. The producer said yes; they were committed as they were, in their own commit that isolated these three paths (the CURRENT_STATE and roadmap edits of this session were already in the working tree at that point and were not in that commit; `Docs/handoff/00_START_HERE.md` job 08-H1; wording corrected in the addendum below).
+
+**Handoff plan committed (E1).** `Docs/handoff/` (nine files: `00_START_HERE.md` and packages 01 to 08, written 2026-12-16) was untracked. It was committed with this session's document updates, so the work order is in git and the F: backup. It sits below the authority order (handoff 00 section 1).
+
+**Stale lines corrected in `Docs/CURRENT_STATE.md` (E1, from the files and Session 122-124 changelog).** Header verified date and commit (`b82175df`). Editor build and suite lines now name Session 123 (2026-12-07); build and suite were not run again this session. Packaged client: the Session 123 Development client exists on disk (`Build/Package/Windows`, 7.9 GB, 2026-12-07) and ran a one-PC loopback host/join (E5 loopback only); the "no current packaged build" claim is replaced. Hit validation: `Config/DefaultEngine.ini` sets `ss.HitValidation=2` (reject), not "defaults to 1"; the enforcement evidence is PIE, not yet a package. MCP auto-start note added (`bAutoStartServer=True` in the local, git-ignored `Config/DefaultEditorPerProjectUserSettings.ini`, E2, unverified). ADR-051 recorded in sections 1, 6.2 and 7 item 3; decision 7 (animation direction, card D-32 option A, 2026-11-12) recorded. Section 5: hit-validation row, packaging row, weapon-magazine note (R-105; `SM_A89_NoMag` / `SM_A89_Mag` exist per the Session 104 ini comment, verify by capture) and the A88 reload line (`ReloadClip=Reload_AUG` since Session 118; rifle leaves the screen). Section 8: MCP note, packaged-build note, hit-validation default, and the publishing bullet rewritten for the code-only GitHub workflow (Session 124). Section 10 points to the handoff work list.
+
+**Stale lines corrected in `Docs/DEVELOPMENT_ROADMAP.md` (E1).** Header dates and "Reconciled through ADR-051 (accepted 2026-12-07)". The top current-position block now states the ADR-044 and ADR-051 facts (VS-10 PIE evidence, no package or remote test; R-09 stays open; ADR-051 listen-server alpha with the dedicated server as the Phase 1 exit test and release gate; no Launcher server product; a UE 5.9 source build is on this PC for a trial) and points to `Docs/handoff/00_START_HERE.md` for the current two-lane work order. A note under the Phase 1 exit table says a listen-server alpha does not pass criterion 1.
+
+### FILES CHANGED
+
+- `Docs/DECISION_LOG.md` (other session's edit committed as-is; ADR-051 entry and index row; E1)
+- `Docs/PROJECT_AUDIT.md` (other session's edit committed as-is; R-09 notes, 2026-12-07; E1)
+- `Tools/Validation/package_client.cmd` (other session's edit committed as-is; Saltbush added to the package map list; E1)
+- `Docs/handoff/00_START_HERE.md` ... `Docs/handoff/08_UI_RELEASE_AND_HOUSEKEEPING.md` (new, committed; written 2026-12-16; work list, below the authority order)
+- `Docs/CURRENT_STATE.md` (stale lines corrected; E1)
+- `Docs/DEVELOPMENT_ROADMAP.md` (header, current-position block, exit-table note; E1)
+- `Docs/CHANGELOG.md` (this entry)
+
+### TESTING
+
+- `python Tools/validate_project_docs.py`: exit 0, PASS, 5 known notes (E1) — run after the document edits and before the commits.
+- `python Tools/validate_architecture.py`: exit 0, PASS, one accepted SS010 note (R-75) (E1).
+- `python Tools/check_unity_names.py`: exit 0, PASS, 9 modules (E1).
+- `Tools/Validation/check_lag_comp_rules.cmd`: exit 0, 46 checks, 0 failures (E4). `Tools/Validation/check_combat_model.cmd`: exit 0, CHECK OK - 9 weapons (E4). `python Tools/Casualty/check_casualty_rules.py` 53 checks, `Tools/Common/check_squad_rules.py` 53 checks, `Tools/Network/check_browser_rules.py` 38 checks: all exit 0, 0 failures (E4).
+- `git diff --check`: exit 0.
+- NOT RUN: editor build, automation suite (last recorded 102 of 102 on 2026-12-07, Session 123), PIE or captures, packaging, public site publish (not asked).
+
+### ASSETS
+
+None added or changed. No image or binary added to git.
+
+### RISKS
+
+None new: the latest register id stays R-133; next free id R-134. R-09 and R-106 stay open. Recorded in `Docs/CURRENT_STATE.md` section 8: both asset copies are still on this one PC (no off-site copy; handoff 00 decision 12), and CI still has no runner (R-119).
+
+### DEFECTS FOUND
+
+- `Docs/handoff/` (the current work plan) was untracked and three finished 2026-12-07 edits were uncommitted. Found by the Session 126 audit; corrected here.
+- `Docs/CURRENT_STATE.md` said no packaged build was on disk and that hit validation defaulted to 1; `Docs/DEVELOPMENT_ROADMAP.md` was last updated 2026-10-07 and still said the dedicated-server route was undecided. Found by the Session 126 audit; corrected here with evidence.
+- `Tools/Combat/combat_model.py` still prints "A25/A9 semi-automatic in data; the bridge does not enforce it", which contradicts the Session 116 semi-auto build recorded in the handoff. Found in the Session 126 audit; not changed here, verify in handoff job 02-W5.
+
+### NEXT ACTION
+
+Start the handoff work: job 02-W1 (keep the A88 on screen during reload) in the editor lane and job 01-G1 (end an Objective Assault match) in the build lane.
+
+---
+
+## Session 126 addendum - 2026-12-16 - Audit follow-up: section 4.3 bot rounds, roadmap sections 13-14 and MP-04, changelog wording
+
+### COMPLETED
+
+An independent audit of the Session 126 housekeeping commits found remaining stale text; each item was corrected:
+
+- `Docs/CURRENT_STATE.md` section 4.3: the sentence "Not yet run on any of these: tracked PIE bot rounds ..." was false. Session 122 ran tracked PIE bot rounds (E5) on Marringa Point and on Saltbush, Wandarra and Red Gum; the results now sit in each map's row (`Docs/evidence/s122/`).
+- `Docs/DEVELOPMENT_ROADMAP.md`: MP-04 now carries the Session 119 figures (40 % nav coverage, cover density 0.2 per cell) and FINALISING status; the section 13 Phase 1 row no longer says Section Assault and progression are "written, not yet compiled"; section 14 no longer says "proposed ADR-044", "No packaged build has been verified" or that the listen-server question is undecided. It now records ADR-044 accepted, the 2026-12-07 Development client package and loopback run, and ADR-051 (listen-server closed alpha; the dedicated server stays a release gate). The section 14.1 map bullets use the current measurements and point to `CURRENT_STATE.md` section 4.3.
+- The Session 126 entry's ordering sentence was corrected: the 2026-12-07 files were committed in their own path-isolated commit, but the CURRENT_STATE and roadmap edits of this session were already in the working tree at that point (not in that commit).
+
+### FILES CHANGED
+
+- `Docs/CURRENT_STATE.md` (section 4.3 map rows and the "not yet run" sentence; E1)
+- `Docs/DEVELOPMENT_ROADMAP.md` (MP-04, sections 13 and 14; E1)
+- `Docs/CHANGELOG.md` (Session 126 ordering sentence corrected; this addendum)
+
+### TESTING
+
+- `python Tools/validate_project_docs.py`: exit 0, PASS, 5 known notes (E1).
+- `git diff --check`: exit 0.
+- `python Tools/publish_site.py --check`: exit 1, "site is STALE: 2 path(s) differ from what HEAD would publish" (`data/CHANGELOG.md`, `data/DEVELOPMENT_ROADMAP.md`). The public site was NOT published (handoff 00 decision 11 waits for the producer).
+- NOT RUN: editor build, automation suite, PIE, packaging (unchanged from Session 126).
+
+### ASSETS
+
+None.
+
+### RISKS
+
+None new; the latest register id stays R-133.
+
+### DEFECTS FOUND
+
+- Remaining stale claims in `CURRENT_STATE.md` section 4.3 and `DEVELOPMENT_ROADMAP.md` sections 13-14 and MP-04, plus the ordering wording, found by the Session 126 audit; corrected here.
+
+### NEXT ACTION
+
+Start handoff job 02-W1 (keep the A88 on screen during reload) in the editor lane and job 01-G1 (end an Objective Assault match) in the build lane.

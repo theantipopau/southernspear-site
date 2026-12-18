@@ -14511,3 +14511,47 @@ R-54 is CLOSED (Objective Assault matches end; one `MatchCompleted` per human pl
 ### NEXT ACTION
 
 Run 02-W2 (check the new retargeted first-person clips in the editor lane) and see whether any of them gives a usable bullpup reload for 02-W1.
+
+---
+
+## Session 131 - 2026-12-18 - 02-W2 check of the five Session 123 retargeted first-person clips: motion is real, the retarget is misaligned and the source reload is M4-style, so none is a usable bullpup reload
+
+### COMPLETED
+
+**02-W2 Check the retargeted first-person clips (E1, E5, E6; no clip wired; 02-W1 stays BLOCKED).** The five Session 123 clips in `/Game/SouthernSpear/Animations/FP_S123/` (`AS_Rifle_Draw`, `AS_Rifle_Reload`, `AS_Rifle_Reload_Empty`, `AS_Rifle_ADS_In`, `AS_Rifle_ADS_Out`) were sampled in the live editor at 0, 10, 25, 50, 75, 90 and 100 % with `unreal.AnimPoseExtensions`, alongside their Fab sources in `/Game/FirstPersonRifleAnimations/Animations/`. All five retargeted clips move at every sampled step (max bone displacement per step: `Reload` 64.08 / 54.29 / 22.70 / 15.78 / 28.83 / 0.55 cm, `Reload_Empty` 59.07 / 49.67 / 20.31 / 38.40 / 39.92 / 1.46 cm, `Draw` 17.61 / 46.52 / 33.95 / 5.61 / 0.63 / 0.12 cm, `ADS_In` 1.11-5.07 cm, `ADS_Out` 1.02-5.90 cm), with the sources moving on the same steps: the Session 123 observation that `Reload`, `Reload_Empty` and `ADS_In` showed the same pose at 0 % and 50 % was a stale capture, not a stepped retarget. The retarget is misaligned, however: `Main_j` (-3.02, 1.03, 110.11) and `Trigger_j` (-2.84, -2.01, 108.45) stay frozen at the rest pose in every sample of all five clips (live idle `A_FP_Rifle_Idle`: `Main_j` (-6.0, 11.8, 144.6), `Trigger_j` (-5.7, 11.2, 141.2), so the weapon anchor is 34 cm below the hold), the wrists sit 62-86 cm apart (source 15-38 cm, idle 33.6 cm) and the right wrist is 55-58 cm from the trigger (live idle 20.4 cm). The Fab source reload is an M4-style reload, not a bullpup one: the left hand stays at or in front of the right hand (forward separation +32.44 cm at idle; minimum +1.75 cm at 10 % of `Reload` and +5.69 cm at 75 % of `Reload_Empty`), never behind the grip where the A88 magazine sits. Close-up frames with the A88 attached using the game's own grip formula (`GripOnWeaponBone` from the live idle clip) show the rifle floating detached from two separate forearms in all five clips, against a `ref_idle` reference frame where the live idle clip holds the rifle plausibly. Verdict per clip: real motion, misaligned retarget, none is a usable bullpup reload for 02-W1; nothing was wired, the assets and `Config/DefaultGame.ini` are unchanged, and the retarget chain was not edited because the clips are not stepped. 02-W1 stays BLOCKED on a purpose-built bullpup first-person reload clip.
+
+### FILES CHANGED
+
+- `Tools/Cortex/fp_s123_check_s131.py` (new; E2 editor script, E1/E5 numeric pose sampling, read only)
+- `Tools/Cortex/fp_s123_frames_s131.py` (new; E2 editor script, E6 close-up frames with the A88 attached, no asset saved)
+- `Docs/evidence/s131/plan.md`, `Docs/evidence/s131/checks.md` (new; E1 session plan and checks)
+- `Docs/evidence/s131/02-W2/README.md` (new; E5/E6 evidence, tables and verdicts)
+- `Docs/evidence/s131/02-W2/numeric.json` (new; E1/E5 70 pose samples: 5 retargeted + 5 source clips x 7 percentages)
+- `Docs/CURRENT_STATE.md` (edited; header and 02-W2 result lines; E1)
+- `Docs/WEAPON_ANIMATION_AUDIT_S100.md` (edited; section 10 02-W2 note; E1)
+- `Docs/handoff/00_START_HERE.md` (edited; tracker row for 02-W2; E1)
+- `Docs/CHANGELOG.md` (edited; this Session 131 entry)
+
+### TESTING
+
+- `python Tools/Unreal/mcp_client.py runfile E:/SouthernSpear/Tools/Cortex/fp_s123_check_s131.py`: exit 0, editor reported `success: true`, `errors: []`; 70 samples written to `Docs/evidence/s131/02-W2/numeric.json` (E1, E5 pose data from the live editor; evidence `Docs/evidence/s131/02-W2/numeric.json`).
+- `python Tools/Unreal/mcp_client.py run "exec(open('E:/SouthernSpear/Tools/Cortex/fp_s123_frames_s131.py').read()); step(i)"` for i = 0..36: exit 0 each, all 36 PNG frames written (`ref_idle` plus 5 clips x 7 percentages), `finish()` destroyed the 4 spawned actors; contact sheets built locally and all six reviewed (E6; evidence `Docs/evidence/s131/02-W2/README.md`, local frames under `Docs/evidence/s131/02-W2/`).
+- Editor closed over MCP: `PIE False`, `DIRTY_CONTENT []`, `DIRTY_MAPS ['/Game/System/DefaultEditorMap/L_DefaultEditorOverview']` (default editor map flagged dirty by the temporary spawned actors; not saved: file timestamp Oct 11, no save lines in `Saved/Logs/SS_s131_editor.log`, editor process exited); `git status` showed no tracked modification before the doc edits (E1).
+- `python Tools/validate_project_docs.py`: result recorded in `Docs/evidence/s131/checks.md` and the commit; `git diff --check`: exit 0.
+- NOT RUN: build and automation suite (no C++ or config change); PIE or in-game capture (no clip is wired); retarget re-run or chain fix (clips are not stepped); PIE empty-reload, aim, sprint or switch checks; desktop capture (never used).
+
+### ASSETS
+
+The retargeted clips in `/Game/SouthernSpear/Animations/FP_S123/` were read only; no package, map or asset was created, edited or saved. The 36 frames and contact sheets under `Docs/evidence/s131/02-W2/` are local-only images (git-ignored). No new source asset or register row.
+
+### RISKS
+
+None new; the latest risk id stays R-133 and the next free id is R-134. R-101 remains OPEN (A88/A88G first-person reload has no authored bullpup clip; the Session 123 retargeted Fab clips are not usable as one) and 02-W1 stays BLOCKED.
+
+### DEFECTS FOUND
+
+(a) The Session 123 retargeted clips leave the weapon and trigger bones (`Main_j`, `Trigger_j`, and the other prop bones) frozen at the rest pose, 34 cm from the live hold, and distort the arms: wrists 62-86 cm apart against 15-38 cm in the source, right wrist 55-58 cm from the trigger against 20.4 cm in the live idle; visible in the close-up frames as a rifle floating detached from two separate forearms. Cause not fixed (the clips are unwired); likely cause is the auto-template IK rigs with no shared retarget pose or idle offsets and no prop-bone chains (compare `Tools/Unreal/retarget_fp_sprint.py`, which sets an Idle retarget pose and a `post_fix` for the shoulders and `Main_j`). (b) The Session 123 conclusion that `Reload`, `Reload_Empty` and `ADS_In` showed the same pose at 0 % and 50 % came from a stale single-call capture; the clips move at every sampled percentage. (c) The Fab source reload is M4-style (left hand never behind the right hand), so the pack cannot supply the bullpup reload 02-W1 needs.
+
+### NEXT ACTION
+
+Run 02-W3 (replace the flat weapon materials) in the editor lane; 02-W1 stays BLOCKED until a purpose-built bullpup first-person reload clip exists.

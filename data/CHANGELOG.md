@@ -14555,3 +14555,51 @@ None new; the latest risk id stays R-133 and the next free id is R-134. R-101 re
 ### NEXT ACTION
 
 Run 02-W3 (replace the flat weapon materials) in the editor lane; 02-W1 stays BLOCKED until a purpose-built bullpup first-person reload clip exists.
+
+---
+
+## Session 132 - 2026-12-18 - 01-G2 step 1: assemble the per-player match results data the server already knows and send it to every client
+
+### COMPLETED
+
+**01-G2 step 1 - match results data (E1, E2, E3, E4, E5; results screen widget not built).** Listed what the server already knows per player (name, team, bot, kills/deaths/assists from Lyra's score stat tags, captures from `ObjectiveCaptured`, XP lines from `GrantAward`, service level before/after from `USSServiceRankComponent`; the match winner and rounds stay in `FSSMatchState`). Added Core `SSMatchResultsState.h/.cpp`: `FSSMatchXpLine {Event, Count, Xp}`, `FSSMatchResultRow {Name, Team, bBot, Score, Kills, Deaths, Assists, Captures, XpLines, LevelBefore, LevelAfter}`, `FSSMatchResults {bValid, Rows}`, the pure `FSSMatchResultsRules::Build` (playable teams only; XP lines in event order; Score = sum of XP lines; rows sorted Score desc, Kills desc, Deaths asc, Name asc), the server `USSMatchResultsRecorder` (keyed by player state; `RecordCombat`, `RecordAward`, `RecordLevelBefore`, `RecordName`, `ResetMatch` with a match serial) and the client-local `USSMatchResultsState`. Score is defined as the XP earned this match (objective capture 250 > kill 100), so the team table rewards objectives and does not put a K/D ratio at the head; this is a producer decision to confirm. Progression's server subsystem records the level before the first award and each award into the recorder, assembles the rows on its next tick after `MatchCompleted` (LevelAfter from the rank component), logs each row and sends `ClientMatchResults` through `USSServiceRelay` to every non-bot player controller; the client relay writes `USSMatchResultsState::Results`; `ServerReportProfile` refreshes the name and re-assembles/re-sends while the recorder's match serial still matches, so a level-up from the final award reaches the results. The Lyra bridge's `USSScoreboardSubsystem` feeds combat stats into the recorder on the server during its 0.5 s scoreboard loop and immediately on `MatchCompleted`; the director calls `ResetMatch()` when a new match starts in both modes. Two new tests: `SouthernSpear.Core.MatchResults.Rules` and `SouthernSpear.Progression.MatchResults` (recorder + server + relay + client state, refresh on profile report, reset stops refresh). Headless Red Gum bot run (8 bots + local player): first match assembled 9 rows (`Dingo 2-1 team=1 score=150 ... level=11->12 lines=1`, eight bots score 0 level 0->0), the client received them, the new match reset the recorder, and the second match assembled 9 rows with bot K/D (`Macca K=4`, `Wedgetail K=1 D=1`, four bots `D=1`) sorted score desc, kills desc, deaths asc, name asc.
+
+### FILES CHANGED
+
+- `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Public/SSMatchResultsState.h` (new; E2)
+- `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Private/SSMatchResultsState.cpp` (new; E2)
+- `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Private/Tests/SSMatchResultsTests.cpp` (new; E4)
+- `Plugins/SouthernSpearProgression/Source/SouthernSpearProgression/Public/SSProgressionSubsystems.h` (edited; relay `ClientMatchResults`, server results API; E2)
+- `Plugins/SouthernSpearProgression/Source/SouthernSpearProgression/Private/SSProgressionSubsystems.cpp` (edited; recording, assembly, send, refresh; E2)
+- `Plugins/SouthernSpearProgression/Source/SouthernSpearProgression/Private/Tests/SSMatchResultsTests.cpp` (new; E4)
+- `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSScoreboardSubsystem.h` (edited; service event binding; E2)
+- `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSScoreboardSubsystem.cpp` (edited; server combat-stat feed and match-end record; E2)
+- `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp` (edited; recorder reset on a new match in both modes; E2)
+- `Docs/evidence/s132/plan.md`, `Docs/evidence/s132/checks.md`, `Docs/evidence/s132/01-G2/README.md`, `Docs/evidence/s132/01-G2/bot_results_log_excerpt.txt` (new; E1/E5)
+- `Docs/CURRENT_STATE.md`, `Docs/FEATURE_ACCEPTANCE_MATRIX.md`, `Docs/handoff/00_START_HERE.md` (edited; E1)
+- `Docs/CHANGELOG.md` (edited; this Session 132 entry)
+
+### TESTING
+
+- `python Tools/validate_architecture.py`: exit 0, `PASS - no architecture violations found` (one accepted SS010 note, `SSFonts.h`).
+- `Tools/Validation/build_editor.cmd`: exit 0, `Result: Succeeded` (E3). The first attempt failed on a typo in the new Progression test (`ESServiceEvent`); fixed and rebuilt.
+- `Tools/Validation/run_automation_suite.cmd`: exit 0, 107 `Result={Success}`, 0 `Result={Fail}`, `TEST COMPLETE. EXIT CODE: 0` (E4). New tests: `SouthernSpear.Core.MatchResults.Rules` and `SouthernSpear.Progression.MatchResults`.
+- Headless Red Gum bot run (E5): `UnrealEditor-Cmd.exe ... "/Game/Maps/L_RedGum_01?NumBots=8?RoundsToWin=1?RoundSeconds=15?PreRoundSeconds=1?PostRoundSeconds=1" -game -nullrhi -unattended ... -abslog=E:/SouthernSpear/Saved/Logs/SS_s132_g2_results2.log`, stopped by `timeout 340` after the second match's results were assembled. Log excerpt: `Docs/evidence/s132/01-G2/bot_results_log_excerpt.txt`. Observed: `Match results: 9 player(s).` twice, `Dingo ... score=150 ... level=11->12 lines=1` then `level=12->12`, `Match results received: 9 player(s).` twice, `Objective Assault: new match starts (round 6).`, second-match bot K/D `Macca K=4`, `Wedgetail K=1 D=1`, `Dazza`/`Johnno`/`Sully`/`Swaggie` `D=1`.
+- `python Tools/validate_project_docs.py`: result recorded in `Docs/evidence/s132/checks.md` and the commit; `git diff --check`: exit 0.
+- NOT RUN: Unreal Editor / PIE / captures (no UI change); two-client network run (E7); a runtime match with captures or a team win (world test only); the results screen widget (next step of 01-G2).
+
+### ASSETS
+
+No asset, map or config was created, edited or saved. `Config/DefaultGame.ini` is unchanged.
+
+### RISKS
+
+None new; the latest risk id stays R-133 and the next free id is R-134. Recorded limitations: the score is defined as the XP earned this match (producer decision); the rank after comes from the client's level report and is refreshed on that report; results are assembled on the next progression tick (up to 0.5 s after `MatchCompleted`), so a player who disconnects inside that window is missing from the table.
+
+### DEFECTS FOUND
+
+None in the shipped code. The first build failed on a typo in the new test (`ESServiceEvent`), fixed before the passing build.
+
+### NEXT ACTION
+
+Build the 01-G2 results screen on the Session 132 data: viewer result (win, loss, draw), final score, both teams sorted by score, own XP lines with reasons, rank before and after, time until the next map, 3 ACR / MAF names, no-colour cues; check at 1920x1080, 2560x1440 and 3840x2160 with 16 names including one of maximum length, and capture win, loss and draw from both teams (E6).

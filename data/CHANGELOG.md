@@ -14395,3 +14395,74 @@ None new or closed; latest register id stays R-133, next free id R-134. The webs
 ### NEXT ACTION
 
 Resume and verify the paused Session 127 handoff work already in the working tree (02-W1 A88-on-screen reload capture and 01-G1 match end) before any further website work.
+
+---
+
+## Session 129 - 2026-12-18 - Website follow-through: build status, showcase film, illustrative atlas, capture deep links, mode diagrams, devlog and RSS, community pack, site quality gate
+
+### COMPLETED
+
+**Website improvements delivered (E1 source, E2 build, E5 local preview).** Plan and checks are in `Docs/evidence/s129/plan.md` and `Docs/evidence/s129/checks.md`.
+- **Site quality gate.** New `Tools/check_site.py` checks the built site before publication: required files, local href/src/srcset/poster/data-src targets, fragment anchors (including JS-rendered `changelog.html#session-<n>` anchors checked against `data/CHANGELOG.md`), duplicate ids, image `alt`/`width`/`height`, canonical and share-card images, screenshot manifest files and kinds, CSS `url()` targets, sitemap coverage, feed XML/items and asset size budgets. `Tools/publish_site.py` runs it inside `build()` before a build can be published or reported up to date. Eight unreferenced legacy section loops left in the published tree (`assets/loops/*.gif|webm`) were added to `RETIRED` and removed; the live pages did not reference them.
+- **Build status page.** New `Site/status.html`: at-a-glance facts, a 14-row status board filterable by In build (4), Partial (5), Design only (4) and Blocked (1), the eight-map measured-stage table, and a panel on what the status does not mean (no public build, no dedicated server, no producer acceptance). Every row cites `CURRENT_STATE.md` (Session 126), ADR-018, ADR-031 or the Session 119-123 records. Added to nav, sitemap and footer; RSS autodiscovery link added to all pages.
+- **Showcase film.** Home gains `#film`: native `<video>` with poster, controls, `preload="none"`, no autoplay, 1080 MP4 and 720 WebM sources, five chapter buttons tied to real timestamps (0:00, 0:07, 0:13, 0:20, 0:25), explicit label as the approved October 2026 pre-alpha cut with later changes noted, and a YouTube fallback link. The hero button now points to the film. `initFilm()` loads metadata on the first chapter jump, seeks once duration is known and keeps the active chapter in sync.
+- **Illustrative eight-map atlas.** Original inline SVG survey atlas above the map cards, with eight markers linked to eight new map-card ids and a text legend. Labelled in the drawing, legend and caption as illustrative and provisional, not canonical geography, not a game asset and not a real place.
+- **Capture labels, combined filters, deep links and copy-link.** `Docs/images/screenshots/screenshots.json` gives all 25 entries a `kind` (`gameplay`, `map`, `environment`, `clip`, `model`); `Tools/build_site_assets.py` validates it and writes it to `Site/data/screenshots.json`. Gallery renders type badges, a map filter plus a type filter that combine, and `?shot=<id>` deep links accepting either the full id or the name without the `shot-` prefix. The gallery lightbox adds a Copy link button and rewrites/clears the `shot` query on open/close. `Docs/images/screenshots/README.md` documents the field.
+- **Page share cards.** `build_social()` writes 1200x630 `assets/social/og-<slug>.jpg` cards for status, devlog, how-it-plays, gallery, roadmap, changelog and press kit from the approved banner and self-hosted fonts; the home page keeps the key-art card. Open Graph, Twitter and canonical metadata updated; all local links checked.
+- **Mode diagrams and two-look panel.** `how-it-plays.html` gains inline SVG diagrams for Objective Assault (neutral objectives in order, final objective wins, clock expiry is a draw, post-round reset) and Section Assault (one life per round, only attackers capture, both win conditions, first to five, 4-4 draw, 300 s clock, side swap), each wrapped for horizontal scrolling on narrow screens with text captions. A two-look panel shows the in-engine A88 and MAF R1 static model views beside copy stating the swap is per viewer and gameplay is identical. Section Assault card now notes the objective HUD does not show attack/defend role, match score or alive counts.
+- **Devlog and RSS.** New `Site/devlog.html` with six short player-facing updates (Sessions 128, 126, 123, 122, 119, 116) linking to the full changelog entries, and `Site/feed.xml` with the same six items, absolute links and self link. Nav, footer, sitemap, 404 links updated.
+- **Press and community pack.** Press kit descriptions gain one-click Copy buttons (`data-copy-target`); `build_press()` produces `assets/press/social-banner-1500.jpg`, `social-square-1080.jpg`, `wallpaper-keyart-1536x864.jpg` and `southern-spear-brand-kit.zip` (brand marks, palette notes and use rules) from approved artwork. Press kit shows a brand-kit download and the three community cards. The page states there is no vector logo master.
+- **Home copy and navigation.** Fixed the stale Features line "Seven original maps, at seven different stages" to eight, and the modes line to Objective Assault and Section Assault built with Secure and Hold in design. Home nav trimmed to nine items including Status and Devlog; subpage nav has eight items; explore cards add Status and Devlog; footer Development column adds Build status, Devlog and RSS feed.
+- **Editor capture not run.** The optional bounded editor attempt was not made: no Unreal Editor was running and the editor MCP endpoint at `127.0.0.1:8000` refused connection; the site uses the existing approved October 2026 showcase film and current stills. No map or asset was opened or saved.
+- **Not built, recorded as limits.** No before/after sliders (no matched same-spot capture pair exists) and no weapon turntables (single-angle model views only). They are not presented as built.
+
+### FILES CHANGED
+
+- `Site/status.html`, `Site/devlog.html`, `Site/feed.xml` (new)
+- `Site/index.html`, `Site/how-it-plays.html`, `Site/gallery.html`, `Site/presskit.html`, `Site/roadmap.html`, `Site/changelog.html`, `Site/404.html`, `Site/sitemap.xml`
+- `Site/styles.css`, `Site/site.js`, `Site/README.site.md`, `Site/data/screenshots.json`
+- `Site/assets/social/og-changelog.jpg`, `og-devlog.jpg`, `og-gallery.jpg`, `og-how-it-plays.jpg`, `og-presskit.jpg`, `og-roadmap.jpg`, `og-status.jpg` (new; generated)
+- `Site/assets/press/social-banner-1500.jpg`, `social-square-1080.jpg`, `wallpaper-keyart-1536x864.jpg`, `southern-spear-brand-kit.zip` (new; generated)
+- `Tools/check_site.py` (new), `Tools/build_site_assets.py`, `Tools/publish_site.py`
+- `Docs/images/screenshots/screenshots.json`, `Docs/images/screenshots/README.md`
+- `Docs/evidence/s129/plan.md`, `Docs/evidence/s129/checks.md` (new, text only)
+- `Docs/CHANGELOG.md` (this entry)
+- Not committed: untracked Session 127 plugin work, skills, packs, local evidence images
+
+### TESTING
+
+- `python Tools/build_site_assets.py --only social`: exit 0 - 8 cards written (`social-preview-1200x630.jpg` plus 7 `og-*.jpg`).
+- `python Tools/build_site_assets.py --only press`: exit 0 - 4 press files written; ZIP 1,157,232 bytes.
+- `python Tools/build_site_assets.py --only screenshots`: exit 0 - 14 gallery captures plus 11 loadout-only model views in `Site/data/screenshots.json`, each with a validated kind.
+- `python Tools/publish_site.py --build-only`: exit 0; runs `Tools/check_site.py` on `Build/site`: `INFO 9 page(s), 14 capture(s), 722 local reference(s) checked`, `PASS - built site is internally consistent`.
+- `python Tools/check_site.py --root Build/site`: exit 0, same PASS.
+- Deliberate broken fixture (`check_site.py` on an empty temp directory): exit 1, lists missing required files.
+- `node --check Site/site.js`: exit 0.
+- Local Chromium preview on `127.0.0.1:8129` from `Build/site` (E5, preview only; a temp Range-capable static server, because `python -m http.server` cannot seek video). Desktop 1440x1000 and mobile 390x844: status, devlog, home, how-it-plays, gallery, press kit and changelog checked; no horizontal overflow, no broken images, console empty. Real clicks/DOM events verified: status Partial filter 5 of 14; film chapter 0:07 seeks to 7.0 s with seekable 0-30 s; `?shot=showcase-firstperson-hud` opens the capture and rewrites the query; Red Gum + Environment filters to 5 of 14; copy-link writes the capture URL and shows "Link copied"; closing removes `shot`; press copy copies the one-line description; ZIP HEAD returns 200; feed parses with 6 items; changelog `#session-128` and `#session-126` anchors exist after render; diagram text stays inside its viewBox; mobile lightbox and diagram scroll wrappers fit. Share cards and press images inspected at full size.
+- `python Tools/validate_project_docs.py`: exit 0 - PASS, 5 known notes (E1), run before commit.
+- `git diff --check`: exit 0.
+- NOT RUN: Unreal Editor launch, editor capture, game compile, automation suite, PIE, packaging, remote multiplayer (website/tooling only). The hidden preview browser paused smooth scrolling, reveal transitions and power-saver-blocked video playback, so chapter seeking was checked by state (`currentTime` 7.0, `seekable` 0-30) rather than observed motion; reveal classes were forced on only for visual screenshots.
+
+### ASSETS
+
+- New generated, non-LFS site assets: 7 share cards under `Site/assets/social/`, 3 press images and `southern-spear-brand-kit.zip` under `Site/assets/press/`. All are crops or resamples of approved artwork plus the site palette and self-hosted fonts; no source art was edited. `Site/data/screenshots.json` was regenerated with `kind`.
+- No game content, map, `.uasset`, plugin, config or source file was changed. No raw screenshots were added to git.
+
+### RISKS
+
+None new: latest register id stays R-133, next free id R-134. Limits that remain visible on the site: no vector logo master, no before/after slider pair, no weapon turntables, illustrative-only atlas, and the showcase film is the October 2026 cut, not current footage.
+
+### DEFECTS FOUND
+
+- Deep link `?shot=showcase-firstperson-hud` did not open because manifest ids carry the `shot-` prefix; fixed to accept both forms and verified.
+- Chapter click before video metadata loaded did not seek (`preload="none"`); fixed to load metadata, seek on `loadedmetadata` and set the active chapter; verified at 7.0 s.
+- Lightbox focus landed on Copy link instead of Close because both shared `.lightbox__close`; fixed the selector.
+- Section Assault diagram labels overflowed their boxes and mobile diagrams were too small; labels shortened and wrapped in a 480 px minimum horizontal scroll region with a narrow-screen hint; text-checked inside the viewBox.
+- Share-card footer URL was clipped at the right edge; right-aligned and regenerated.
+- `index.html` still said "Seven original maps" in Features; corrected to eight maps and the two built modes.
+- Unreferenced legacy `assets/loops/*.gif|webm` (up to 3.6 MB each) remained in the published tree and tripped the new budget; added to `RETIRED` and removed.
+- Preview-only: `python -m http.server` has no Range support, so video seeking could not be tested there; used a temporary local Range server outside the repository.
+
+### NEXT ACTION
+
+Resume and verify the paused Session 127 handoff work already in the working tree (02-W1 A88-on-screen reload capture and 01-G1 match end) before any further website or gameplay work.

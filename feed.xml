@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Southern Spear — Development devlog</title>
+  <link>https://theantipopau.github.io/southernspear-site/devlog.html</link>
+  <atom:link href="https://theantipopau.github.io/southernspear-site/feed.xml" rel="self" type="application/rss+xml" />
+  <description>Short player-facing updates from Southern Spear's open development. Pre-alpha, in active development, no public build.</description>
+  <language>en-au</language>
+  <item>
+    <title>The website catches up with the build</title>
+    <link>https://theantipopau.github.io/southernspear-site/devlog.html#update-website-refresh</link>
+    <guid isPermaLink="false">southernspear-devlog-session-128</guid>
+    <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Website</category>
+    <description>The public site was audited and refreshed against the project's current state: outdated captures retired, map and loadout text corrected, visual reel and brand kit added, plus a build-status board, this devlog and gallery sharing links. Website work only; the game build did not change.</description>
+  </item>
+  <item>
+    <title>The state of the project, written down and checked</title>
+    <link>https://theantipopau.github.io/southernspear-site/devlog.html#update-state-checked</link>
+    <guid isPermaLink="false">southernspear-devlog-session-126</guid>
+    <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Documentation</category>
+    <description>An independent audit corrected stale claims in the current-state document, roadmap and handoff plan. No editor, build or test was run; it was a documentation and handoff correction.</description>
+  </item>
+  <item>
+    <title>Host and join from the front end; forged hits rejected by default</title>
+    <link>https://theantipopau.github.io/southernspear-site/devlog.html#update-host-join</link>
+    <guid isPermaLink="false">southernspear-devlog-session-123</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Game code</category>
+    <description>The menu gained Host and Join buttons, a packaged Development client ran a one-PC loopback join on Red Gum, and reject mode for forged hits became the default. R-106 stays open; this is not a dedicated-server or remote test.</description>
+  </item>
+  <item>
+    <title>Bot rounds on the maps</title>
+    <link>https://theantipopau.github.io/southernspear-site/devlog.html#update-bot-rounds</link>
+    <guid isPermaLink="false">southernspear-devlog-session-122</guid>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Maps</category>
+    <description>The per-map readiness table was rewritten from the Session 118-120 audits. Tracked bot rounds ran on Marringa Point and the three finalising maps; none is signed off yet.</description>
+  </item>
+  <item>
+    <title>Map audits get measured numbers</title>
+    <link>https://theantipopau.github.io/southernspear-site/devlog.html#update-map-audits</link>
+    <guid isPermaLink="false">southernspear-devlog-session-119</guid>
+    <pubDate>Sun, 22 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Maps</category>
+    <description>Map reviews moved from impressions to measured passes including spawn exposure, sightlines, cover density, walk parity and navigation coverage. Current figures are in the build-status page.</description>
+  </item>
+  <item>
+    <title>Lag compensation under delay and packet loss</title>
+    <link>https://theantipopau.github.io/southernspear-site/devlog.html#update-lag-comp</link>
+    <guid isPermaLink="false">southernspear-devlog-session-116</guid>
+    <pubDate>Mon, 09 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Network and animation</category>
+    <description>Two-client play-in-editor tests passed lag compensation at about 150 ms and under 5% packet loss, and a controlled A88 reload baseline showed the reload still defective.</description>
+  </item>
+</channel>
+</rss>

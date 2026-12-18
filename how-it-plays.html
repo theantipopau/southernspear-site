@@ -9,6 +9,7 @@
 <title>How a match plays — Southern Spear</title>
 <meta name="description" content="How Southern Spear plays: the training and qualification framework, and one match seen from two perspectives. Pre-alpha design, in active development.">
 <link rel="canonical" href="https://theantipopau.github.io/southernspear-site/how-it-plays.html">
+<link rel="alternate" type="application/rss+xml" title="Southern Spear development devlog" href="feed.xml">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Southern Spear">
@@ -16,14 +17,14 @@
 <meta property="og:title" content="How a match plays — Southern Spear">
 <meta property="og:description" content="How Southern Spear plays: the training and qualification framework, and one match seen from two perspectives. Pre-alpha design, in active development.">
 <meta property="og:url" content="https://theantipopau.github.io/southernspear-site/how-it-plays.html">
-<meta property="og:image" content="https://theantipopau.github.io/southernspear-site/assets/social/social-preview-1200x630.jpg">
+<meta property="og:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-how-it-plays.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Southern Spear key art: a soldier overlooking a red-earth valley at sunset beneath a brass-framed emblem of Australia, the Southern Cross and a spear.">
+<meta property="og:image:alt" content="Southern Spear how it plays card with the official horizontal banner and the words How it plays.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How a match plays — Southern Spear">
 <meta name="twitter:description" content="How Southern Spear plays: the training and qualification framework, and one match seen from two perspectives. Pre-alpha design, in active development.">
-<meta name="twitter:image" content="https://theantipopau.github.io/southernspear-site/assets/social/social-preview-1200x630.jpg">
+<meta name="twitter:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-how-it-plays.jpg">
 
 <link rel="icon" href="assets/favicon.ico" sizes="16x16 24x24 32x32 48x48">
 <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
@@ -60,6 +61,8 @@
         <li><a href="index.html">Home</a></li>
         <li><a href="how-it-plays.html" aria-current="page">How it plays</a></li>
         <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="status.html">Status</a></li>
+        <li><a href="devlog.html">Devlog</a></li>
         <li><a href="roadmap.html">Roadmap</a></li>
         <li><a href="changelog.html">Changelog</a></li>
         <li><a href="index.html#faq">FAQ</a></li>
@@ -209,6 +212,39 @@
         and hitboxes are the same for everyone. All units and forces are fictional.
       </p>
 
+      <h3 class="subhead">Two looks, one set of rules</h3>
+      <ul class="look-pair" role="list">
+        <li class="look-pair__item">
+          <picture>
+            <source type="image/avif" srcset="assets/screenshots/shot-weapon-a88-960.avif">
+            <source type="image/webp" srcset="assets/screenshots/shot-weapon-a88-960.webp">
+            <img src="assets/screenshots/shot-weapon-a88-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="In-engine model view of the A88 Standard Service Rifle from the build: a tan bullpup rifle with a magnified optic and tan magazine, against the game's sky and hills.">
+          </picture>
+          <div class="look-pair__body">
+            <span class="badge badge--capture">3 ACR model view</span>
+            <h3>A88 Standard Service Rifle</h3>
+            <p>What your own team carries on your screen. The A88 is the 3rd Battalion&rsquo;s standard rifle and one of the eleven weapon models shown on the <a href="index.html#loadout">loadout</a>.</p>
+          </div>
+        </li>
+        <li class="look-pair__item">
+          <picture>
+            <source type="image/avif" srcset="assets/screenshots/shot-weapon-maf-r1-960.avif">
+            <source type="image/webp" srcset="assets/screenshots/shot-weapon-maf-r1-960.webp">
+            <img src="assets/screenshots/shot-weapon-maf-r1-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="In-engine model view of the MAF R1 rifle from the build: a rifle with a wooden stock and dark curved magazine, against the game's sky and hills.">
+          </picture>
+          <div class="look-pair__body">
+            <span class="badge badge--capture">MAF model view</span>
+            <h3>MAF R1 rifle</h3>
+            <p>What the opposing team looks like on your screen. The Murasian Armed Forces use their own original weapons and red&#8209;earth camouflage, with the same hitboxes and weapon behaviour.</p>
+          </div>
+        </li>
+      </ul>
+      <p class="look-pair__note">
+        These are static in-engine model views, not gameplay captures and not a matched pair from one match.
+        Only the look changes with the viewer: the A88 you carry and the MAF rifle you see on an opponent
+        share the same gameplay definition.
+      </p>
+
       <div class="card-grid card-grid--3">
         <article class="card">
           <h3 class="card__title">Objective Assault</h3>
@@ -225,6 +261,97 @@
           <p><strong>Design intent, not built.</strong> Capture and hold tactical locations, with ticket
           or round&#8209;based scoring.</p>
         </article>
+      </div>
+
+      <h3 class="subhead">How the two built modes play</h3>
+      <div class="diagram-grid">
+        <figure class="diagram">
+          <p class="diagram__eyebrow">Objective Assault</p>
+          <h3>Take the chain in order</h3>
+          <div class="diagram__scroll" tabindex="0" role="group" aria-label="Objective Assault diagram, scroll sideways on a narrow screen">
+          <svg viewBox="0 0 520 250" role="img" aria-labelledby="oa-diagram-title oa-diagram-desc">
+            <title id="oa-diagram-title">Objective Assault round flow</title>
+            <desc id="oa-diagram-desc">Both teams contest neutral objectives in sequence. Capturing the final objective wins the round; a time-out is a draw; the round then resets.</desc>
+            <defs>
+              <marker id="oa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#c8ab72"></path>
+              </marker>
+            </defs>
+            <rect class="diagram__box" x="14" y="38" width="112" height="56" rx="3"></rect>
+            <text class="diagram__label" x="70" y="63" text-anchor="middle">BOTH TEAMS</text>
+            <text class="diagram__small" x="70" y="80" text-anchor="middle">same rules</text>
+            <path class="diagram__arrow" d="M126 66 H154" marker-end="url(#oa-arrow)"></path>
+            <rect class="diagram__box diagram__box--active" x="160" y="38" width="86" height="56" rx="3"></rect>
+            <text class="diagram__label" x="203" y="63" text-anchor="middle">OBJ 1</text>
+            <text class="diagram__small" x="203" y="80" text-anchor="middle">neutral</text>
+            <path class="diagram__arrow" d="M246 66 H274" marker-end="url(#oa-arrow)"></path>
+            <rect class="diagram__box" x="280" y="38" width="86" height="56" rx="3"></rect>
+            <text class="diagram__label" x="323" y="63" text-anchor="middle">OBJ 2</text>
+            <text class="diagram__small" x="323" y="80" text-anchor="middle">neutral</text>
+            <path class="diagram__arrow" d="M366 66 H394" marker-end="url(#oa-arrow)"></path>
+            <rect class="diagram__box diagram__box--active" x="400" y="38" width="106" height="56" rx="3"></rect>
+            <text class="diagram__label" x="453" y="63" text-anchor="middle">FINAL OBJ</text>
+            <text class="diagram__small" x="453" y="80" text-anchor="middle">capture</text>
+            <path class="diagram__arrow" d="M453 94 V116 H134 V138" marker-end="url(#oa-arrow)"></path>
+            <rect class="diagram__box" x="14" y="142" width="240" height="52" rx="3"></rect>
+            <text class="diagram__label" x="134" y="165" text-anchor="middle">FINAL CAPTURED</text>
+            <text class="diagram__small" x="134" y="182" text-anchor="middle">that team wins the round</text>
+            <rect class="diagram__box" x="266" y="142" width="240" height="52" rx="3"></rect>
+            <text class="diagram__label" x="386" y="165" text-anchor="middle">CLOCK EXPIRES</text>
+            <text class="diagram__small" x="386" y="182" text-anchor="middle">the round is a draw</text>
+            <rect class="diagram__box" x="14" y="212" width="492" height="28" rx="3"></rect>
+            <text class="diagram__small" x="260" y="230" text-anchor="middle">After the round: post-round hold, then reset for the next round.</text>
+          </svg>
+          </div>
+          <span class="diagram__hint">Scroll the diagram sideways to read it &rarr;</span>
+          <figcaption>
+            Neutral objectives, captured by presence. Sequential or parallel plans run on the same director;
+            only taking the final objective wins a round, and a clock expiry is a draw.
+          </figcaption>
+        </figure>
+
+        <figure class="diagram">
+          <p class="diagram__eyebrow">Section Assault</p>
+          <h3>One life, attack and defend</h3>
+          <div class="diagram__scroll" tabindex="0" role="group" aria-label="Section Assault diagram, scroll sideways on a narrow screen">
+          <svg viewBox="0 0 520 290" role="img" aria-labelledby="sa-diagram-title sa-diagram-desc">
+            <title id="sa-diagram-title">Section Assault round flow</title>
+            <desc id="sa-diagram-desc">Attackers and defenders each have one life per round and swap sides at half-time. Only attackers capture objectives. Attackers win by taking the final objective or eliminating all defenders; defenders win by eliminating all attackers or holding until the clock expires. The match is first to five, with four rounds per half and a 300 second round clock.</desc>
+            <defs>
+              <marker id="sa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#c8ab72"></path>
+              </marker>
+            </defs>
+            <rect class="diagram__box diagram__box--active" x="14" y="22" width="224" height="62" rx="3"></rect>
+            <text class="diagram__label" x="126" y="45" text-anchor="middle">ATTACKERS</text>
+            <text class="diagram__small" x="126" y="61" text-anchor="middle">one life per round</text>
+            <text class="diagram__small" x="126" y="75" text-anchor="middle">only attackers capture</text>
+            <path class="diagram__arrow" d="M126 84 V106" marker-end="url(#sa-arrow)"></path>
+            <rect class="diagram__box diagram__box--defend" x="282" y="22" width="224" height="62" rx="3"></rect>
+            <text class="diagram__label" x="394" y="45" text-anchor="middle">DEFENDERS</text>
+            <text class="diagram__small" x="394" y="61" text-anchor="middle">one life per round</text>
+            <text class="diagram__small" x="394" y="75" text-anchor="middle">defend the objectives</text>
+            <path class="diagram__arrow" d="M394 84 V106" marker-end="url(#sa-arrow)"></path>
+            <rect class="diagram__box" x="14" y="110" width="224" height="72" rx="3"></rect>
+            <text class="diagram__label" x="126" y="133" text-anchor="middle">ATTACKERS WIN</text>
+            <text class="diagram__small" x="126" y="150" text-anchor="middle">take the final objective</text>
+            <text class="diagram__small" x="126" y="165" text-anchor="middle">or eliminate all defenders</text>
+            <rect class="diagram__box" x="282" y="110" width="224" height="72" rx="3"></rect>
+            <text class="diagram__label" x="394" y="133" text-anchor="middle">DEFENDERS WIN</text>
+            <text class="diagram__small" x="394" y="150" text-anchor="middle">eliminate all attackers</text>
+            <text class="diagram__small" x="394" y="165" text-anchor="middle">hold until the clock expires</text>
+            <rect class="diagram__box diagram__box--active" x="14" y="204" width="492" height="54" rx="3"></rect>
+            <text class="diagram__label" x="260" y="227" text-anchor="middle">FIRST TO FIVE &middot; FOUR ROUNDS A HALF</text>
+            <text class="diagram__small" x="260" y="245" text-anchor="middle">Sides swap at half-time &middot; 300 s round clock</text>
+          </svg>
+          </div>
+          <span class="diagram__hint">Scroll the diagram sideways to read it &rarr;</span>
+          <figcaption>
+            Enabled with <code>?Rules=Section</code>. One life per round, with sides swapping at
+            half-time; a 4&ndash;4 score after eight rounds is a draw. The objective HUD does not show the
+            attack/defend role, match score or alive counts yet.
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -262,8 +389,11 @@
           <h2 class="site-footer__heading">Development</h2>
           <ul>
             <li><a href="how-it-plays.html">How it plays</a></li>
+            <li><a href="status.html">Build status</a></li>
+            <li><a href="devlog.html">Devlog</a></li>
             <li><a href="roadmap.html">Roadmap and status</a></li>
             <li><a href="changelog.html">Changelog</a></li>
+            <li><a href="feed.xml">RSS feed</a></li>
             <li><a href="data/DEVELOPMENT_ROADMAP.md">Roadmap (Markdown)</a></li>
             <li><a href="data/CHANGELOG.md">Changelog (Markdown)</a></li>
           </ul>

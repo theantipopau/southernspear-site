@@ -237,7 +237,7 @@
   function initReveal() {
     // Tag the content blocks once, here, so the markup stays plain and a no-JS visitor sees everything at once.
     Array.prototype.forEach.call(document.querySelectorAll(
-      "main .section__head, main .pillar, main .weapon, main .map-card, main .card, main .gallery__item, main .faq__item, main .showcase, main .inengine, main .thumb, main .reel__card, main .identity__inner, main .brand-banner, main .brand-tile, main .brand-board, main .pulse, main .status-grid > *, main .session"
+      "main .section__head, main .pillar, main .weapon, main .map-card, main .card, main .gallery__item, main .faq__item, main .showcase, main .inengine, main .thumb, main .reel__card, main .identity__inner, main .brand-banner, main .brand-tile, main .brand-board, main .pulse, main .status-grid > *, main .session, main .film, main .status-row, main .devlog__item, main .status-glance > *, main .look-pair__item, main .diagram, main .atlas, main .kit-card"
     ), function (n) { if (!n.closest(".hero")) n.classList.add("reveal"); });
     var targets = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -394,8 +394,9 @@
         buttons.forEach(function (button) {
           button.setAttribute("aria-pressed", button.getAttribute("data-filter") === filter ? "true" : "false");
         });
+        var attr = group.getAttribute("data-filter-attr") || "data-faction";
         items.forEach(function (item) {
-          item.hidden = !(filter === "all" || item.getAttribute("data-faction") === filter);
+          item.hidden = !(filter === "all" || item.getAttribute(attr) === filter);
         });
       }
       group.addEventListener("click", function (event) {
@@ -440,6 +441,14 @@
     var current = -1;
     var opener = null;
 
+    function setShotParam(id) {
+      if (box.getAttribute("data-deep-link") !== "true" || !window.history || !history.replaceState) return;
+      var url = new URL(window.location.href);
+      if (id) url.searchParams.set("shot", id); else url.searchParams.delete("shot");
+      var query = url.searchParams.toString();
+      history.replaceState(null, "", url.pathname + (query ? "?" + query : "") + url.hash);
+    }
+
     function show(index) {
       if (index < 0 || index >= triggers.length) return;
       current = index;
@@ -464,7 +473,8 @@
       caption.textContent = trigger.getAttribute("data-lightbox-caption") || "";
       box.hidden = false;
       document.body.setAttribute("data-nav-open", "true");
-      var close = box.querySelector(".lightbox__close");
+      setShotParam(trigger.getAttribute("data-shot-id") || "");
+      var close = box.querySelector(".lightbox__close[data-lightbox-close]");
       if (close) close.focus();
     }
 
@@ -472,6 +482,7 @@
       box.hidden = true;
       image.removeAttribute("src");
       document.body.setAttribute("data-nav-open", "false");
+      setShotParam("");
       if (opener) opener.focus();
     }
 
@@ -486,6 +497,21 @@
 
     box.addEventListener("click", function (event) {
       if (event.target.hasAttribute("data-lightbox-close")) close();
+      var copy = event.target.closest ? event.target.closest("[data-lightbox-copy]") : null;
+      if (copy) {
+        var url = window.location.href;
+        var label = copy.textContent;
+        var reset = function (text) {
+          copy.textContent = text;
+          window.setTimeout(function () { copy.textContent = label; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { reset("Link copied"); }, function () { reset("Copy failed"); });
+        } else {
+          reset("Copy failed");
+        }
+        return;
+      }
       var step = event.target.getAttribute && event.target.getAttribute("data-lightbox-step");
       if (step) show((current + Number(step) + triggers.length) % triggers.length);
     });
@@ -934,8 +960,10 @@
       // The newest capture leads at full width; the rest share the grid.
       var item = el("li", "gallery__item" + (index === 0 ? " gallery__item--wide" : ""));
       item.setAttribute("data-map", shot.map || "");
+      item.setAttribute("data-kind", shot.kind || "");
       var button = el("button", "gallery__btn");
       button.type = "button";
+      button.setAttribute("data-shot-id", shot.id || "");
       button.setAttribute("data-lightbox-src", largest + (shot.animated ? ".webp" : ".jpg"));
       button.setAttribute("data-lightbox-alt", shot.alt);
       button.setAttribute("data-lightbox-caption",
@@ -963,8 +991,9 @@
       picture.appendChild(img);
       button.appendChild(picture);
 
+      var KIND_LABELS = { gameplay: "Gameplay capture", map: "Map view \u00b7 HUD hidden", environment: "Environment view", clip: "In-engine clip", model: "Model view" };
       var meta = el("span", "gallery__meta gallery__meta--capture");
-      meta.appendChild(el("span", "badge badge--capture", shot.animated ? "In-engine clip" : "In-engine"));
+      meta.appendChild(el("span", "badge badge--capture", KIND_LABELS[shot.kind] || "In-engine"));
       var text = el("span", "gallery__meta-text");
       text.appendChild(el("span", "gallery__meta-title", shot.title));
       text.appendChild(el("span", "gallery__meta-where", where));
@@ -982,34 +1011,86 @@
   }
 
   function renderCaptureFilters(shots) {
-    var bar = document.getElementById("capture-filters");
+    var mapBar = document.getElementById("capture-filters");
+    var kindBar = document.getElementById("capture-kind-filters");
     var host = document.getElementById("capture-gallery");
-    if (!bar || !host) return;
-    clear(bar);
+    if (!mapBar || !host) return;
+    clear(mapBar);
+    if (kindBar) clear(kindBar);
+
     var counts = {};
     shots.forEach(function (shot) {
       if (shot.map) counts[shot.map] = (counts[shot.map] || 0) + 1;
     });
     var maps = Object.keys(counts);
-    if (maps.length < 2) return;
+    var KIND_ORDER = ["gameplay", "map", "environment", "clip"];
+    var KIND_LABELS = { gameplay: "Gameplay", map: "Map views", environment: "Environment", clip: "Clips" };
+    var kindCounts = {};
+    shots.forEach(function (shot) {
+      if (shot.kind) kindCounts[shot.kind] = (kindCounts[shot.kind] || 0) + 1;
+    });
 
-    function addButton(label, value, count, pressed) {
+    function applyFilters() {
+      var activeMap = mapBar.querySelector("button[aria-pressed='true']");
+      var activeKind = kindBar ? kindBar.querySelector("button[aria-pressed='true']") : null;
+      var mapValue = activeMap ? activeMap.getAttribute("data-filter-value") : "all";
+      var kindValue = activeKind ? activeKind.getAttribute("data-filter-value") : "all";
+      Array.prototype.forEach.call(host.querySelectorAll(".gallery__item"), function (item) {
+        var mapOk = mapValue === "all" || item.getAttribute("data-map") === mapValue;
+        var kindOk = kindValue === "all" || item.getAttribute("data-kind") === kindValue;
+        item.hidden = !(mapOk && kindOk);
+      });
+    }
+
+    function addButton(bar, label, value, count, pressed) {
       var button = el("button", "filter-chip", label + " ");
       button.type = "button";
+      button.setAttribute("data-filter-value", value);
       button.setAttribute("aria-pressed", pressed ? "true" : "false");
       button.appendChild(el("span", "filter-chip__count", String(count)));
       button.addEventListener("click", function () {
         Array.prototype.forEach.call(bar.querySelectorAll("button"), function (other) {
           other.setAttribute("aria-pressed", other === button ? "true" : "false");
         });
-        Array.prototype.forEach.call(host.querySelectorAll(".gallery__item"), function (item) {
-          item.hidden = !(value === "all" || item.getAttribute("data-map") === value);
-        });
+        applyFilters();
       });
       bar.appendChild(button);
     }
-    addButton("All captures", "all", shots.length, true);
-    maps.forEach(function (map) { addButton(map, map, counts[map], false); });
+
+    if (maps.length >= 2) {
+      addButton(mapBar, "All maps", "all", shots.length, true);
+      maps.forEach(function (map) { addButton(mapBar, map, map, counts[map], false); });
+    }
+    if (kindBar) {
+      addButton(kindBar, "All types", "all", shots.length, true);
+      KIND_ORDER.forEach(function (kind) {
+        if (kindCounts[kind]) addButton(kindBar, KIND_LABELS[kind], kind, kindCounts[kind], false);
+      });
+    }
+    host._resetFilters = function () {
+      [mapBar, kindBar].forEach(function (bar) {
+        if (!bar) return;
+        var first = bar.querySelector("button[data-filter-value='all']");
+        if (first) first.click();
+      });
+      applyFilters();
+    };
+
+    // Session 129: open a shared capture directly from ?shot=<id>.
+    if (window.URLSearchParams) {
+      var wanted = new URLSearchParams(window.location.search).get("shot");
+      if (wanted) {
+        var target = null;
+        Array.prototype.forEach.call(host.querySelectorAll("[data-shot-id]"), function (node) {
+          var id = node.getAttribute("data-shot-id") || "";
+          if (id === wanted || id === "shot-" + wanted) target = node;
+        });
+        if (target) {
+          if (host._resetFilters) host._resetFilters();
+          target.click();
+        }
+      }
+    }
   }
 
   /* --------------------------------------------------------- roadmap meter */
@@ -1417,6 +1498,73 @@
     }, 60);
   }
 
+  /* -------------------------------------------------------- film chapters */
+
+  function initFilm() {
+    var video = document.getElementById("showcase-film");
+    if (!video) return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-film-at]"));
+    if (!buttons.length) return;
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var at = parseFloat(button.getAttribute("data-film-at")) || 0;
+        buttons.forEach(function (other) {
+          other.setAttribute("aria-pressed", other === button ? "true" : "false");
+        });
+        var start = function () {
+          try { video.currentTime = at; } catch (error) { /* seek refused */ }
+          var attempt = video.play();
+          if (attempt && attempt.catch) attempt.catch(function () { /* play refused: still seeked */ });
+        };
+        if (video.readyState >= 1) {
+          start();
+          return;
+        }
+        // preload="none": fetch metadata for the first chapter jump, then seek
+        // and play once the browser knows the duration.
+        var onMeta = function () {
+          video.removeEventListener("loadedmetadata", onMeta);
+          start();
+        };
+        video.addEventListener("loadedmetadata", onMeta);
+        video.preload = "auto";
+        video.load();
+      });
+    });
+    video.addEventListener("timeupdate", function () {
+      var t = video.currentTime;
+      var active = -1;
+      buttons.forEach(function (button, index) {
+        if (t + 0.15 >= (parseFloat(button.getAttribute("data-film-at")) || 0)) active = index;
+      });
+      buttons.forEach(function (button, index) {
+        button.setAttribute("aria-pressed", index === active ? "true" : "false");
+      });
+    });
+  }
+
+  /* ----------------------------------------------------------- copy buttons */
+
+  function initCopyButtons() {
+    document.addEventListener("click", function (event) {
+      var button = event.target.closest ? event.target.closest("[data-copy-target]") : null;
+      if (!button) return;
+      var target = document.getElementById(button.getAttribute("data-copy-target"));
+      if (!target) return;
+      var text = (target.innerText || target.textContent || "").trim();
+      var label = button.textContent;
+      var reset = function (message) {
+        button.textContent = message;
+        window.setTimeout(function () { button.textContent = label; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { reset("Copied"); }, function () { reset("Copy failed"); });
+      } else {
+        reset("Copy failed");
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------ init */
 
   function init() {
@@ -1425,6 +1573,8 @@
     initFilters();
     initReels();
     initLightbox();
+    initFilm();
+    initCopyButtons();
     window.addEventListener("hashchange", revealFragment);
 
     var year = document.getElementById("year");

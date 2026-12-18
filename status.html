@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07100B">
+
+<title>Build status — Southern Spear</title>
+<meta name="description" content="The honest build status of Southern Spear: what is built, what is partial, what is still design only and what is blocked. Pre-alpha, checked against CURRENT_STATE (Session 126).">
+<link rel="canonical" href="https://theantipopau.github.io/southernspear-site/status.html">
+<link rel="alternate" type="application/rss+xml" title="Southern Spear development devlog" href="feed.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Southern Spear">
+<meta property="og:locale" content="en_AU">
+<meta property="og:title" content="Build status — Southern Spear">
+<meta property="og:description" content="What is built, what is partial, and what is still design only. Checked against the project's own state document.">
+<meta property="og:url" content="https://theantipopau.github.io/southernspear-site/status.html">
+<meta property="og:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-status.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Southern Spear build status card with the official horizontal banner and the words Build status.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build status — Southern Spear">
+<meta name="twitter:description" content="What is built, what is partial, and what is still design only. Checked against the project's own state document.">
+<meta name="twitter:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-status.jpg">
+
+<link rel="icon" href="assets/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="assets/favicon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<link rel="preload" href="fonts/fonts.css" as="style">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="site-header" data-nav-state="top">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html">
+      <img class="brand__mark" src="assets/brand/southern-spear-emblem-128.png" alt="" width="128" height="94" decoding="async">
+      <span class="brand__text">
+        <span class="brand__name">Southern Spear</span>
+        <span class="brand__meta">Pre&#8209;alpha</span>
+        <span class="u-visually-hidden">&#8212; back to the home page</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+      <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="nav-toggle__label">Menu</span>
+    </button>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <ul class="primary-nav__list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="how-it-plays.html">How it plays</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="status.html" aria-current="page">Status</a></li>
+        <li><a href="devlog.html">Devlog</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+        <li><a href="index.html#faq">FAQ</a></li>
+      </ul>
+      <div class="primary-nav__aside">
+        <a class="btn btn--brass btn--sm" href="https://discord.gg/GHNCFQrDND" rel="noopener">Discord</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="page-head page-head--visual page-head--status">
+    <div class="shell">
+      <p class="eyebrow">Build status</p>
+      <h1 class="section__title">What is built, and what is not</h1>
+      <p class="section__lede">
+        A plain status board for Southern Spear. Every row says what evidence exists, and every
+        &ldquo;not yet&rdquo; is stated as clearly as every &ldquo;built&rdquo;.
+      </p>
+      <p class="page-head__meta">
+        Checked against <code>Docs/CURRENT_STATE.md</code> (Session 126, 16&nbsp;December&nbsp;2026).
+        Pre&#8209;alpha: there is no public build and nothing has been released.
+      </p>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="glance-title">
+    <div class="shell">
+      <header class="section__head">
+        <p class="eyebrow">At a glance</p>
+        <h2 id="glance-title" class="section__title">The short version</h2>
+      </header>
+      <dl class="status-glance">
+        <div><dt>Phase</dt><dd>Phase 1 vertical slice, pre&#8209;alpha</dd></div>
+        <div><dt>Public build</dt><dd>None yet. No release date.</dd></div>
+        <div><dt>Engine</dt><dd>Unreal Engine 5.8.4, Lyra 5.8 foundation</dd></div>
+        <div><dt>Automation suite</dt><dd>102 of 102 passing, 7 Dec 2026 (E4)</dd></div>
+        <div><dt>Maps</dt><dd>8 in development, 3 finalising, none accepted</dd></div>
+        <div><dt>Dedicated server</dt><dd>None. Listen-server PIE and one-PC loopback only</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--band" id="board" aria-labelledby="board-title">
+    <div class="shell">
+      <header class="section__head">
+        <p class="eyebrow">Status board</p>
+        <h2 id="board-title" class="section__title">Every system, by real evidence</h2>
+        <p class="section__lede">
+          Evidence levels: E1 source read, E2 implemented, E3 compiled, E4 automated test,
+          E5 seen running, E6 controlled capture reviewed, E7 network path verified, E8 producer
+          accepted. Levels add; one never replaces another.
+        </p>
+      </header>
+
+      <div class="filter-bar" data-filter-group="status" data-filter-attr="data-status" role="group" aria-label="Filter systems by status">
+        <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All <span class="filter-chip__count">14</span></button>
+        <button class="filter-chip" type="button" data-filter="built" aria-pressed="false">In build <span class="filter-chip__count">4</span></button>
+        <button class="filter-chip" type="button" data-filter="partial" aria-pressed="false">Partial <span class="filter-chip__count">5</span></button>
+        <button class="filter-chip" type="button" data-filter="design" aria-pressed="false">Design only <span class="filter-chip__count">4</span></button>
+        <button class="filter-chip" type="button" data-filter="blocked" aria-pressed="false">Blocked <span class="filter-chip__count">1</span></button>
+      </div>
+
+      <ul class="status-list" role="list" data-filter-target="status">
+        <li class="status-row" data-status="built">
+          <div class="status-row__head"><span class="state state--complete"><span>In build</span></span><span class="status-row__level">E4 tests, E5 in PIE</span></div>
+          <h3>Objective Assault</h3>
+          <p>Two teams fight over a chain of objectives that fall in order; a round is won by taking the final objective, or drawn when the clock runs out. Built on the same director as Section Assault. No public build.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.3; ADR-018.</p>
+        </li>
+        <li class="status-row" data-status="built">
+          <div class="status-row__head"><span class="state state--complete"><span>In build</span></span><span class="status-row__level">E4 tests, E5 in PIE</span></div>
+          <h3>Section Assault</h3>
+          <p>One life per round, attack and defend, first to five, enabled with <code>?Rules=Section</code> on the same director. The objective HUD does not yet show attack/defend, round score or alive counts.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.3; ADR-031.</p>
+        </li>
+        <li class="status-row" data-status="built">
+          <div class="status-row__head"><span class="state state--complete"><span>In build</span></span><span class="status-row__level">E4/E5; E6 for parts</span></div>
+          <h3>Weapons, HUD and front end</h3>
+          <p>Eleven weapons are shown from the build (eight 3 ACR, three MAF) and the HUD is restyled. The front-end Host and Join buttons compile and pass tests but were not driven in a running game. The A88 reload is still defective (R-101, R-104).</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.4, &sect;5.1; Session 123.</p>
+        </li>
+        <li class="status-row" data-status="built">
+          <div class="status-row__head"><span class="state state--complete"><span>In build</span></span><span class="status-row__level">E5 in PIE</span></div>
+          <h3>Maps and game modes</h3>
+          <p>Eight original maps exist at different stages: Red Gum, Wandarra and Saltbush are finalising; Dry River, Selat Canal, Ravenshoe Crossing, Bluestone and Marringa Point are work in progress. None is producer-accepted.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.3; Session 119&ndash;122. See the <a href="#maps">map table</a>.</p>
+        </li>
+        <li class="status-row" data-status="partial">
+          <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E4 rules, E5 in PIE</span></div>
+          <h3>Hit validation</h3>
+          <p>Reject mode is the project default (<code>ss.HitValidation=2</code>). Enemy-fire checks reject forged origin and target claims in PIE and the honest shot is accepted. Not yet tested with a forged shot in a package, on a remote machine or on a dedicated server; <strong>R-106 stays open</strong>.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.4, &sect;5; Session 109, Session 123.</p>
+        </li>
+        <li class="status-row" data-status="partial">
+          <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E7 in listen-server PIE</span></div>
+          <h3>Lag compensation</h3>
+          <p>Server pose recording and rewound body checks run at about 100&ndash;150&nbsp;ms and under 5% packet loss in two-client PIE. Per-hit-body poses are not recorded and nothing has run on a dedicated server.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;5; Session 109, Session 116; ADR-044.</p>
+        </li>
+        <li class="status-row" data-status="partial">
+          <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E4 rules only</span></div>
+          <h3>Casualty care</h3>
+          <p>The rules, replicated component and medical kit have automated tests. The bridge wiring and HUD are not built.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;5; ADR-040.</p>
+        </li>
+        <li class="status-row" data-status="partial">
+          <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E4 rules; dev-only storage</span></div>
+          <h3>Progression and ranks</h3>
+          <p>Service XP, capped awards and Australian Army ranks are implemented and tested. The only persistence is a local JSON file on the development machine; there is no player backend.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.4, &sect;5; ADR-032, ADR-034.</p>
+        </li>
+        <li class="status-row" data-status="partial">
+          <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E2&ndash;E5, no acceptance</span></div>
+          <h3>VFX, audio and packaging</h3>
+          <p>Weapon audio uses project recordings, and some VFX was seen in PIE, but surface impacts are not accepted and the producer has said the VFX needs work. A Development client package exists on disk and ran one-PC loopback host/join; there is no Shipping build.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.2, &sect;5; Session 123.</p>
+        </li>
+        <li class="status-row" data-status="design">
+          <div class="status-row__head"><span class="state state--planned"><span>Design only</span></span><span class="status-row__level">E4 rules, off by default</span></div>
+          <h3>Ballistics and optic zeroing</h3>
+          <p>The bullet-path model has unit tests, but bullet drop is switched off (<code>ss.Ballistics 0</code>). ADR-043 is proposed; the optic dial and zero display are not built.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.4, &sect;7; ADR-043.</p>
+        </li>
+        <li class="status-row" data-status="design">
+          <div class="status-row__head"><span class="state state--planned"><span>Design only</span></span><span class="status-row__level">E4 rules only</span></div>
+          <h3>Squads and 8v8</h3>
+          <p>Squad structure rules exist with tests. There is no bridge, replication, widget or match structure; the squad roster on the HUD is a placeholder.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.4, &sect;5.</p>
+        </li>
+        <li class="status-row" data-status="design">
+          <div class="status-row__head"><span class="state state--planned"><span>Design only</span></span><span class="status-row__level">E4 local rules, never deployed</span></div>
+          <h3>Accounts and rank ledger</h3>
+          <p>The backend design is accepted (ADR-046 to ADR-049). The pure rules have local tests; no database migration has run and nothing is deployed or hosted.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;5; <code>Backend/README.md</code>.</p>
+        </li>
+        <li class="status-row" data-status="design">
+          <div class="status-row__head"><span class="state state--planned"><span>Design only</span></span><span class="status-row__level">ADS and UI only</span></div>
+          <h3>Training and qualifications</h3>
+          <p>The training framework is designed on the <a href="how-it-plays.html#training">How it plays</a> page. Qualification modules, role gates and the player-facing screens are not presented here as built.</p>
+          <p class="status-row__source">Source: <code>GAME_DESIGN_DOCUMENT.md</code>; <code>how-it-plays.html</code>. No training entry appears in <code>CURRENT_STATE.md</code> &sect;5.</p>
+        </li>
+        <li class="status-row" data-status="blocked">
+          <div class="status-row__head"><span class="state state--blocked"><span>Blocked</span></span><span class="status-row__level">E0 &middot; R-09</span></div>
+          <h3>Dedicated server</h3>
+          <p>No Server target exists: the installed engine distribution cannot build one. ADR-051 allows a closed alpha on listen servers with reject-mode hit validation; a packaged dedicated server remains a release gate.</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.2, &sect;8; ADR-007, ADR-051; R-09.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="maps" aria-labelledby="maps-status-title">
+    <div class="shell">
+      <header class="section__head">
+        <p class="eyebrow">Maps</p>
+        <h2 id="maps-status-title" class="section__title">Eight maps, none signed off</h2>
+        <p class="section__lede">
+          Measured in the editor over MCP and in tracked PIE bot rounds. These figures are
+          pre-alpha measurements and will change. Full notes and pictures are in the
+          <a href="index.html#maps">map section</a>.
+        </p>
+      </header>
+
+      <div class="status-table-wrap">
+        <table class="status-table">
+          <thead>
+            <tr><th scope="col">Map</th><th scope="col">Stage</th><th scope="col">Latest measured position</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><a href="index.html#map-red-gum">Red Gum Station</a></th><td><span class="badge badge--live">Finalising</span></td><td>6 rules pass, 2 fail; navmesh 40%; tracked bot round: 58 of 61 left the start, 10 reached an objective, 0 stalls.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-wandarra">Wandarra</a></th><td><span class="badge badge--live">Finalising</span></td><td>7 rules pass, 2 fail; navmesh 100%; tracked bot round: 72 of 76 left the start, 14 reached an objective, 0 stalls.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-saltbush">Saltbush</a></th><td><span class="badge badge--live">Finalising</span></td><td>7 rules pass, 2 fail; navmesh 96%; tracked bot round: 28 of 35 left the start, 3 reached an objective, 4 stalls.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-dry-river">Dry River</a></th><td><span class="badge badge--wip">WIP</span></td><td>Fails open crossing, sightline and spawn exposure; cover density passes.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-selat-canal">Selat Canal</a></th><td><span class="badge badge--wip">WIP</span></td><td>Navmesh 97% and cover pass; spawn exposure and walk parity fail.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-ravenshoe">Ravenshoe Crossing</a></th><td><span class="badge badge--wip">WIP</span></td><td>Spawn exposure 64/64; ObjB parity 69%; phase plan written, dry run only.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-bluestone">Bluestone</a></th><td><span class="badge badge--wip">WIP</span></td><td>3 to 4 rules pass, 5 fail; the 3% navmesh figure is stale pending a bake.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-marringa-point">Marringa Point</a></th><td><span class="badge badge--wip">WIP</span></td><td>44 of 48 routes resolve after nav-block fixes; tracked bot round: 66 of 78 left deployment, 47 reached an objective, 0 stalls.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="section__note">Source: <code>Docs/CURRENT_STATE.md</code> &sect;4.3 (Session 126), from the Session 119&ndash;122 audits and bot rounds. No map is producer-accepted.</p>
+    </div>
+  </section>
+
+  <section class="section section--band" aria-labelledby="gates-title">
+    <div class="shell shell--narrow">
+      <header class="section__head">
+        <p class="eyebrow">Read this too</p>
+        <h2 id="gates-title" class="section__title">What this status does not mean</h2>
+      </header>
+      <div class="card-grid card-grid--2">
+        <article class="card">
+          <h3 class="card__title">No public build or date</h3>
+          <p>Southern Spear is pre&#8209;alpha and planned for Steam. There is no download, no release date and no player count to report. The project is free to play with no loot boxes and no pay&#8209;to&#8209;win.</p>
+        </article>
+        <article class="card">
+          <h3 class="card__title">No dedicated server or backend</h3>
+          <p>Listen-server PIE and one-PC loopback tests are not a dedicated server, remote multiplayer or a hosted service. Accounts, the server browser and the rank ledger are design only.</p>
+        </article>
+        <article class="card">
+          <h3 class="card__title">No producer acceptance yet</h3>
+          <p>Nothing on this page has reached E8 (producer accepted). A feature can be built, compiled and tested and still be reviewed as not good enough; the A88 reload is the clearest current example.</p>
+        </article>
+        <article class="card">
+          <h3 class="card__title">Where to read the proof</h3>
+          <p>The <a href="changelog.html">changelog</a> records each session's commands and results. The <a href="roadmap.html">roadmap</a> shows phases and the order of work; the <a href="devlog.html">devlog</a> has the short version.</p>
+        </article>
+      </div>
+      <p class="prealpha-banner" role="note"><strong>Pre&#8209;alpha.</strong> Figures on this page were checked against Session 126 (16 Dec 2026). Later work may have moved them; the changelog always carries the newest record.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <img class="site-footer__mark" src="assets/brand/southern-spear-emblem-128.png" alt="" width="128" height="94" loading="lazy" decoding="async">
+        <p class="site-footer__name">Southern Spear</p>
+        <p class="site-footer__tag">
+          An original, Australian&#8209;inspired tactical multiplayer shooter, built in the open.
+        </p>
+        <p class="site-footer__status">
+          <span class="badge badge--wip">Pre&#8209;alpha</span>
+          In active development &mdash; no playable build
+        </p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Footer">
+        <div>
+          <h2 class="site-footer__heading">Explore</h2>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#overview">Overview</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="index.html#loadout">Loadout</a></li>
+            <li><a href="index.html#maps">Maps</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="site-footer__heading">Development</h2>
+          <ul>
+            <li><a href="how-it-plays.html">How it plays</a></li>
+            <li><a href="status.html">Build status</a></li>
+            <li><a href="devlog.html">Devlog</a></li>
+            <li><a href="roadmap.html">Roadmap and status</a></li>
+            <li><a href="changelog.html">Changelog</a></li>
+            <li><a href="feed.xml">RSS feed</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="site-footer__heading">Project</h2>
+          <ul>
+            <li><a href="index.html#faq">FAQ</a></li>
+            <li><a href="presskit.html">Press kit</a></li>
+            <li><a href="data/DEVELOPMENT_ROADMAP.md">Roadmap (Markdown)</a></li>
+            <li><a href="data/CHANGELOG.md">Changelog (Markdown)</a></li>
+            <li><a href="https://github.com/theantipopau/southernspear-site" rel="noopener">GitHub</a></li>
+            <li><a href="https://discord.gg/GHNCFQrDND" rel="noopener">Discord</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="site-footer__legal">
+      <p>
+        <strong>Southern Spear is a fictional entertainment product.</strong> It is not endorsed,
+        sponsored, developed or approved by the Australian Government, the Department of Defence, the
+        Australian Defence Force or the Australian Army. All organisations, units, forces and weapons are
+        fictional, and no map reproduces a real base, installation or operationally useful site.
+      </p>
+      <p>
+        <strong>Inspired by the classic America&rsquo;s Army games, but not affiliated with them.</strong>
+        Southern Spear takes its design philosophy from them and nothing else: no source code, map
+        layout, mission name, interface, audio, dialogue or artwork is copied or reused, and none of
+        their marks, names or insignia are used. It is not endorsed, sponsored or approved by
+        America&rsquo;s Army or the United States Army. <em>America&rsquo;s Army</em> is a trademark of
+        its respective owners, who do not endorse or sponsor this project.
+      </p>
+      <p>
+        Built on Unreal Engine and the Lyra Starter Game. Unreal, Unreal Engine and the Unreal Engine logo
+        are trademarks of Epic Games, Inc. Lyra is a sample project provided by Epic Games, Inc.
+      </p>
+    </div>
+
+    <div class="site-footer__base">
+      <p>&copy; <span id="year">2026</span> Southern Spear Project. Original work of fiction.</p>
+      <a class="to-top" href="#main">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

@@ -30,6 +30,7 @@
 <link rel="icon" href="assets/favicon-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Southern Spear development devlog" href="feed.xml">
 
 <link rel="preload" href="fonts/fonts.css" as="style">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -102,13 +103,13 @@
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
       <ul class="primary-nav__list">
         <li><a href="#overview">Overview</a></li>
-        <li><a href="#features">Features</a></li>
         <li><a href="#loadout">Loadout</a></li>
         <li><a href="#maps">Maps</a></li>
+        <li><a href="status.html">Status</a></li>
+        <li><a href="devlog.html">Devlog</a></li>
         <li><a href="how-it-plays.html">How it plays</a></li>
         <li><a href="gallery.html">Gallery</a></li>
         <li><a href="roadmap.html">Roadmap</a></li>
-        <li><a href="changelog.html">Changelog</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
       <div class="primary-nav__aside">
@@ -183,7 +184,7 @@
           Built around teamwork, training, communication and objective&#8209;focused infantry combat.
         </p>
         <div class="hero__actions">
-          <a class="btn btn--brass btn--lg" href="https://www.youtube.com/watch?v=xv6uSMxUgQM" rel="noopener">Watch the showcase <span class="u-visually-hidden">(opens YouTube)</span></a>
+          <a class="btn btn--brass btn--lg" href="#film">Watch the 30&#8209;second film</a>
           <a class="btn btn--outline btn--lg" href="roadmap.html">Explore Development</a>
           <a class="btn btn--quiet btn--lg" href="https://github.com/theantipopau/southernspear-site" rel="noopener">
             GitHub <span class="u-visually-hidden">repository for this website</span>
@@ -295,6 +296,49 @@
           </figure>
         </li>
       </ul>
+    </div>
+  </section>
+
+  <!-- ========================= SHOWCASE FILM ========================= -->
+  <section class="section" id="film" aria-labelledby="film-title">
+    <div class="shell">
+      <header class="section__head">
+        <p class="eyebrow">Showcase film</p>
+        <h2 id="film-title" class="section__title">Thirty seconds in the build</h2>
+        <p class="section__lede">
+          The approved showcase film, cut from in-engine footage of Red Gum and Saltbush with its sound
+          mix. It is pre&#8209;alpha and was captured in October&nbsp;2026, so later fixes and map work are
+          not in this cut.
+        </p>
+      </header>
+      <div class="film">
+        <figure class="film__player">
+          <video id="showcase-film" controls preload="none" playsinline
+                 poster="assets/hero/showcase-poster.jpg" width="1600" height="900">
+            <source src="assets/hero/showcase-1080.mp4" type="video/mp4">
+            <source src="assets/hero/showcase-720.webm" type="video/webm">
+            <p>This browser cannot play the film. <a href="assets/hero/showcase-1080.mp4">Download the MP4</a>.</p>
+          </video>
+          <figcaption>
+            <strong>Southern Spear &mdash; pre-alpha showcase, 30 seconds, October 2026.</strong>
+            In-engine footage with a built sound mix. The HUD, weapons, animation and maps are work in
+            progress and have changed since this cut; nothing here is a promise of final quality.
+          </figcaption>
+        </figure>
+        <ul class="film__chapters" role="list" aria-label="Film chapters">
+          <li><button class="film__chapter" type="button" data-film-at="0" aria-pressed="true"><span>0:00</span> Red Gum, first person</button></li>
+          <li><button class="film__chapter" type="button" data-film-at="7" aria-pressed="false"><span>0:07</span> The farmyard fight</button></li>
+          <li><button class="film__chapter" type="button" data-film-at="13" aria-pressed="false"><span>0:13</span> Moving up</button></li>
+          <li><button class="film__chapter" type="button" data-film-at="20" aria-pressed="false"><span>0:20</span> Across the station</button></li>
+          <li><button class="film__chapter" type="button" data-film-at="25" aria-pressed="false"><span>0:25</span> The homestead</button></li>
+        </ul>
+        <p class="film__note">
+          Prefer YouTube? The same showcase is on
+          <a href="https://www.youtube.com/watch?v=xv6uSMxUgQM" rel="noopener">the Southern Spear channel</a>.
+          For dated stills and what is true now, see the <a href="gallery.html">gallery</a> and the
+          <a href="status.html">build status</a>.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -617,8 +661,8 @@
               deployment, roles, respawn model and ticket allocation.
             </p>
             <ul class="pillar__points">
-              <li>Seven original maps, at seven different stages, and measured against their own design rules</li>
-              <li>Objective Assault, Secure and Hold, Day and low&#8209;light layers per map</li>
+              <li>Eight original maps, at eight different stages, each measured against its own design rules</li>
+              <li>Objective Assault and Section Assault built; Secure and Hold still in design</li>
               <li>Configurable modes without recompiling</li>
               <li>Accessibility and settings available throughout</li>
             </ul>
@@ -873,6 +917,55 @@
         </p>
       </header>
 
+      <figure class="atlas" aria-labelledby="atlas-title">
+        <div class="atlas__grid">
+          <svg class="atlas__canvas" viewBox="0 0 760 430" role="img" aria-labelledby="atlas-svg-title atlas-svg-desc">
+            <title id="atlas-svg-title">Illustrative survey atlas of the fictional Southern Spear country</title>
+            <desc id="atlas-svg-desc">A stylised fictional landmass with eight clickable markers: Red Gum Station, Wandarra and Saltbush are finalising; Dry River, Selat Canal, Ravenshoe Crossing, Bluestone and Marringa Point are work in progress. Positions are illustrative and provisional.</desc>
+            <g class="atlas__gridline" aria-hidden="true">
+              <path d="M60 20V410M140 20V410M220 20V410M300 20V410M380 20V410M460 20V410M540 20V410M620 20V410M700 20V410M20 60H740M20 130H740M20 200H740M20 270H740M20 340H740M20 400H740"/>
+            </g>
+            <path class="atlas__field" d="M110 180 C120 100 210 55 315 62 C390 42 500 64 570 106 C630 140 664 208 640 276 C615 348 512 386 420 376 C322 400 198 376 142 314 C104 274 92 222 110 180 Z"/>
+            <g class="atlas__contour" aria-hidden="true">
+              <path d="M150 185 C160 128 228 88 318 92 C388 74 478 94 536 128 C586 156 614 210 596 264 C574 322 492 350 418 342 C330 364 226 346 178 298 C148 266 140 224 150 185 Z"/>
+              <path d="M196 196 C206 154 252 124 320 126 C372 112 440 128 482 152 C520 174 542 214 528 252 C512 294 452 314 394 308 C326 326 254 312 220 280 C198 256 190 226 196 196 Z"/>
+              <path d="M250 214 C260 188 292 170 330 172 C366 162 408 174 434 190 C458 206 470 228 462 250 C450 274 414 286 378 282 C336 294 292 284 270 264 C256 250 248 232 250 214 Z"/>
+            </g>
+            <g class="atlas__river" aria-hidden="true">
+              <path d="M420 80 C380 130 450 170 405 215 C360 260 420 300 380 368"/>
+              <path d="M566 142 C520 180 500 220 520 270"/>
+            </g>
+            <text class="atlas__caption" x="28" y="30">Illustrative atlas &mdash; provisional positions, not canonical geography</text>
+            <a href="#map-red-gum" class="atlas__marker" aria-label="Red Gum Station &mdash; finalising"><title>Red Gum Station &mdash; finalising</title><circle cx="238" cy="196" r="7"/><text x="128" y="179">RED GUM</text></a>
+            <a href="#map-wandarra" class="atlas__marker" aria-label="Wandarra &mdash; finalising"><title>Wandarra &mdash; finalising</title><circle cx="322" cy="128" r="7"/><text x="336" y="124">WANDARRA</text></a>
+            <a href="#map-saltbush" class="atlas__marker" aria-label="Saltbush &mdash; finalising"><title>Saltbush &mdash; finalising</title><circle cx="340" cy="252" r="7"/><text x="354" y="257">SALTBUSH</text></a>
+            <a href="#map-dry-river" class="atlas__marker atlas__marker--wip" aria-label="Dry River &mdash; work in progress"><title>Dry River &mdash; work in progress</title><circle cx="184" cy="274" r="7"/><text x="114" y="294">DRY RIVER</text></a>
+            <a href="#map-selat-canal" class="atlas__marker atlas__marker--wip" aria-label="Selat Canal &mdash; work in progress"><title>Selat Canal &mdash; work in progress</title><circle cx="522" cy="176" r="7"/><text x="536" y="172">SELAT CANAL</text></a>
+            <a href="#map-ravenshoe" class="atlas__marker atlas__marker--wip" aria-label="Ravenshoe Crossing &mdash; work in progress"><title>Ravenshoe Crossing &mdash; work in progress</title><circle cx="566" cy="248" r="7"/><text x="462" y="230">RAVENSHOE</text></a>
+            <a href="#map-bluestone" class="atlas__marker atlas__marker--wip" aria-label="Bluestone &mdash; work in progress"><title>Bluestone &mdash; work in progress</title><circle cx="286" cy="330" r="7"/><text x="190" y="354">BLUESTONE</text></a>
+            <a href="#map-marringa-point" class="atlas__marker atlas__marker--wip" aria-label="Marringa Point &mdash; work in progress"><title>Marringa Point &mdash; work in progress</title><circle cx="500" cy="334" r="7"/><text x="406" y="364">MARRINGA POINT</text></a>
+          </svg>
+          <div>
+            <p class="atlas__legend-title" id="atlas-title">Survey atlas, illustrative only</p>
+            <p class="atlas__legend-note">
+              An original sketch map of the fictional country, not a real place and not to scale. Marker
+              positions are provisional and do not define canon geography. Select a name to jump to its map card.
+            </p>
+            <ul class="atlas__legend" role="list">
+              <li class="is-finalising"><a href="#map-red-gum">Red Gum Station <small>Finalising</small></a></li>
+              <li class="is-finalising"><a href="#map-wandarra">Wandarra <small>Finalising</small></a></li>
+              <li class="is-finalising"><a href="#map-saltbush">Saltbush <small>Finalising</small></a></li>
+              <li><a href="#map-dry-river">Dry River <small>WIP</small></a></li>
+              <li><a href="#map-selat-canal">Selat Canal <small>WIP</small></a></li>
+              <li><a href="#map-ravenshoe">Ravenshoe Crossing <small>WIP</small></a></li>
+              <li><a href="#map-bluestone">Bluestone <small>WIP</small></a></li>
+              <li><a href="#map-marringa-point">Marringa Point <small>WIP</small></a></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>Original illustration for this site. It is not a game asset, a real map or a final layout.</figcaption>
+      </figure>
+
       <figure class="maphero">
         <ul class="maphero__grid" role="list">
           <li>
@@ -929,7 +1022,7 @@
       </figure>
 
       <ul class="map-grid">
-        <li class="map-card">
+        <li class="map-card" id="map-red-gum">
           <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Red Gum Station</h3>
           <p class="map-card__terrain">Large outback station, 1 km</p>
@@ -945,7 +1038,7 @@
           </dl>
         </li>
 
-        <li class="map-card">
+        <li class="map-card" id="map-dry-river">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Dry River</h3>
           <p class="map-card__terrain">Rural Australian training area</p>
@@ -961,7 +1054,7 @@
           </dl>
         </li>
 
-        <li class="map-card">
+        <li class="map-card" id="map-selat-canal">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Selat Canal</h3>
           <p class="map-card__terrain">Urban canal district</p>
@@ -975,7 +1068,7 @@
           </dl>
         </li>
 
-        <li class="map-card">
+        <li class="map-card" id="map-saltbush">
           <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Saltbush</h3>
           <p class="map-card__terrain">Open semi&#8209;arid range</p>
@@ -989,7 +1082,7 @@
           </dl>
         </li>
 
-        <li class="map-card">
+        <li class="map-card" id="map-bluestone">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Bluestone</h3>
           <p class="map-card__terrain">Slate quarry</p>
@@ -1005,7 +1098,7 @@
           </dl>
         </li>
 
-        <li class="map-card">
+        <li class="map-card" id="map-wandarra">
           <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Wandarra</h3>
           <p class="map-card__terrain">Country township, urban training</p>
@@ -1021,7 +1114,7 @@
           </dl>
         </li>
 
-        <li class="map-card">
+        <li class="map-card" id="map-ravenshoe">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Ravenshoe Crossing</h3>
           <p class="map-card__terrain">Fictional high&#8209;country crossing</p>
@@ -1035,7 +1128,7 @@
           </dl>
         </li>
 
-        <li class="map-card">
+        <li class="map-card" id="map-marringa-point">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Marringa Point</h3>
           <p class="map-card__terrain">Coastal shelf, headland and dunes &middot; names provisional</p>
@@ -1083,7 +1176,8 @@
         <p class="section__note">
           Figures come from <code>Docs/CURRENT_STATE.md</code> &sect;4.3 and
           <code>Docs/MAPS_PLAYABILITY_AUDIT.md</code>; they are pre-alpha measurements and will change.
-          Every map is an original, fictional location.
+          Every map is an original, fictional location. For a compact view of the measured gates, see the
+          <a href="status.html#maps">build status page</a>.
         </p>
       </div>
     </div>
@@ -1145,6 +1239,20 @@
             <span class="explore__img"><img src="assets/screenshots/shot-map-saltbush-range-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view from a ridge on Saltbush: a dirt track crossing a dry grassy basin between rocky hills."></span>
             <span class="explore__body"><span class="explore__kicker">Captures and concept art</span><strong class="explore__title">The gallery</strong>
               <span class="explore__text">Every in-engine capture, dated, plus the concept board, each one labelled.</span><span class="explore__go" aria-hidden="true">Open the gallery &rarr;</span></span>
+          </a>
+        </li>
+        <li class="explore__item reveal">
+          <a class="explore__card" href="status.html">
+            <span class="explore__img"><img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Wire fence on red earth leading towards a timber homestead among gum trees on Red Gum Station."></span>
+            <span class="explore__body"><span class="explore__kicker">Honest build board</span><strong class="explore__title">Build status</strong>
+              <span class="explore__text">What is built, what is partial, what is still design only and what is blocked.</span><span class="explore__go" aria-hidden="true">See what is built &rarr;</span></span>
+          </a>
+        </li>
+        <li class="explore__item reveal">
+          <a class="explore__card" href="devlog.html">
+            <span class="explore__img"><img src="assets/screenshots/shot-showcase-squad-fight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Soldiers firing and moving around a timber farmhouse and water tower on Saltbush."></span>
+            <span class="explore__body"><span class="explore__kicker">Short open updates</span><strong class="explore__title">Devlog</strong>
+              <span class="explore__text">The recent work in short player updates, with an RSS feed and links to the full log.</span><span class="explore__go" aria-hidden="true">Read the updates &rarr;</span></span>
           </a>
         </li>
         <li class="explore__item reveal">
@@ -1281,10 +1389,10 @@
         <details class="faq__item">
           <summary>How can people follow development?</summary>
           <div class="faq__body">
-            <p>This website publishes the roadmap, the current status, and a session&#8209;by&#8209;session
-            changelog generated from the project's own documents. The full log lives on its own
-            <a href="changelog.html">changelog page</a>, searchable and filtered. The website and its
-            published documentation live in a
+            <p>This website publishes a <a href="status.html">build status board</a>, a short
+            <a href="devlog.html">development devlog</a> with an <a href="feed.xml">RSS feed</a>, the
+            roadmap, and a session&#8209;by&#8209;session <a href="changelog.html">changelog</a> generated
+            from the project's own documents. The website and its published documentation live in a
             <a href="https://github.com/theantipopau/southernspear-site" rel="noopener">public GitHub
             repository</a>, and there is a <a href="https://discord.gg/GHNCFQrDND" rel="noopener">Discord
             server</a> for discussion.</p>
@@ -1382,8 +1490,11 @@
           <h2 class="site-footer__heading">Development</h2>
           <ul>
             <li><a href="how-it-plays.html">How it plays</a></li>
+            <li><a href="status.html">Build status</a></li>
+            <li><a href="devlog.html">Devlog</a></li>
             <li><a href="roadmap.html">Roadmap and status</a></li>
             <li><a href="changelog.html">Changelog</a></li>
+            <li><a href="feed.xml">RSS feed</a></li>
             <li><a href="data/DEVELOPMENT_ROADMAP.md">Roadmap (Markdown)</a></li>
             <li><a href="data/CHANGELOG.md">Changelog (Markdown)</a></li>
           </ul>
@@ -1431,7 +1542,7 @@
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
   <div class="lightbox__backdrop" data-lightbox-close></div>
   <figure class="lightbox__figure">
-    <img class="lightbox__image" id="lightbox-image" src="" alt="">
+    <img class="lightbox__image" id="lightbox-image" src="" width="1600" height="900" alt="">
     <figcaption class="lightbox__caption">
       <p id="lightbox-caption"></p>
       <button class="lightbox__close" type="button" data-lightbox-close>

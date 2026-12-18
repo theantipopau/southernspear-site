@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07100B">
+
+<title>Development devlog — Southern Spear</title>
+<meta name="description" content="Short player-facing updates from Southern Spear's open development: what changed, what was tested, and what is still open. Pre-alpha, in active development.">
+<link rel="canonical" href="https://theantipopau.github.io/southernspear-site/devlog.html">
+<link rel="alternate" type="application/rss+xml" title="Southern Spear development devlog" href="feed.xml">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Southern Spear">
+<meta property="og:locale" content="en_AU">
+<meta property="og:title" content="Development devlog — Southern Spear">
+<meta property="og:description" content="Short player updates from the open build log: what changed, what was tested, and what is still open.">
+<meta property="og:url" content="https://theantipopau.github.io/southernspear-site/devlog.html">
+<meta property="og:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-devlog.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Southern Spear devlog card with the official horizontal banner and the words Development devlog.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Development devlog — Southern Spear">
+<meta name="twitter:description" content="Short player updates from the open build log: what changed, what was tested, and what is still open.">
+<meta name="twitter:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-devlog.jpg">
+
+<link rel="icon" href="assets/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="assets/favicon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<link rel="preload" href="fonts/fonts.css" as="style">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="site-header" data-nav-state="top">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html">
+      <img class="brand__mark" src="assets/brand/southern-spear-emblem-128.png" alt="" width="128" height="94" decoding="async">
+      <span class="brand__text">
+        <span class="brand__name">Southern Spear</span>
+        <span class="brand__meta">Pre&#8209;alpha</span>
+        <span class="u-visually-hidden">&#8212; back to the home page</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+      <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="nav-toggle__label">Menu</span>
+    </button>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <ul class="primary-nav__list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="how-it-plays.html">How it plays</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="status.html">Status</a></li>
+        <li><a href="devlog.html" aria-current="page">Devlog</a></li>
+        <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
+        <li><a href="index.html#faq">FAQ</a></li>
+      </ul>
+      <div class="primary-nav__aside">
+        <a class="btn btn--brass btn--sm" href="https://discord.gg/GHNCFQrDND" rel="noopener">Discord</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="page-head page-head--visual page-head--devlog">
+    <div class="shell">
+      <p class="eyebrow">Devlog</p>
+      <h1 class="section__title">The build, in short updates</h1>
+      <p class="section__lede">
+        A player&#8209;facing view of recent work. Every entry comes from the full session log; the
+        technical detail, commands and evidence stay there.
+      </p>
+      <p class="page-head__meta">
+        <a href="feed.xml">Subscribe by RSS</a> &middot; <a href="changelog.html">Read the full changelog</a> &middot;
+        <a href="status.html">See the build status</a>
+      </p>
+    </div>
+  </div>
+
+  <section class="section" id="updates" aria-labelledby="updates-title">
+    <div class="shell shell--narrow">
+      <h2 class="u-visually-hidden" id="updates-title">Recent updates</h2>
+
+      <ol class="devlog" role="list">
+        <li class="devlog__item" id="update-website-refresh">
+          <p class="devlog__meta"><time datetime="2026-12-18">18 December 2026</time> &middot; Session 128 &middot; <span class="badge badge--concept">Website</span></p>
+          <h2 class="devlog__title">The website catches up with the build</h2>
+          <p>The public site was audited and refreshed against the project&rsquo;s current state. Eight outdated captures were retired from the gallery, and the map, loadout and roadmap text now matches the Session 126 record: eight maps, three finalising and five work in progress, none accepted yet.</p>
+          <p>The home page gained a visual reel, a map film roll and a clearer in-engine section; the gallery gained filters and larger views; the press kit gained the official banner, larger lockups, a palette and use rules. The build-status board, this devlog and gallery sharing links arrived alongside it. This is website work only: the game build did not change.</p>
+          <p class="devlog__link"><a href="changelog.html#session-128">Full Session 128 entry</a></p>
+        </li>
+
+        <li class="devlog__item" id="update-state-checked">
+          <p class="devlog__meta"><time datetime="2026-12-16">16 December 2026</time> &middot; Session 126 &middot; <span class="badge badge--capture">Documentation</span></p>
+          <h2 class="devlog__title">The state of the project, written down and checked</h2>
+          <p>An independent audit checked the project&rsquo;s current-state document, roadmap and handoff plan for stale claims. Several outdated snapshots were corrected, including map measurements, hit-validation defaults and the way assets are published. The refreshed state document is now the first reference for every later session.</p>
+          <p>No editor, build or test was run for that pass. It was a documentation and handoff correction, and the public site was rebuilt from the committed record.</p>
+          <p class="devlog__link"><a href="changelog.html#session-126">Full Session 126 entry</a></p>
+        </li>
+
+        <li class="devlog__item" id="update-host-join">
+          <p class="devlog__meta"><time datetime="2026-12-07">7 December 2026</time> &middot; Session 123 &middot; <span class="badge badge--live">Game code</span></p>
+          <h2 class="devlog__title">Host and join from the front end; forged hits rejected by default</h2>
+          <p>The menu gained Host and Join buttons. They compile and the full 102-test suite passed, but the buttons themselves were not driven in a running game. Separately, a packaged Development client ran a host and a loopback join on one PC on Red Gum; that is a single-machine check, not a remote or dedicated-server test.</p>
+          <p>Reject mode for forged hits is now the project default (<code>ss.HitValidation=2</code>). The packaged logs read the setting back, but no forged shot was fired in that package; the rejection evidence still comes from earlier two-client play-in-editor runs. Network risk R-106 stays open.</p>
+          <p class="devlog__link"><a href="changelog.html#session-123">Full Session 123 entry</a></p>
+        </li>
+
+        <li class="devlog__item" id="update-bot-rounds">
+          <p class="devlog__meta"><time datetime="2026-12-05">5 December 2026</time> &middot; Session 122 &middot; <span class="badge badge--capture">Maps</span></p>
+          <h2 class="devlog__title">Bot rounds on the maps</h2>
+          <p>The per-map readiness table was rewritten from the Session 118&ndash;120 audits, one row per map with its evidence. A tracked bot round on Marringa Point followed: 66 of 78 bots left their deployment, 47 reached an objective and none stalled.</p>
+          <p>Later the same day, tracked bot rounds ran on the three finalising maps: Red Gum, Wandarra and Saltbush. Maps still need audit gaps closed and the producer&rsquo;s review; none is signed off.</p>
+          <p class="devlog__link"><a href="changelog.html#session-122">Full Session 122 entry</a></p>
+        </li>
+
+        <li class="devlog__item" id="update-map-audits">
+          <p class="devlog__meta"><time datetime="2026-11-22">22 November 2026</time> &middot; Session 119 &middot; <span class="badge badge--capture">Maps</span></p>
+          <h2 class="devlog__title">Map audits get measured numbers</h2>
+          <p>Map reviews moved from impressions to measured passes: spawn exposure, sightlines, crossing distance, cover density, walk parity and navigation coverage. Saltbush&rsquo;s phase-two parity was measured on real paths, and the first Marringa Point nav bake resolved 8 of 48 test routes after blockers were placed.</p>
+          <p>Those measurements are work in progress and have been updated by later sessions. The current figures live in the <a href="status.html#maps">status table</a>.</p>
+          <p class="devlog__link"><a href="changelog.html#session-119">Full Session 119 entry</a></p>
+        </li>
+
+        <li class="devlog__item" id="update-lag-comp">
+          <p class="devlog__meta"><time datetime="2026-11-09">9 November 2026</time> &middot; Session 116 &middot; <span class="badge badge--live">Network and animation</span></p>
+          <h2 class="devlog__title">Lag compensation under delay and packet loss</h2>
+          <p>On a listen server in play-in-editor, two-client tests ran lag compensation at about 150&nbsp;ms and with 5% packet loss; both passed. That is a listen-server, play-in-editor result, not a dedicated-server or remote-machine test.</p>
+          <p>The same session captured a controlled baseline of the A88 first-person reload. The frames showed the current stopgap: the hand reaches the magazine well while the rifle leaves the screen. The reload remains defective and unaccepted.</p>
+          <p class="devlog__link"><a href="changelog.html#session-116">Full Session 116 entry</a></p>
+        </li>
+      </ol>
+
+      <p class="section__note">
+        Older updates are in the <a href="changelog.html">full changelog</a>. The feed contains the six
+        entries above; copy its address into any feed reader. Development dates are working-session dates,
+        not release dates.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <img class="site-footer__mark" src="assets/brand/southern-spear-emblem-128.png" alt="" width="128" height="94" loading="lazy" decoding="async">
+        <p class="site-footer__name">Southern Spear</p>
+        <p class="site-footer__tag">
+          An original, Australian&#8209;inspired tactical multiplayer shooter, built in the open.
+        </p>
+        <p class="site-footer__status">
+          <span class="badge badge--wip">Pre&#8209;alpha</span>
+          In active development &mdash; no playable build
+        </p>
+      </div>
+
+      <nav class="site-footer__nav" aria-label="Footer">
+        <div>
+          <h2 class="site-footer__heading">Explore</h2>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="index.html#overview">Overview</a></li>
+            <li><a href="index.html#features">Features</a></li>
+            <li><a href="index.html#loadout">Loadout</a></li>
+            <li><a href="index.html#maps">Maps</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="site-footer__heading">Development</h2>
+          <ul>
+            <li><a href="how-it-plays.html">How it plays</a></li>
+            <li><a href="status.html">Build status</a></li>
+            <li><a href="devlog.html">Devlog</a></li>
+            <li><a href="roadmap.html">Roadmap and status</a></li>
+            <li><a href="changelog.html">Changelog</a></li>
+            <li><a href="feed.xml">RSS feed</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="site-footer__heading">Project</h2>
+          <ul>
+            <li><a href="index.html#faq">FAQ</a></li>
+            <li><a href="presskit.html">Press kit</a></li>
+            <li><a href="data/DEVELOPMENT_ROADMAP.md">Roadmap (Markdown)</a></li>
+            <li><a href="data/CHANGELOG.md">Changelog (Markdown)</a></li>
+            <li><a href="https://github.com/theantipopau/southernspear-site" rel="noopener">GitHub</a></li>
+            <li><a href="https://discord.gg/GHNCFQrDND" rel="noopener">Discord</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="site-footer__legal">
+      <p>
+        <strong>Southern Spear is a fictional entertainment product.</strong> It is not endorsed,
+        sponsored, developed or approved by the Australian Government, the Department of Defence, the
+        Australian Defence Force or the Australian Army. All organisations, units, forces and weapons are
+        fictional, and no map reproduces a real base, installation or operationally useful site.
+      </p>
+      <p>
+        <strong>Inspired by the classic America&rsquo;s Army games, but not affiliated with them.</strong>
+        Southern Spear takes its design philosophy from them and nothing else: no source code, map
+        layout, mission name, interface, audio, dialogue or artwork is copied or reused, and none of
+        their marks, names or insignia are used. It is not endorsed, sponsored or approved by
+        America&rsquo;s Army or the United States Army. <em>America&rsquo;s Army</em> is a trademark of
+        its respective owners, who do not endorse or sponsor this project.
+      </p>
+      <p>
+        Built on Unreal Engine and the Lyra Starter Game. Unreal, Unreal Engine and the Unreal Engine logo
+        are trademarks of Epic Games, Inc. Lyra is a sample project provided by Epic Games, Inc.
+      </p>
+    </div>
+
+    <div class="site-footer__base">
+      <p>&copy; <span id="year">2026</span> Southern Spear Project. Original work of fiction.</p>
+      <a class="to-top" href="#main">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

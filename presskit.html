@@ -9,6 +9,7 @@
 <title>Press kit — Southern Spear</title>
 <meta name="description" content="Southern Spear press kit: fact sheet, short and long descriptions, approved logo and artwork downloads, and contact details. Pre-alpha, free, planned for Steam.">
 <link rel="canonical" href="https://theantipopau.github.io/southernspear-site/presskit.html">
+<link rel="alternate" type="application/rss+xml" title="Southern Spear development devlog" href="feed.xml">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Southern Spear">
@@ -16,14 +17,14 @@
 <meta property="og:title" content="Press kit — Southern Spear">
 <meta property="og:description" content="Fact sheet, descriptions and approved artwork for anyone covering Southern Spear, a free, Australian-inspired tactical multiplayer FPS in pre-alpha.">
 <meta property="og:url" content="https://theantipopau.github.io/southernspear-site/presskit.html">
-<meta property="og:image" content="https://theantipopau.github.io/southernspear-site/assets/social/social-preview-1200x630.jpg">
+<meta property="og:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-presskit.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Southern Spear key art: a soldier overlooking a red-earth valley at sunset beneath a brass-framed emblem of Australia, the Southern Cross and a spear.">
+<meta property="og:image:alt" content="Southern Spear press kit card with the official horizontal banner and the words Press kit.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Press kit — Southern Spear">
 <meta name="twitter:description" content="Fact sheet, descriptions and approved artwork for anyone covering Southern Spear.">
-<meta name="twitter:image" content="https://theantipopau.github.io/southernspear-site/assets/social/social-preview-1200x630.jpg">
+<meta name="twitter:image" content="https://theantipopau.github.io/southernspear-site/assets/social/og-presskit.jpg">
 
 <link rel="icon" href="assets/favicon.ico" sizes="16x16 24x24 32x32 48x48">
 <link rel="icon" href="assets/favicon-192.png" type="image/png" sizes="192x192">
@@ -60,6 +61,8 @@
         <li><a href="index.html">Home</a></li>
         <li><a href="how-it-plays.html">How it plays</a></li>
         <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="status.html">Status</a></li>
+        <li><a href="devlog.html">Devlog</a></li>
         <li><a href="roadmap.html">Roadmap</a></li>
         <li><a href="changelog.html">Changelog</a></li>
         <li><a href="index.html#faq">FAQ</a></li>
@@ -111,28 +114,47 @@
       <div class="press__col">
         <h2 class="subhead" id="copy-title">Descriptions</h2>
         <div class="press-copy">
-          <h3 class="press-copy__label">One line</h3>
-          <p>An original, Australian&#8209;inspired tactical multiplayer shooter, built in the open.</p>
+          <div class="press-copy__item">
+            <div class="press-copy__head">
+              <h3 class="press-copy__label">One line</h3>
+              <button class="copy-btn" type="button" data-copy-target="copy-one-line">Copy</button>
+            </div>
+            <p id="copy-one-line">An original, Australian&#8209;inspired tactical multiplayer shooter, built in the open.</p>
+          </div>
 
-          <h3 class="press-copy__label">Short</h3>
-          <p>Southern Spear is a free, Australian&#8209;inspired tactical multiplayer FPS built on Unreal
-          Engine&nbsp;5.8. Small teams, clear roles, a limited HUD and low time&#8209;to&#8209;kill, with
-          training that must be passed before a specialised role opens up. It is in pre&#8209;alpha and
-          planned for Steam.</p>
+          <div class="press-copy__item">
+            <div class="press-copy__head">
+              <h3 class="press-copy__label">Short</h3>
+              <button class="copy-btn" type="button" data-copy-target="copy-short">Copy</button>
+            </div>
+            <div id="copy-short">
+              <p>Southern Spear is a free, Australian&#8209;inspired tactical multiplayer FPS built on Unreal
+              Engine&nbsp;5.8. Small teams, clear roles, a limited HUD and low time&#8209;to&#8209;kill, with
+              training that must be passed before a specialised role opens up. It is in pre&#8209;alpha and
+              planned for Steam.</p>
+            </div>
+          </div>
 
-          <h3 class="press-copy__label">Long</h3>
-          <p>Southern Spear is a first&#8209;person tactical shooter in the tradition of classic
-          team&#8209;based military shooters. Its design philosophy is inspired by the classic
-          <em>America&rsquo;s Army</em> games: deliberate infantry combat, low time&#8209;to&#8209;kill, a
-          deliberately limited HUD, strong communication and role discipline, and mandatory training before a
-          specialised role opens up.</p>
-          <p>Players fight across outback stations, dry creek lines and red&#8209;earth country as soldiers
-          of the fictional 3rd Battalion, Australian Commonwealth Regiment. Matches are Objective Assault:
-          two teams fight over a chain of objectives that fall in order, round after round. Every weapon and
-          character is mechanically identical on both sides; only how they look changes, and only to the
-          viewer.</p>
-          <p>The game is free, with no loot boxes and no pay&#8209;to&#8209;win. It is built in the open, and
-          every working session is published in its development log.</p>
+          <div class="press-copy__item">
+            <div class="press-copy__head">
+              <h3 class="press-copy__label">Long</h3>
+              <button class="copy-btn" type="button" data-copy-target="copy-long">Copy</button>
+            </div>
+            <div id="copy-long">
+              <p>Southern Spear is a first&#8209;person tactical shooter in the tradition of classic
+              team&#8209;based military shooters. Its design philosophy is inspired by the classic
+              <em>America&rsquo;s Army</em> games: deliberate infantry combat, low time&#8209;to&#8209;kill, a
+              deliberately limited HUD, strong communication and role discipline, and mandatory training before a
+              specialised role opens up.</p>
+              <p>Players fight across outback stations, dry creek lines and red&#8209;earth country as soldiers
+              of the fictional 3rd Battalion, Australian Commonwealth Regiment. Matches are Objective Assault:
+              two teams fight over a chain of objectives that fall in order, round after round. Every weapon and
+              character is mechanically identical on both sides; only how they look changes, and only to the
+              viewer.</p>
+              <p>The game is free, with no loot boxes and no pay&#8209;to&#8209;win. It is built in the open, and
+              every working session is published in its development log.</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -147,6 +169,10 @@
         government or defence organisation. Leave clear space around the mark at least the height of the
         lettering. All marks are original artwork for a fictional project.
       </p>
+      <div class="brand-kit-download">
+        <p><strong>One download, every approved mark.</strong> The brand kit ZIP holds the horizontal banner, stacked lockup, emblem, app icon, palette notes and these use rules. Files are PNG and JPEG derivatives; there is no vector logo master in the website repository.</p>
+        <a class="btn btn--brass btn--sm" href="assets/press/southern-spear-brand-kit.zip" download>Download brand kit (ZIP, 1.1 MB)</a>
+      </div>
 
       <div class="brand-board">
         <figure class="brand-board__banner">
@@ -192,7 +218,40 @@
         <li class="swatch"><span class="swatch__chip" style="--swatch: #d9743a" aria-hidden="true"></span><span class="swatch__name">Sunset</span><code class="swatch__hex">#D9743A</code></li>
         <li class="swatch"><span class="swatch__chip" style="--swatch: #9c5044" aria-hidden="true"></span><span class="swatch__name">Opfor</span><code class="swatch__hex">#9C5044</code></li>
       </ul>
-      <p class="section__note">Palette values are the website&rsquo;s design tokens. The banner is also published as AVIF and WebP at 960, 1280, 1920 and 2508 pixels wide; the lockup and emblem have AVIF and WebP variants at the sizes used on this site.</p>
+      <h3 class="press-copy__label brand-board__sub">Social and community downloads</h3>
+      <ul class="kit-grid" role="list">
+        <li class="kit-card">
+          <a class="kit-card__frame" href="assets/press/social-banner-1500.jpg" download>
+            <img src="assets/press/social-banner-1500.jpg" width="1500" height="500" loading="lazy" decoding="async" alt="Wide Southern Spear social banner with the emblem and wordmark on the dark brand background.">
+          </a>
+          <div class="kit-card__body">
+            <strong>Social banner</strong>
+            <span>JPEG &middot; 1500&times;500 &middot; built for wide profile headers</span>
+            <a href="assets/press/social-banner-1500.jpg" download>Download JPEG</a>
+          </div>
+        </li>
+        <li class="kit-card">
+          <a class="kit-card__frame" href="assets/press/social-square-1080.jpg" download>
+            <img src="assets/press/social-square-1080.jpg" width="1080" height="1080" loading="lazy" decoding="async" alt="Square Southern Spear mark card with the emblem above the wordmark.">
+          </a>
+          <div class="kit-card__body">
+            <strong>Square mark card</strong>
+            <span>JPEG &middot; 1080&times;1080 &middot; profile and post avatar</span>
+            <a href="assets/press/social-square-1080.jpg" download>Download JPEG</a>
+          </div>
+        </li>
+        <li class="kit-card">
+          <a class="kit-card__frame" href="assets/press/wallpaper-keyart-1536x864.jpg" download>
+            <img src="assets/press/wallpaper-keyart-1536x864.jpg" width="1536" height="864" loading="lazy" decoding="async" alt="Desktop wallpaper: the approved Southern Spear key art with the emblem on a 16 by 9 canvas.">
+          </a>
+          <div class="kit-card__body">
+            <strong>Key-art wallpaper</strong>
+            <span>JPEG &middot; 1536&times;864 &middot; 16:9 desktop and stream backdrop</span>
+            <a href="assets/press/wallpaper-keyart-1536x864.jpg" download>Download JPEG</a>
+          </div>
+        </li>
+      </ul>
+      <p class="section__note">Palette values are the website&rsquo;s design tokens. The banner is also published as AVIF and WebP at 960, 1280, 1920 and 2508 pixels wide; the lockup and emblem have AVIF and WebP variants at the sizes used on this site. Every page of this site also has its own 1200&times;630 sharing card under <code>assets/social/</code>. There is no vector logo master: all published marks are raster PNG or JPEG files.</p>
     </div>
   </section>
 
@@ -306,8 +365,11 @@
           <h2 class="site-footer__heading">Development</h2>
           <ul>
             <li><a href="how-it-plays.html">How it plays</a></li>
+            <li><a href="status.html">Build status</a></li>
+            <li><a href="devlog.html">Devlog</a></li>
             <li><a href="roadmap.html">Roadmap and status</a></li>
             <li><a href="changelog.html">Changelog</a></li>
+            <li><a href="feed.xml">RSS feed</a></li>
             <li><a href="data/DEVELOPMENT_ROADMAP.md">Roadmap (Markdown)</a></li>
             <li><a href="data/CHANGELOG.md">Changelog (Markdown)</a></li>
           </ul>

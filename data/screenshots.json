@@ -64,48 +64,6 @@
       ]
     },
     {
-      "id": "shot-3acr-portrait",
-      "title": "3 ACR portrait",
-      "alt": "A soldier in Australian camouflage and a helmet, rifle raised, standing on a ridge above an open valley in the dry hills.",
-      "map": "Saltbush",
-      "captured": "2026-10-28",
-      "session": "106",
-      "note": "Character model in progress; a presentation view, not gameplay.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-3acr-portrait-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-3acr-portrait-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-maf-portrait",
-      "title": "MAF portrait",
-      "alt": "A soldier in Murasian desert camouflage and a helmet with goggles pushed up, holding a rifle on a ridge above an open valley.",
-      "map": "Saltbush",
-      "captured": "2026-10-28",
-      "session": "106",
-      "note": "Character model in progress; a presentation view, not gameplay.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-maf-portrait-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-maf-portrait-1920"
-        }
-      ]
-    },
-    {
       "id": "shot-showcase-vehicles",
       "title": "Red Gum, the spawn vehicles at the drop-off",
       "alt": "Low camera past a Bushmaster and a second armoured vehicle parked on red earth under gum trees, late afternoon.",
@@ -127,34 +85,13 @@
       ]
     },
     {
-      "id": "shot-showcase-class-select",
-      "title": "Class select, the Rifleman",
-      "alt": "The Select Class screen: five roles listed on the left (Rifleman, Medic, Machine Gunner, Sniper, Grenadier) and a camouflaged soldier with an EF88 rifle on a display stage on the right.",
-      "map": "Front end",
-      "captured": "2026-10-27",
-      "session": "105",
-      "note": "Front-end design is provisional. Frame taken from the 60 s showcase video, so it is video-compressed.",
-      "width": 1600,
-      "height": 900,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-showcase-class-select-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-showcase-class-select-1920"
-        }
-      ]
-    },
-    {
       "id": "shot-showcase-firstperson-hud",
       "title": "Red Gum, first person at North Paddock",
-      "alt": "First-person view across red earth towards a parked van, with the EF88 and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom.",
+      "alt": "First-person view across red earth towards a parked van, with the A88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom.",
       "map": "Red Gum",
       "captured": "2026-10-27",
       "session": "105",
-      "note": "The EF88 reload animation is not finished, so reloads are not shown. Frame taken from the 60 s showcase video, so it is video-compressed.",
+      "note": "Pre-alpha HUD and weapon handling are still in progress, so reloads are not shown. Frame taken from the 60 s showcase video, so it is video-compressed.",
       "width": 1600,
       "height": 900,
       "files": [
@@ -346,103 +283,6 @@
         {
           "width": 1920,
           "path": "assets/screenshots/shot-redgum-a25-hud-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-gameplay-fire.webp",
-      "title": "Firing the A88, Red Gum",
-      "alt": "A short looping clip from first person: an A88 fires across a red-earth clearing, with muzzle flash and a tracer, and the ammunition count falling on the HUD.",
-      "map": "Red Gum",
-      "captured": "2026-10-05",
-      "session": "099",
-      "note": "Pre-alpha; a looping clip of about a second, no audio.",
-      "width": 800,
-      "height": 450,
-      "animated": "assets/screenshots/shot-gameplay-fire.webp",
-      "files": []
-    },
-    {
-      "id": "shot-redgum-watchtower",
-      "title": "Red Gum, the sniper tower",
-      "alt": "A timber watchtower standing among gum trees on red earth, seen from the ground over the barrel and optic of an A88.",
-      "map": "Red Gum",
-      "captured": "2026-10-05",
-      "session": "099",
-      "note": "The tower is walkable by a ramp; foliage is a pre-alpha pass.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-redgum-watchtower-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-redgum-watchtower-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-dryriver-watchtower",
-      "title": "Dry River, the ridge tower",
-      "alt": "A timber watchtower on a ridge above a red-earth slope with gum trees and an outstation in the distance.",
-      "map": "Dry River",
-      "captured": "2026-10-05",
-      "session": "099",
-      "note": "Pre-alpha; lighting and dressing are a work in progress.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-dryriver-watchtower-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-dryriver-watchtower-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-3acr-patrol",
-      "title": "3 ACR rifleman patrol",
-      "alt": "Three soldiers in Australian multicam-pattern uniform, helmets, headsets and webbing, moving past a white picket fence.",
-      "map": "Wandarra",
-      "captured": "2026-10-05",
-      "session": "099",
-      "note": "Character models are in progress; the uniform texture is soft at close range.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-3acr-patrol-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-3acr-patrol-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-maf-patrol",
-      "title": "MAF section",
-      "alt": "A section of Murasian Armed Forces soldiers in red, olive and cream disruptive camouflage, helmets with goggles, carrying AK-pattern rifles.",
-      "map": "Wandarra",
-      "captured": "2026-10-05",
-      "session": "099",
-      "note": "Fictional faction; uniform and gear are in progress.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-maf-patrol-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-maf-patrol-1920"
         }
       ]
     }

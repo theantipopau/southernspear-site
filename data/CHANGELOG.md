@@ -14339,3 +14339,59 @@ None new: the latest register id stays R-133; next free id R-134.
 ### NEXT ACTION
 
 Start handoff job 02-W1 (keep the A88 on screen during reload) in the editor lane and job 01-G1 (end an Objective Assault match) in the build lane.
+
+---
+
+## Session 128 - 2026-12-18 - Skill install and public website refresh: current captures, visual reel, eight maps, official brand kit
+
+### COMPLETED
+
+**Four skill sources installed for local use (E1).** `docs/evidence/s128/skills.md` records the mapping. `nextlevelbuilder/ui-ux-pro-max-skill` provided `ui-ux-pro-max`, `ui-styling`, `design-system`, `design`, `brand`, `banner-design` and `slides`; `foryourhealth111-pixel/Vibe-Skills` installed `vibe` through its own `install.sh --skills-dir` (its `check.sh` passed); `scrolltide/ai-studio-skill` provided `scrolltide-ai-studio`; `liyupi/awesome-vibe-coding-websites` provided `vibefather`. All are under `.claude/skills/` and left untracked: they are third-party tooling with bundled data/font assets, not site or game dependencies.
+
+**Public website audited and refreshed (E1 source, E2 build, E5 local preview).** Findings and the before/after record are in `Docs/evidence/s128/website_audit.md`. In summary:
+- **Old captures retired from the public gallery.** Eight superseded entries were removed from `Docs/images/screenshots/screenshots.json` (`showcase-class-select.jpg`, `gameplay-fire.webp`, `redgum-watchtower.png`, `dryriver-watchtower.png`, `3acr-patrol.png`, `maf-patrol.png`, `3acr-portrait.png`, `maf-portrait.png`); the `EF88` wording on `showcase-firstperson-hud.jpg` was corrected to `A88`. Raw source PNGs stay archived in `Docs/images/screenshots/`; 43 generated derivatives were deleted from `Site/assets/screenshots/` and all added to `RETIRED` in `Tools/publish_site.py`. `Site/data/screenshots.json` now holds 14 dated captures plus 11 loadout-only model views.
+- **Copy corrected against `CURRENT_STATE.md` (Session 126, 2026-12-16).** Home now states eight maps with three FINALISING (Red Gum, Wandarra, Saltbush) and five WIP (Dry River, Selat Canal, Ravenshoe Crossing, Bluestone, Marringa Point), none producer-accepted. All eight map cards carry the Session 119–122 figures; the stale 26 Oct scoreboard is gone. Loadout says recoil is not final and bullet drop is off. How-it-plays gains an implemented Section Assault card and status labels. Roadmap uses the current hit-validation and dedicated-server position.
+- **More visuals and layout.** Home gains a 27 Oct HUD-led in-engine wall with a three-up capture strip, a six-card sideways visual reel (in-engine + labelled concept/AI art) with native scroll-snap and arrow controls, and an official identity band. Gallery gains capture-map filter chips and an Official brand marks section. Press kit gains a brand board (official banner, 864 px lockup, 512 px emblem, 512 px app icon downloads), a six-colour palette from the site tokens, and use rules. How-it-plays, Gallery, Roadmap, Changelog and Press kit get image-backed visual page heads under dark scrims; the 404 page gets the official banner and home/gallery/changelog links.
+- **Brand derivatives.** `Tools/build_site_assets.py` now writes the stacked lockup at 256/420/640/864 px, emblem at 128/256/384/512 px, and the approved `Docs/images/header.png` horizontal banner at 960/1280/1920/2508 px in AVIF, WebP and JPEG; all are strict crops or resamples. The hero lockup uses the larger srcset.
+- **Interaction and accessibility.** Loadout filter chips (All 11 / 3 ACR 8 / MAF 3); gallery map filters; lightbox next/previous limited to visible triggers when a filter is active; focus-visible outlines, `[hidden]` enforcement, reduced-motion fallbacks; existing scroll-driven reading progress kept. `sitemap.xml` lastmod set to 2026-12-18. `Site/README.site.md` and `Docs/images/screenshots/README.md` updated for the new brand derivatives and the archive-PNG retirement policy.
+
+### FILES CHANGED
+
+- `Site/index.html`, `Site/gallery.html`, `Site/presskit.html`, `Site/how-it-plays.html`, `Site/roadmap.html`, `Site/changelog.html`, `Site/404.html`
+- `Site/styles.css`, `Site/site.js`, `Site/sitemap.xml`, `Site/README.site.md`
+- `Site/data/screenshots.json`, `Site/assets/screenshots/` (43 retired derivatives removed), `Site/assets/brand/` (24 new derivatives), `Site/assets/favicon*.png`, `Site/assets/apple-touch-icon.png`, `Site/assets/favicon.ico` (rebuilt by the brand step)
+- `Tools/build_site_assets.py`, `Tools/publish_site.py`
+- `Docs/images/screenshots/screenshots.json`, `Docs/images/screenshots/README.md`
+- `Docs/evidence/s128/plan.md`, `Docs/evidence/s128/skills.md`, `Docs/evidence/s128/website_audit.md` (new, text only)
+- `Docs/CHANGELOG.md` (this entry)
+- Local only and untracked: `.claude/skills/` additions, `Docs/evidence/s128/*.png` preview stills
+
+### TESTING
+
+- `python Tools/build_site_assets.py --only brand`: exit 0 — lockup 256/420/640/864, emblem 128/256/384/512, banner 960/1280/1920/2508, favicon suite from `SouthernSpear.ico`.
+- `python Tools/build_site_assets.py --only screenshots`: exit 0 — `Site/data/screenshots.json` written with 14 gallery captures; 11 model views loadout-only.
+- `python Tools/publish_site.py --build-only`: exit 0 — built `Build/site`; retired assets removed.
+- Static reference scan of built HTML/CSS/JS/manifest: 0 missing local references.
+- Local Chromium preview on `127.0.0.1:8128` (E5, preview only): home, gallery and press kit at 1440×1000 and 390×844. JS console empty; no horizontal overflow at either width; checked images loaded. Real clicks verified the MAF loadout filter (3 visible, 8 hidden), the Dry River gallery filter (1 visible, 13 hidden) and opening the lightbox with the correct full-size source, alt and caption. Reel has native horizontal overflow and six cards; at 390 px the arrow handler called `scrollBy({left: 290, behavior: "smooth"})`.
+- `python Tools/validate_project_docs.py`: exit 0 — PASS, 5 known notes (E1).
+- `git diff --check`: exit 0.
+- NOT RUN: Unreal Editor, game compile, automation suite, PIE, packaging, remote multiplayer. The hidden preview browser paused smooth-scroll animation, so reel arrow motion was verified by its handler call and native overflow, not by an observed animated scroll. The 404 page's `/southernspear-site/` paths were checked statically, not opened on the local root server.
+
+### ASSETS
+
+- No source art changed. `Docs/images/logo.png` and `Docs/images/header.png` were read only; every new file under `Site/assets/brand/` is a generated derivative (24 files: 12 banner, 6 lockup, 6 emblem). The favicon suite was regenerated by the existing brand step.
+- No third-party skill files were added to git. `.claude/skills/` additions remain untracked local tooling.
+
+### RISKS
+
+None new or closed; latest register id stays R-133, next free id R-134. The website now avoids overstating hit validation, bullet drop, map readiness or build availability.
+
+### DEFECTS FOUND
+
+- Old gallery entries, stale map/roadmap/loadout copy and the absent official banner/palette in the press kit, listed in `Docs/evidence/s128/website_audit.md`; all fixed above.
+- `showcase-firstperson-hud.jpg` alt and note named an `EF88`; corrected to `A88`.
+- Press-kit tile backgrounds painted a dark box behind transparent emblem artwork in the first local preview; corrected by moving the topo background to the card so alpha art blends cleanly.
+
+### NEXT ACTION
+
+Resume and verify the paused Session 127 handoff work already in the working tree (02-W1 A88-on-screen reload capture and 01-G1 match end) before any further website work.

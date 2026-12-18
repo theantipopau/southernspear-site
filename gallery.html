@@ -73,11 +73,11 @@
 
 <main id="main">
 
-  <div class="page-head">
+  <div class="page-head page-head--visual page-head--gallery">
     <div class="shell">
       <p class="eyebrow">Gallery</p>
-      <h1 class="section__title">Captures and concept art</h1>
-      <p class="section__lede">Captures from the pre&#8209;alpha build come first, each labelled with the map, the date and the session it came from. Concept art follows: the intended direction, not gameplay.</p>
+      <h1 class="section__title">Captures, concept art and the official marks</h1>
+      <p class="section__lede">Captures from the pre&#8209;alpha build come first, each labelled with the map, the date and the session it came from. Concept art and the official brand marks follow, each labelled by what it is.</p>
     </div>
   </div>
 
@@ -87,8 +87,10 @@
 
       <div class="captures" id="captures">
         <h3 class="subhead">In&#8209;engine captures</h3>
+        <p class="captures__intro">Newest first. Superseded captures that showed older HUDs or character models were retired in the current pre&#8209;alpha refresh; the rest are dated and labelled.</p>
         <!-- Rendered by site.js from data/screenshots.json, which
              Tools/build_site_assets.py writes from Docs/images/screenshots/. -->
+        <div id="capture-filters" class="filter-bar" role="group" aria-label="Filter captures by map"></div>
         <div id="capture-gallery" class="captures__body" aria-busy="true">
           <p class="captures__empty">
             No in&#8209;engine captures have been published yet. When they are, they appear here, captioned
@@ -224,19 +226,78 @@
             <span class="gallery__meta"><span class="badge badge--concept">Concept</span> Gorge and mesas</span>
           </button>
         </li>
-        <li class="gallery__item">
-          <div class="gallery__static">
-            <img src="assets/brand/southern-spear-emblem-256.png" width="256" height="188" loading="lazy" decoding="async"
-                 alt="Southern Spear emblem: a spear head over a map of Australia marked with the Southern Cross, on topographic contour lines in a brass frame.">
-            <span class="gallery__meta"><span class="badge">Brand</span> Emblem</span>
-          </div>
-        </li>
       </ul>
       <p class="section__note">
         Only images marked <strong>In&#8209;engine</strong> are captured from the game. Everything else in
         this section is title&#8209;screen artwork or concept art produced outside the game, and is labelled
         as such.
       </p>
+    </div>
+  </section>
+
+  <!-- ========================= OFFICIAL BRAND ========================= -->
+  <section class="section" id="brand" aria-labelledby="brand-title">
+    <div class="shell">
+      <header class="section__head">
+        <p class="eyebrow">Official identity</p>
+        <h2 id="brand-title" class="section__title">Official brand marks</h2>
+        <p class="section__lede">
+          The emblem, stacked lockup and horizontal banner are the approved Southern Spear marks, cropped
+          or resampled from the official artwork. Use them unaltered. Downloads, palette values and usage
+          notes are in the <a href="presskit.html#brand">press kit</a>.
+        </p>
+      </header>
+
+      <figure class="brand-banner">
+        <button class="brand-banner__frame" type="button"
+                data-lightbox-src="assets/brand/southern-spear-banner-2508.jpg"
+                data-lightbox-alt="Official Southern Spear horizontal banner with the emblem and the project wordmark."
+                data-lightbox-caption="Official horizontal banner &mdash; approved brand asset, from Docs/images/header.png.">
+          <picture>
+            <source type="image/avif" srcset="assets/brand/southern-spear-banner-960.avif 960w, assets/brand/southern-spear-banner-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 1200px">
+            <source type="image/webp" srcset="assets/brand/southern-spear-banner-960.webp 960w, assets/brand/southern-spear-banner-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 1200px">
+            <img src="assets/brand/southern-spear-banner-1920.jpg" width="1920" height="480" loading="lazy" decoding="async" alt="Official Southern Spear horizontal banner with the emblem and the project wordmark.">
+          </picture>
+          <span class="showcase__zoom" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>Horizontal banner &middot; 2508&times;627 source, published as AVIF, WebP and JPEG.</figcaption>
+      </figure>
+
+      <ul class="brand-pair" role="list">
+        <li>
+          <figure class="brand-tile">
+            <button class="brand-tile__frame" type="button"
+                    data-lightbox-src="assets/brand/southern-spear-logo-stacked-864.png"
+                    data-lightbox-alt="Southern Spear logo lockup: the emblem above the words Southern Spear in a brass-framed plate."
+                    data-lightbox-caption="Stacked logo lockup &mdash; approved brand asset, cropped from Docs/images/logo.png.">
+              <picture>
+                <source type="image/avif" srcset="assets/brand/southern-spear-logo-stacked-420.avif 420w, assets/brand/southern-spear-logo-stacked-864.avif 864w" sizes="(max-width: 760px) 70vw, 300px">
+                <source type="image/webp" srcset="assets/brand/southern-spear-logo-stacked-420.webp 420w, assets/brand/southern-spear-logo-stacked-864.webp 864w" sizes="(max-width: 760px) 70vw, 300px">
+                <img src="assets/brand/southern-spear-logo-stacked-640.png" width="640" height="646" loading="lazy" decoding="async" alt="Southern Spear logo lockup: the emblem above the words Southern Spear in a brass-framed plate.">
+              </picture>
+              <span class="showcase__zoom" aria-hidden="true">View larger</span>
+            </button>
+            <figcaption><strong>Stacked lockup</strong> &mdash; emblem and wordmark on the brass-framed plate.</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="brand-tile">
+            <button class="brand-tile__frame" type="button"
+                    data-lightbox-src="assets/brand/southern-spear-emblem-512.png"
+                    data-lightbox-alt="Southern Spear emblem: a spear head over a map of Australia marked with the Southern Cross, on topographic contours."
+                    data-lightbox-caption="Emblem &mdash; the spear, the continent and the Southern Cross, cropped from the approved badge.">
+              <picture>
+                <source type="image/avif" srcset="assets/brand/southern-spear-emblem-256.avif 256w, assets/brand/southern-spear-emblem-512.avif 512w" sizes="(max-width: 760px) 70vw, 300px">
+                <source type="image/webp" srcset="assets/brand/southern-spear-emblem-256.webp 256w, assets/brand/southern-spear-emblem-512.webp 512w" sizes="(max-width: 760px) 70vw, 300px">
+                <img src="assets/brand/southern-spear-emblem-384.png" width="384" height="282" loading="lazy" decoding="async" alt="Southern Spear emblem: a spear head over a map of Australia marked with the Southern Cross, on topographic contours.">
+              </picture>
+              <span class="showcase__zoom" aria-hidden="true">View larger</span>
+            </button>
+            <figcaption><strong>Emblem</strong> &mdash; the spear, the continent and the Southern Cross.</figcaption>
+          </figure>
+        </li>
+      </ul>
+      <p class="prealpha-banner" role="note"><strong>Not official military insignia.</strong> The Southern Spear marks are original artwork for a fictional entertainment project. They are not endorsed by, and must not be presented as, any government or defence organisation.</p>
     </div>
   </section>
 

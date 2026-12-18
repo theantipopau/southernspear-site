@@ -237,7 +237,7 @@
   function initReveal() {
     // Tag the content blocks once, here, so the markup stays plain and a no-JS visitor sees everything at once.
     Array.prototype.forEach.call(document.querySelectorAll(
-      "main .section__head, main .pillar, main .weapon, main .map-card, main .card, main .gallery__item, main .faq__item, main .showcase, main .inengine, main .pulse, main .status-grid > *, main .session"
+      "main .section__head, main .pillar, main .weapon, main .map-card, main .card, main .gallery__item, main .faq__item, main .showcase, main .inengine, main .thumb, main .reel__card, main .identity__inner, main .brand-banner, main .brand-tile, main .brand-board, main .pulse, main .status-grid > *, main .session"
     ), function (n) { if (!n.closest(".hero")) n.classList.add("reveal"); });
     var targets = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -376,6 +376,56 @@
     sections.forEach(function (section) { spy.observe(section); });
   }
 
+  /* ---------------------------------------------------- filter chips (home / gallery) */
+
+  /* Button groups marked [data-filter-group] hide or show children of the
+     matching [data-filter-target]. On the home page the target is the weapon
+     list (data-faction); the gallery builds its own map filter in
+     renderCaptureFilters. No state is stored and everything is visible by
+     default, so the page reads the same without JavaScript. */
+  function initFilters() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-filter-group]"), function (group) {
+      var name = group.getAttribute("data-filter-group");
+      var target = document.querySelector("[data-filter-target='" + name + "']");
+      if (!target) return;
+      var items = Array.prototype.slice.call(target.children);
+      var buttons = Array.prototype.slice.call(group.querySelectorAll("[data-filter]"));
+      function apply(filter) {
+        buttons.forEach(function (button) {
+          button.setAttribute("aria-pressed", button.getAttribute("data-filter") === filter ? "true" : "false");
+        });
+        items.forEach(function (item) {
+          item.hidden = !(filter === "all" || item.getAttribute("data-faction") === filter);
+        });
+      }
+      group.addEventListener("click", function (event) {
+        var button = event.target.closest ? event.target.closest("[data-filter]") : null;
+        if (button) apply(button.getAttribute("data-filter"));
+      });
+      var active = group.querySelector("[data-filter][aria-pressed='true']");
+      if (active) apply(active.getAttribute("data-filter"));
+    });
+  }
+
+  /* ------------------------------------------------------- sideways reel */
+
+  /* The visual reel is a native horizontal scroller. The arrow buttons move
+     it by one card; keyboard and touch users scroll it directly. */
+  function initReels() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-reel-step]"), function (button) {
+      button.addEventListener("click", function () {
+        var id = button.getAttribute("aria-controls");
+        var reel = id ? document.getElementById(id) : null;
+        if (!reel) return;
+        var card = reel.querySelector(".reel__item");
+        var step = parseInt(button.getAttribute("data-reel-step"), 10) || 1;
+        var amount = card ? card.getBoundingClientRect().width + 20 : reel.clientWidth * 0.8;
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reel.scrollBy({ left: step * amount, behavior: reduce ? "auto" : "smooth" });
+      });
+    });
+  }
+
   /* ------------------------------------------------------------- lightbox */
 
   function initLightbox() {
@@ -428,7 +478,8 @@
     document.addEventListener("click", function (event) {
       var trigger = event.target.closest && event.target.closest("[data-lightbox-src]");
       if (!trigger || box.contains(trigger)) return;
-      triggers = Array.prototype.slice.call(document.querySelectorAll("[data-lightbox-src]"));
+      triggers = Array.prototype.slice.call(document.querySelectorAll("[data-lightbox-src]"))
+        .filter(function (node) { return node.offsetParent !== null; });
       opener = trigger;
       show(triggers.indexOf(trigger));
     });
@@ -882,6 +933,7 @@
 
       // The newest capture leads at full width; the rest share the grid.
       var item = el("li", "gallery__item" + (index === 0 ? " gallery__item--wide" : ""));
+      item.setAttribute("data-map", shot.map || "");
       var button = el("button", "gallery__btn");
       button.type = "button";
       button.setAttribute("data-lightbox-src", largest + (shot.animated ? ".webp" : ".jpg"));
@@ -926,6 +978,38 @@
     host.appendChild(el("p", "captures__note",
       "Work in progress: captured from the pre-alpha build on the date shown, and not representative " +
       "of final quality."));
+    renderCaptureFilters(shots);
+  }
+
+  function renderCaptureFilters(shots) {
+    var bar = document.getElementById("capture-filters");
+    var host = document.getElementById("capture-gallery");
+    if (!bar || !host) return;
+    clear(bar);
+    var counts = {};
+    shots.forEach(function (shot) {
+      if (shot.map) counts[shot.map] = (counts[shot.map] || 0) + 1;
+    });
+    var maps = Object.keys(counts);
+    if (maps.length < 2) return;
+
+    function addButton(label, value, count, pressed) {
+      var button = el("button", "filter-chip", label + " ");
+      button.type = "button";
+      button.setAttribute("aria-pressed", pressed ? "true" : "false");
+      button.appendChild(el("span", "filter-chip__count", String(count)));
+      button.addEventListener("click", function () {
+        Array.prototype.forEach.call(bar.querySelectorAll("button"), function (other) {
+          other.setAttribute("aria-pressed", other === button ? "true" : "false");
+        });
+        Array.prototype.forEach.call(host.querySelectorAll(".gallery__item"), function (item) {
+          item.hidden = !(value === "all" || item.getAttribute("data-map") === value);
+        });
+      });
+      bar.appendChild(button);
+    }
+    addButton("All captures", "all", shots.length, true);
+    maps.forEach(function (map) { addButton(map, map, counts[map], false); });
   }
 
   /* --------------------------------------------------------- roadmap meter */
@@ -1338,6 +1422,8 @@
   function init() {
     initReveal();
     initNav();
+    initFilters();
+    initReels();
     initLightbox();
     window.addEventListener("hashchange", revealFragment);
 

@@ -3,24 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07100B">
 <title>Page not found — Southern Spear</title>
 <meta name="description" content="That page does not exist on the Southern Spear development portal.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/southernspear-site/assets/favicon.ico" sizes="16x16 24x24 32x32 48x48">
+<link rel="icon" href="/southernspear-site/assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="stylesheet" href="/southernspear-site/fonts/fonts.css">
 <link rel="stylesheet" href="/southernspear-site/styles.css">
 </head>
-<body>
+<body class="notfound-page">
 <main class="section" id="main">
-  <div class="shell shell--narrow">
+  <div class="shell shell--narrow notfound">
+    <a class="notfound__brand" href="/southernspear-site/" aria-label="Southern Spear home">
+      <picture>
+        <source type="image/webp" srcset="/southernspear-site/assets/brand/southern-spear-banner-960.webp 960w, /southernspear-site/assets/brand/southern-spear-banner-1920.webp 1920w" sizes="(max-width: 640px) 90vw, 620px">
+        <img src="/southernspear-site/assets/brand/southern-spear-banner-1280.jpg" width="1280" height="320" alt="Official Southern Spear horizontal banner with the emblem and the project wordmark.">
+      </picture>
+    </a>
     <p class="eyebrow">Error 404</p>
     <h1 class="section__title">That coordinate is off the map</h1>
     <p class="section__lede">
       The page you asked for does not exist. It may have been renamed, or the link may be out of date.
     </p>
-    <p style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px">
+    <p class="notfound__actions">
       <a class="btn btn--brass" href="/southernspear-site/">Back to the home page</a>
+      <a class="btn btn--outline" href="/southernspear-site/gallery.html">Open the gallery</a>
       <a class="btn btn--outline" href="/southernspear-site/changelog.html">Read the changelog</a>
     </p>
     <p class="callout">

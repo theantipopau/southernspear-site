@@ -52,11 +52,19 @@ python Tools/build_site_fonts.py     # self-hosted font subsets
 python Tools/publish_site.py         # build, then commit and push this repository
 ```
 
-Brand variants are strict crops of the approved artwork. Nothing is redrawn, and the spear,
-the Southern Cross and the approved proportions are untouched. The monochrome footer mark is a
-CSS filter rather than a second drawing. The favicon suite is generated from the
-producer-supplied multi-size icon (`Docs/images/SouthernSpear.ico`), the same file the game
-executable installs, so the browser tab and the game show one mark.
+Brand variants are strict crops or resamples of the approved artwork. Nothing is redrawn, and the
+spear, the Southern Cross and the approved proportions are untouched. The stacked lockup and emblem
+are cropped from `Docs/images/logo.png` (up to 864 px and 512 px wide for the press kit); the
+official horizontal banner is built from `Docs/images/header.png` at 960, 1280, 1920 and 2508 px
+wide in AVIF, WebP and JPEG. The monochrome footer mark is a CSS filter rather than a second
+drawing. The favicon suite is generated from the producer-supplied multi-size icon
+(`Docs/images/SouthernSpear.ico`), the same file the game executable installs, so the browser tab
+and the game show one mark.
+
+Captures in `Docs/images/screenshots/screenshots.json` are curated: superseded captures are removed
+from the manifest (the source files stay in the private repository as archive) and their published
+derivatives are listed in `RETIRED` in `Tools/publish_site.py`, so the gallery only shows the current
+pre-alpha set.
 
 The Loadout section uses the in-engine weapon captures in `Docs/images/screenshots/weapon-*.png`, built by the `screenshots` step like every other capture; they are presentation views of the models, not gameplay, and the site says so where they appear.
 

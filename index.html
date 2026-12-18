@@ -165,10 +165,10 @@
         <!-- The approved lockup, rendered as its own element rather than
              composited into the background image. -->
         <picture>
-          <source type="image/avif" srcset="assets/brand/southern-spear-logo-stacked-256.avif 256w, assets/brand/southern-spear-logo-stacked-420.avif 420w" sizes="(max-width: 600px) 90px, 128px">
-          <source type="image/webp" srcset="assets/brand/southern-spear-logo-stacked-256.webp 256w, assets/brand/southern-spear-logo-stacked-420.webp 420w" sizes="(max-width: 600px) 90px, 128px">
+          <source type="image/avif" srcset="assets/brand/southern-spear-logo-stacked-256.avif 256w, assets/brand/southern-spear-logo-stacked-420.avif 420w, assets/brand/southern-spear-logo-stacked-864.avif 864w" sizes="(max-width: 600px) 90px, 128px">
+          <source type="image/webp" srcset="assets/brand/southern-spear-logo-stacked-256.webp 256w, assets/brand/southern-spear-logo-stacked-420.webp 420w, assets/brand/southern-spear-logo-stacked-864.webp 864w" sizes="(max-width: 600px) 90px, 128px">
           <img class="hero__logo" src="assets/brand/southern-spear-logo-stacked-420.png"
-               srcset="assets/brand/southern-spear-logo-stacked-256.png 256w, assets/brand/southern-spear-logo-stacked-420.png 420w"
+               srcset="assets/brand/southern-spear-logo-stacked-256.png 256w, assets/brand/southern-spear-logo-stacked-420.png 420w, assets/brand/southern-spear-logo-stacked-864.png 864w"
                sizes="(max-width: 600px) 90px, 128px"
                width="420" height="424" alt="" fetchpriority="high" decoding="async">
         </picture>
@@ -189,10 +189,16 @@
             GitHub <span class="u-visually-hidden">repository for this website</span>
           </a>
         </div>
+        <dl class="hero__stats" aria-label="Project at a glance">
+          <div><dt>Maps in development</dt><dd>8</dd></div>
+          <div><dt>Weapons shown</dt><dd>11</dd></div>
+          <div><dt>Engine</dt><dd>UE&nbsp;5.8</dd></div>
+          <div><dt>Public build</dt><dd>None yet</dd></div>
+        </dl>
       </div>
     </div>
 
-    <a class="hero__scroll" href="#overview">
+    <a class="hero__scroll" href="#in-engine">
       <span class="hero__scroll-line" aria-hidden="true"></span>
       Scroll
     </a>
@@ -205,21 +211,21 @@
         <p class="eyebrow">In the engine</p>
         <h2 id="in-engine-title" class="section__title">What it looks like today</h2>
         <p class="section__lede">
-          Straight from the pre&#8209;alpha build, no mock&#8209;ups: Unreal Engine 5.8, the red&#8209;earth country of
-          Red Gum, the Bushmaster patrol vehicles at the drop&#8209;off, and the new MAG58 light support gun. Work in
-          progress, captured 20&nbsp;October&nbsp;2026.
+          Straight from the pre&#8209;alpha build, no mock&#8209;ups: the new HUD at Red Gum&rsquo;s North Paddock,
+          the Saltbush farmyard firefight, and the first clear look at the Red Gum, Dry River and Saltbush
+          maps. Work in progress, captured 27&ndash;28&nbsp;October&nbsp;2026.
         </p>
       </header>
       <div class="inengine">
         <button class="inengine__main" type="button"
-                data-lightbox-src="assets/screenshots/shot-redgum-bushmasters-mag58-1920.jpg"
-                data-lightbox-alt="First-person view across red earth towards two camouflaged Bushmaster protected mobility vehicles parked with their lights off, a timber shack beside them and gum trees behind, an MAG58 light support gun with a bipod held at the bottom right."
-                data-lightbox-caption="Red Gum, the Bushmasters at the drop&#8209;off, with the MAG58 &mdash; in-engine capture, pre-alpha build, 20 Oct 2026.">
+                data-lightbox-src="assets/screenshots/shot-showcase-firstperson-hud-1920.jpg"
+                data-lightbox-alt="First-person view across red earth towards a parked van, with the A88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom."
+                data-lightbox-caption="Red Gum, first person at North Paddock with the in-development HUD &mdash; in-engine capture, pre-alpha build, 27 Oct 2026.">
           <picture>
-            <source type="image/avif" srcset="assets/screenshots/shot-redgum-bushmasters-mag58-960.avif 960w, assets/screenshots/shot-redgum-bushmasters-mag58-1920.avif 1600w" sizes="(max-width: 900px) 92vw, 760px">
-            <source type="image/webp" srcset="assets/screenshots/shot-redgum-bushmasters-mag58-960.webp 960w, assets/screenshots/shot-redgum-bushmasters-mag58-1920.webp 1600w" sizes="(max-width: 900px) 92vw, 760px">
-            <img src="assets/screenshots/shot-redgum-bushmasters-mag58-1920.jpg" width="1600" height="682" loading="lazy" decoding="async"
-                 alt="First-person view across red earth towards two camouflaged Bushmaster protected mobility vehicles parked with their lights off, a timber shack beside them and gum trees behind, an MAG58 light support gun with a bipod held at the bottom right.">
+            <source type="image/avif" srcset="assets/screenshots/shot-showcase-firstperson-hud-960.avif 960w, assets/screenshots/shot-showcase-firstperson-hud-1920.avif 1600w" sizes="(max-width: 900px) 92vw, 760px">
+            <source type="image/webp" srcset="assets/screenshots/shot-showcase-firstperson-hud-960.webp 960w, assets/screenshots/shot-showcase-firstperson-hud-1920.webp 1600w" sizes="(max-width: 900px) 92vw, 760px">
+            <img src="assets/screenshots/shot-showcase-firstperson-hud-1920.jpg" width="1600" height="900" loading="lazy" decoding="async"
+                 alt="First-person view across red earth towards a parked van, with the A88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom.">
           </picture>
           <span class="showcase__zoom" aria-hidden="true">View larger</span>
         </button>
@@ -230,15 +236,208 @@
             <figcaption>Walking up to the Bushmasters &mdash; a short loop from the build, no audio, not real time.</figcaption>
           </figure>
           <ul class="inengine__facts" role="list">
-            <li><strong>A second support gun</strong>: the MAG58 beside the A89 for the machine gunner, ironsights only</li>
-            <li><strong>A living map</strong>: Australian birdsong, wind, distant fighting and passing aircraft, set up once for every map</li>
             <li><strong>A new HUD</strong>: compass, minimap, objectives, squad roster and ammunition</li>
-            <li><strong>Recoil and zero</strong> derived from the cartridge, mass and published data</li>
-            <li><strong>Seven maps</strong> at different stages, two of them in the game</li>
+            <li><strong>Two modes, one director</strong>: Objective Assault and Section Assault</li>
+            <li><strong>Eight original maps</strong>: three in finalisation and five in progress; none signed off yet</li>
+            <li><strong>A second support gun</strong>: the MAG58 beside the A89 for the machine gunner, ironsights only</li>
+            <li><strong>A living map</strong>: Australian birdsong, wind, distant fighting and passing aircraft</li>
           </ul>
           <a class="btn btn--outline" href="gallery.html">More captures</a>
         </div>
       </div>
+      <ul class="inengine__strip" role="list" aria-label="More captures from the current build">
+        <li>
+          <figure class="thumb">
+            <button class="thumb__frame" type="button"
+                    data-lightbox-src="assets/screenshots/shot-map-redgum-station-1920.jpg"
+                    data-lightbox-alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an A88 rifle with its optic held at the bottom right."
+                    data-lightbox-caption="Red Gum Station, the fence line to the homestead &mdash; in-engine capture, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
+              <picture>
+                <source type="image/avif" srcset="assets/screenshots/shot-map-redgum-station-960.avif 960w, assets/screenshots/shot-map-redgum-station-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 400px">
+                <source type="image/webp" srcset="assets/screenshots/shot-map-redgum-station-960.webp 960w, assets/screenshots/shot-map-redgum-station-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 400px">
+                <img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees.">
+              </picture>
+              <span class="showcase__zoom" aria-hidden="true">View larger</span>
+            </button>
+            <figcaption><strong>Red Gum Station</strong> &middot; fence line to the homestead</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="thumb">
+            <button class="thumb__frame" type="button"
+                    data-lightbox-src="assets/screenshots/shot-map-saltbush-range-1920.jpg"
+                    data-lightbox-alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an A88 rifle with its optic held at the bottom right."
+                    data-lightbox-caption="Saltbush, the basin and the track from the ridge &mdash; in-engine capture, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
+              <picture>
+                <source type="image/avif" srcset="assets/screenshots/shot-map-saltbush-range-960.avif 960w, assets/screenshots/shot-map-saltbush-range-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 400px">
+                <source type="image/webp" srcset="assets/screenshots/shot-map-saltbush-range-960.webp 960w, assets/screenshots/shot-map-saltbush-range-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 400px">
+                <img src="assets/screenshots/shot-map-saltbush-range-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills.">
+              </picture>
+              <span class="showcase__zoom" aria-hidden="true">View larger</span>
+            </button>
+            <figcaption><strong>Saltbush</strong> &middot; the basin and track from the ridge</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure class="thumb">
+            <button class="thumb__frame" type="button"
+                    data-lightbox-src="assets/screenshots/shot-showcase-squad-fight-1920.jpg"
+                    data-lightbox-alt="Six soldiers in two groups firing and moving across a sandy yard beside a timber farmhouse, a wooden water tank on a tower and a kangaroo in the frame."
+                    data-lightbox-caption="Saltbush farmyard, a squad firefight &mdash; in-engine capture, 27 Oct 2026. Bot AI in staged positions; pre-alpha.">
+              <picture>
+                <source type="image/avif" srcset="assets/screenshots/shot-showcase-squad-fight-960.avif 960w, assets/screenshots/shot-showcase-squad-fight-1920.avif 1600w" sizes="(max-width: 900px) 92vw, 400px">
+                <source type="image/webp" srcset="assets/screenshots/shot-showcase-squad-fight-960.webp 960w, assets/screenshots/shot-showcase-squad-fight-1920.webp 1600w" sizes="(max-width: 900px) 92vw, 400px">
+                <img src="assets/screenshots/shot-showcase-squad-fight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Six soldiers in two groups firing and moving across a sandy yard beside a timber farmhouse and a water tower.">
+              </picture>
+              <span class="showcase__zoom" aria-hidden="true">View larger</span>
+            </button>
+            <figcaption><strong>Saltbush farmyard</strong> &middot; a squad firefight</figcaption>
+          </figure>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========================= VISUAL REEL ========================= -->
+  <section class="section" id="visuals" aria-labelledby="visuals-title">
+    <div class="shell">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="eyebrow">Visual dossier</p>
+          <h2 id="visuals-title" class="section__title">In&#8209;engine, and in the imagination</h2>
+          <p class="section__lede">
+            A sideways look at the project: current captures from the build beside concept art that shows
+            the intended look. Every card is labelled, and every image opens full size.
+          </p>
+        </div>
+        <div class="reel__controls" role="group" aria-label="Visual reel controls">
+          <button class="reel__btn" type="button" data-reel-step="-1" aria-controls="visual-reel" aria-label="Previous images"><span aria-hidden="true">&larr;</span></button>
+          <button class="reel__btn" type="button" data-reel-step="1" aria-controls="visual-reel" aria-label="Next images"><span aria-hidden="true">&rarr;</span></button>
+        </div>
+      </header>
+      <div class="reel" id="visual-reel" tabindex="0" role="region" aria-label="Visual reel: in-engine captures and concept art">
+        <ul class="reel__track" role="list">
+          <li class="reel__item">
+            <article class="reel__card">
+              <button class="reel__frame" type="button"
+                      data-lightbox-src="assets/screenshots/shot-showcase-squad-fight-1920.jpg"
+                      data-lightbox-alt="Six soldiers in two groups firing and moving across a sandy yard beside a timber farmhouse, a wooden water tank on a tower and a kangaroo in the frame."
+                      data-lightbox-caption="Saltbush farmyard, a squad firefight &mdash; in-engine capture, 27 Oct 2026. Bot AI in staged positions; pre-alpha.">
+                <picture>
+                  <source type="image/avif" srcset="assets/screenshots/shot-showcase-squad-fight-960.avif">
+                  <source type="image/webp" srcset="assets/screenshots/shot-showcase-squad-fight-960.webp">
+                  <img src="assets/screenshots/shot-showcase-squad-fight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Six soldiers in two groups firing and moving across a sandy yard beside a timber farmhouse and a water tower.">
+                </picture>
+                <span class="showcase__zoom" aria-hidden="true">View larger</span>
+              </button>
+              <div class="reel__meta">
+                <p class="reel__tag"><span class="badge badge--capture">In-engine</span> Saltbush &middot; 27 Oct 2026</p>
+                <h3 class="reel__title">Squad firefight at the farmyard</h3>
+              </div>
+            </article>
+          </li>
+          <li class="reel__item">
+            <article class="reel__card">
+              <button class="reel__frame" type="button"
+                      data-lightbox-src="assets/screenshots/shot-map-dryriver-tower-1920.jpg"
+                      data-lightbox-alt="First-person view on Dry River: a timber watchtower beside a gum tree on red earth, a tin-roofed shed to the right and long tree shadows across the ground, an A88 rifle held at the bottom right."
+                      data-lightbox-caption="Dry River, the ridge watchtower &mdash; in-engine capture, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
+                <picture>
+                  <source type="image/avif" srcset="assets/screenshots/shot-map-dryriver-tower-960.avif">
+                  <source type="image/webp" srcset="assets/screenshots/shot-map-dryriver-tower-960.webp">
+                  <img src="assets/screenshots/shot-map-dryriver-tower-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view on Dry River: a timber watchtower beside a gum tree on red earth, a tin-roofed shed to the right.">
+                </picture>
+                <span class="showcase__zoom" aria-hidden="true">View larger</span>
+              </button>
+              <div class="reel__meta">
+                <p class="reel__tag"><span class="badge badge--capture">In-engine</span> Dry River &middot; 28 Oct 2026</p>
+                <h3 class="reel__title">The ridge watchtower</h3>
+              </div>
+            </article>
+          </li>
+          <li class="reel__item">
+            <article class="reel__card">
+              <button class="reel__frame" type="button"
+                      data-lightbox-src="assets/concepts/redgum-creekbed-contact.jpg"
+                      data-lightbox-alt="Concept art at golden hour: two Australian soldiers in multicam firing from behind red boulders across a dry creek bed, two camouflaged Bushmaster vehicles among white-trunked gum trees, a farm shed with sandbags, a windmill and water tank, a small timber bridge, and three opposing soldiers in steel-grey helmets and olive uniforms returning fire from rocks on the right, with red ranges in the distance."
+                      data-lightbox-caption="Concept art &mdash; contact across a dry creek bed, made with an AI image tool to set the mood. Not captured gameplay.">
+                <picture>
+                  <source type="image/avif" srcset="assets/concepts/redgum-creekbed-contact.avif">
+                  <source type="image/webp" srcset="assets/concepts/redgum-creekbed-contact.webp">
+                  <img src="assets/concepts/redgum-creekbed-contact.jpg" width="1916" height="821" loading="lazy" decoding="async" alt="Concept art: two Australian soldiers firing across a dry creek bed towards opposing soldiers, with Bushmasters, a farm shed and gum trees behind.">
+                </picture>
+                <span class="showcase__zoom" aria-hidden="true">View larger</span>
+              </button>
+              <div class="reel__meta">
+                <p class="reel__tag"><span class="badge badge--concept">Concept &middot; AI</span> Mood art</p>
+                <h3 class="reel__title">Contact at the creek bed</h3>
+              </div>
+            </article>
+          </li>
+          <li class="reel__item">
+            <article class="reel__card">
+              <button class="reel__frame" type="button"
+                      data-lightbox-src="assets/screenshots/shot-showcase-squad-fight-2-1920.jpg"
+                      data-lightbox-alt="Soldiers crouched and moving around a wooden water tower beside a timber farmhouse, one muzzle flash lighting the ground."
+                      data-lightbox-caption="Saltbush farmyard, muzzle flash &mdash; in-engine capture, 27 Oct 2026. Pre-alpha; muzzle-light bloom is still being tuned.">
+                <picture>
+                  <source type="image/avif" srcset="assets/screenshots/shot-showcase-squad-fight-2-960.avif">
+                  <source type="image/webp" srcset="assets/screenshots/shot-showcase-squad-fight-2-960.webp">
+                  <img src="assets/screenshots/shot-showcase-squad-fight-2-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Soldiers crouched around a wooden water tower beside a timber farmhouse, one muzzle flash lighting the ground.">
+                </picture>
+                <span class="showcase__zoom" aria-hidden="true">View larger</span>
+              </button>
+              <div class="reel__meta">
+                <p class="reel__tag"><span class="badge badge--capture">In-engine</span> Saltbush &middot; 27 Oct 2026</p>
+                <h3 class="reel__title">Muzzle flash by the water tower</h3>
+              </div>
+            </article>
+          </li>
+          <li class="reel__item">
+            <article class="reel__card">
+              <button class="reel__frame" type="button"
+                      data-lightbox-src="assets/concepts/redgum-dawn-patrol.jpg"
+                      data-lightbox-alt="Concept art at sunrise on a Red Gum style station: a section of soldiers in Australian camouflage crouching in dry grass beside two camouflaged Bushmaster vehicles, a timber homestead, a windmill and a water tank across red earth behind a fence line, long golden light through white-trunked gum trees."
+                      data-lightbox-caption="Concept art &mdash; a section at first light on Red Gum, made with an AI image tool to set the mood. Not captured gameplay.">
+                <picture>
+                  <source type="image/avif" srcset="assets/concepts/redgum-dawn-patrol.avif">
+                  <source type="image/webp" srcset="assets/concepts/redgum-dawn-patrol.webp">
+                  <img src="assets/concepts/redgum-dawn-patrol.jpg" width="1920" height="819" loading="lazy" decoding="async" alt="Concept art: a section of soldiers crouching in dry grass beside two Bushmasters at sunrise, with a timber homestead and windmill across red earth.">
+                </picture>
+                <span class="showcase__zoom" aria-hidden="true">View larger</span>
+              </button>
+              <div class="reel__meta">
+                <p class="reel__tag"><span class="badge badge--concept">Concept &middot; AI</span> Mood art</p>
+                <h3 class="reel__title">First light on Red Gum</h3>
+              </div>
+            </article>
+          </li>
+          <li class="reel__item">
+            <article class="reel__card">
+              <button class="reel__frame" type="button"
+                      data-lightbox-src="assets/concepts/concept-art-02.jpg"
+                      data-lightbox-alt="Environment concept art in a wide cinematic format: a low horizon beneath a large pale sky, layered ridgelines receding into haze, and dark silhouetted ground in the foreground."
+                      data-lightbox-caption="Environment concept &mdash; intended art direction for long sightlines. Not captured gameplay.">
+                <picture>
+                  <source type="image/avif" srcset="assets/concepts/concept-art-02.avif">
+                  <source type="image/webp" srcset="assets/concepts/concept-art-02.webp">
+                  <img src="assets/concepts/concept-art-02.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="Environment concept: layered ridgelines receding into haze beneath a large pale sky above dark foreground ground.">
+                </picture>
+                <span class="showcase__zoom" aria-hidden="true">View larger</span>
+              </button>
+              <div class="reel__meta">
+                <p class="reel__tag"><span class="badge badge--concept">Concept</span> Long sightlines</p>
+                <h3 class="reel__title">Ridgelines into haze</h3>
+              </div>
+            </article>
+          </li>
+        </ul>
+      </div>
+      <p class="section__note">
+        <strong>In-engine</strong> cards are captured in the pre&#8209;alpha build on the date shown.
+        <strong>Concept</strong> cards are artwork made outside the game; the two mood pieces were made with an
+        AI image tool and are labelled accordingly. <a href="gallery.html">See every capture and concept</a>.
+      </p>
     </div>
   </section>
 
@@ -438,13 +637,20 @@
         <h2 id="loadout-title" class="section__title">The weapons of the current build</h2>
         <p class="section__lede">
           Every image here is the weapon model running in the engine, lit by the game&rsquo;s own sky, with
-          its real textures, optic and magazine. Muzzle speeds are the design figures behind each
-          weapon&rsquo;s bullet path and recoil, taken from published data for the cartridge.
+          its current textures, optic and magazine. Muzzle speeds and zeros are design figures for each
+          cartridge; recoil and bullet drop are not final, and bullet drop is switched off in the current
+          build.
         </p>
       </header>
 
-      <ul class="loadout" role="list">
-        <li class="weapon">
+      <div class="filter-bar" data-filter-group="loadout" role="group" aria-label="Filter weapons by faction">
+        <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All <span class="filter-chip__count">11</span></button>
+        <button class="filter-chip" type="button" data-filter="3acr" aria-pressed="false">3 ACR <span class="filter-chip__count">8</span></button>
+        <button class="filter-chip" type="button" data-filter="maf" aria-pressed="false">MAF <span class="filter-chip__count">3</span></button>
+      </div>
+
+      <ul class="loadout" role="list" data-filter-target="loadout">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a88-1920.jpg"
                   data-lightbox-alt="In-engine view of the A88: a bullpup rifle with a magnified optic, folding iron sights and a tan magazine, against a blue sky."
@@ -462,7 +668,7 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Automatic Rifleman, Marksman</dd></div><div><dt>Muzzle speed</dt><dd>930 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a88g-1920.jpg"
                   data-lightbox-alt="In-engine view of the A88G: the A88 bullpup rifle with an underbarrel grenade launcher, optic and iron sights."
@@ -476,11 +682,11 @@
           </button>
           <div class="weapon__body">
             <h3 class="weapon__name">A88G Grenadier Rifle</h3>
-            <p class="weapon__role">The A88 with an underbarrel grenade launcher, and its own hold and reload.</p>
+            <p class="weapon__role">The A88 with an underbarrel grenade launcher, carried by the grenadier.</p>
             <dl class="kv"><div><dt>Role</dt><dd>Grenadier</dd></div><div><dt>Muzzle speed</dt><dd>930 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a89-1920.jpg"
                   data-lightbox-alt="In-engine view of the A89: a light support weapon with a carry handle, bipod and belt box."
@@ -498,7 +704,7 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Section Support Gunner</dd></div><div><dt>Handling</dt><dd>Bipod deployment</dd></div><div><dt>Muzzle speed</dt><dd>915 m/s</dd></div></dl>
           </div>
         </li>
-        <li class="weapon">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-mag58-1920.jpg"
                   data-lightbox-alt="First-person view of the MAG58, a belt-fed light support gun with a bipod, held at the bottom right over red earth and gum trees."
@@ -516,7 +722,7 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Machine Gunner (choice on the class screen)</dd></div><div><dt>Handling</dt><dd>Bipod; ironsights only</dd></div><div><dt>Muzzle speed</dt><dd>840 m/s (provisional)</dd></div></dl>
           </div>
         </li>
-        <li class="weapon">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a4-1920.jpg"
                   data-lightbox-alt="In-engine view of the A4: a black carbine with a rail handguard, combat optic and a 30-round magazine."
@@ -534,7 +740,7 @@
             <dl class="kv"><div><dt>Family</dt><dd>Rifleman</dd></div><div><dt>Muzzle speed</dt><dd>880 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a416-1920.jpg"
                   data-lightbox-alt="In-engine view of the A416: a rifle with a rail handguard, optic and a 30-round magazine."
@@ -552,7 +758,7 @@
             <dl class="kv"><div><dt>Family</dt><dd>Rifleman</dd></div><div><dt>Muzzle speed</dt><dd>790 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a25-1920.jpg"
                   data-lightbox-alt="In-engine view of the A25: a long flat-dark-earth marksman rifle with a large optic and a black magazine."
@@ -570,7 +776,7 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Marksman</dd></div><div><dt>Muzzle speed</dt><dd>790 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon">
+        <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a9-1920.jpg"
                   data-lightbox-alt="In-engine view of the A9: a semi-automatic pistol."
@@ -588,7 +794,7 @@
             <dl class="kv"><div><dt>Slot</dt><dd>Sidearm</dd></div><div><dt>Muzzle speed</dt><dd>360 m/s</dd></div><div><dt>Zero</dt><dd>25 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon weapon--maf">
+        <li class="weapon weapon--maf" data-faction="maf">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-maf-r1-1920.jpg"
                   data-lightbox-alt="In-engine view of the MAF assault rifle: a Murasian Armed Forces AK-pattern rifle."
@@ -606,7 +812,7 @@
             <dl class="kv"><div><dt>Faction</dt><dd>Murasian Armed Forces (fictional)</dd></div></dl>
           </div>
         </li>
-        <li class="weapon weapon--maf">
+        <li class="weapon weapon--maf" data-faction="maf">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-maf-svd-1920.jpg"
                   data-lightbox-alt="In-engine view of the MAF marksman rifle: a Murasian Armed Forces SVD-pattern marksman rifle."
@@ -624,7 +830,7 @@
             <dl class="kv"><div><dt>Faction</dt><dd>Murasian Armed Forces (fictional)</dd></div></dl>
           </div>
         </li>
-        <li class="weapon weapon--maf">
+        <li class="weapon weapon--maf" data-faction="maf">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-maf-pkm-1920.jpg"
                   data-lightbox-alt="In-engine view of the MAF machine gun: a Murasian Armed Forces PKM-pattern machine gun."
@@ -658,13 +864,12 @@
     <div class="shell">
       <header class="section__head">
         <p class="eyebrow">Adapt</p>
-        <h2 id="maps-title" class="section__title">Maps in the build</h2>
+        <h2 id="maps-title" class="section__title">Eight maps, one fictional country</h2>
         <p class="section__lede">
-          Seven original environments, at seven different stages: two in the game, two more in production,
-          two built and being tuned, and one in early work. Layouts are designed from the gameplay
-          brief &mdash; sightlines, cover rhythm, rotation distances &mdash; not surveyed from any real
-          location. Every location is invented, and none reproduces a real training area or
-          installation.
+          Eight original environments at different stages: three are finalising with the producer&rsquo;s
+          focus, and five remain work in progress. None is signed off yet. Layouts are designed from the
+          gameplay brief &mdash; sightlines, cover rhythm, rotation distances &mdash; not surveyed from any
+          real location. Every place is invented, and none reproduces a real training area or installation.
         </p>
       </header>
 
@@ -700,33 +905,48 @@
             </button>
             <p class="maphero__label"><strong>Dry River</strong> &mdash; the ridge watchtower above the creek.</p>
           </li>
+          <li>
+            <button class="maphero__frame" type="button"
+                    data-lightbox-src="assets/screenshots/shot-map-saltbush-range-1920.jpg"
+                    data-lightbox-alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an A88 rifle with its optic held at the bottom right."
+                    data-lightbox-caption="Saltbush, the basin and the track from the ridge &mdash; in-engine capture from the pre-alpha build, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
+              <picture>
+                <source type="image/avif" srcset="assets/screenshots/shot-map-saltbush-range-960.avif 960w, assets/screenshots/shot-map-saltbush-range-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 405px">
+                <source type="image/webp" srcset="assets/screenshots/shot-map-saltbush-range-960.webp 960w, assets/screenshots/shot-map-saltbush-range-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 405px">
+                <img src="assets/screenshots/shot-map-saltbush-range-960.jpg" width="1920" height="1080" loading="lazy" decoding="async"
+                     alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an A88 rifle with its optic held at the bottom right.">
+              </picture>
+              <span class="showcase__zoom" aria-hidden="true">View larger</span>
+            </button>
+            <p class="maphero__label"><strong>Saltbush</strong> &mdash; the basin and the track from the ridge.</p>
+          </li>
         </ul>
         <figcaption>
-          The two maps in the game today, in the engine: the ground the cards below describe, with the
-          HUD hidden. Presentation views, not gameplay captures. Saltbush, still in production, is in
-          the <a href="gallery.html">gallery</a>.
+          Three of the eight maps, straight from the engine: Red Gum Station, Dry River and Saltbush.
+          Captured 28&nbsp;October&nbsp;2026 with the HUD hidden. Presentation views, not gameplay captures;
+          the other maps follow on the <a href="gallery.html">gallery</a>.
         </figcaption>
       </figure>
 
       <ul class="map-grid">
         <li class="map-card">
-          <p class="map-card__state"><span class="badge badge--live">In the game</span></p>
+          <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Red Gum Station</h3>
-          <p class="map-card__terrain">Large outback station</p>
+          <p class="map-card__terrain">Large outback station, 1 km</p>
           <p>A 1 km landscape of open paddocks, gum&#8209;tree lines, fences and a homestead. It is the
-          long approach and the open ground between cover &mdash; the case the smaller maps cannot test. It now has a
-          second shack, a roadside checkpoint, a drop&#8209;off camp at each end with parked patrol vehicles
-          (the viewer&rsquo;s side sees Bushmasters, the other side a GAZ Tigr) and a soundscape of its own.</p>
+          long approach and the open ground between cover &mdash; the case the smaller maps cannot test. A
+          drop&#8209;off camp at each end carries parked patrol vehicles, with a second shack, a roadside
+          checkpoint and a soundscape of its own.</p>
           <dl class="map-card__meta">
             <div><dt>Engagement</dt><dd>Long approach, open ground between cover</dd></div>
-            <div><dt>State</dt><dd>In the game, the first playable map &mdash; and, once measured,
-            <strong>not playable as it stands</strong>: the navigation volume covers 17% of the
-            walkable ground, and there is no soft cover at all</dd></div>
+            <div><dt>State</dt><dd><strong>Finalising.</strong> 6 rules pass, 2 fail (open crossing p90 30 m,
+            cover density 0.2). Navmesh covers 40% of walkable ground. Tracked bot round: 58 of 61 left
+            the start, 10 reached an objective, 0 stalls.</dd></div>
           </dl>
         </li>
 
         <li class="map-card">
-          <p class="map-card__state"><span class="badge badge--live">In the game</span></p>
+          <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Dry River</h3>
           <p class="map-card__terrain">Rural Australian training area</p>
           <p>The vertical&#8209;slice test bed: a creek bed, scrub and farm structures, built to prove two
@@ -735,13 +955,14 @@
           &mdash; shelters, corrugated iron, sandbag sangars, barns, a windmill, wells.</p>
           <dl class="map-card__meta">
             <div><dt>Engagement</dt><dd>Rotations, concealed approach</dd></div>
-            <div><dt>State</dt><dd>In the game and in production: the map the others are measured
-            against, which &mdash; measured &mdash; <strong>fails six of its own nine rules</strong></dd></div>
+            <div><dt>State</dt><dd><strong>WIP.</strong> Fails open crossing (p90 24 m), max sightline
+            (363 m) and spawn exposure (9 of 64). Cover density passes; hard:soft is 0.87. Built and
+            dressed; navigation and balance remain open.</dd></div>
           </dl>
         </li>
 
         <li class="map-card">
-          <p class="map-card__state"><span class="badge badge--wip">In production</span></p>
+          <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Selat Canal</h3>
           <p class="map-card__terrain">Urban canal district</p>
           <p>The only map set in a built environment rather than open terrain, and the only Special
@@ -749,59 +970,59 @@
           rules out.</p>
           <dl class="map-card__meta">
             <div><dt>Engagement</dt><dd>Close quarters, interiors</dd></div>
-            <div><dt>State</dt><dd>In production. The best close&#8209;quarters geometry in the project and
-            the worst&#8209;placed objectives: all three are between 42% and 75% further for one team than
-            the other</dd></div>
+            <div><dt>State</dt><dd><strong>WIP.</strong> Navmesh 97% and cover density pass; spawn exposure
+            11 of 64 and walk parity 60.7 / 14.2 / 43.5% fail. Phase starts proposed, dry run only.</dd></div>
           </dl>
         </li>
 
         <li class="map-card">
-          <p class="map-card__state"><span class="badge badge--wip">In production</span></p>
+          <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Saltbush</h3>
           <p class="map-card__terrain">Open semi&#8209;arid range</p>
-          <p>Exists to answer one question: whether the project's engagement ranges still work past
-          200 m. It is the long&#8209;sightline case Dry River caps out.</p>
+          <p>Exists to answer one question: whether the project&rsquo;s engagement ranges still work past
+          200 m. It is the long&#8209;sightline case Dry River caps out, with a dry basin, ridges and a farmyard.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Long&#8209;range open ground</dd></div>
-            <div><dt>State</dt><dd>In production, and the only map with a capture in a bot match.
-            Measured, it is the strongest of the four audited maps: no start pair can see another, and
-            the longest sightline on it is 148.5 m</dd></div>
+            <div><dt>Engagement</dt><dd>Long&#8209;range open ground, ridges and basin</dd></div>
+            <div><dt>State</dt><dd><strong>Finalising.</strong> 7 rules pass, 2 fail (max sightline 347 m, walk
+            parity at Objective C 15%). Navmesh 96%. Tracked bot round: 28 of 35 left the start, 3 reached
+            an objective, 4 stalls.</dd></div>
           </dl>
         </li>
 
         <li class="map-card">
-          <p class="map-card__state"><span class="badge badge--wip">Built, being tuned</span></p>
+          <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Bluestone</h3>
           <p class="map-card__terrain">Slate quarry</p>
           <p>A flooded slate pit converted from a studio diorama into a playable outdoor level: the
           showroom and its light bars stripped out, open&#8209;day lighting and fog instead, complex
-          collision, a rim at each side's measured edge, and a loading bay, a cutting face and spoil
+          collision, a rim at each side&rsquo;s measured edge, and a loading bay, a cutting face and spoil
           heaps as objectives.</p>
           <dl class="map-card__meta">
             <div><dt>Engagement</dt><dd>Confined pit, elevation changes</dd></div>
-            <div><dt>State</dt><dd>Built and on the operations menu, with every leg connecting. Paused
-            for fine&#8209;tuning, and not yet audited</dd></div>
+            <div><dt>State</dt><dd><strong>WIP.</strong> 3&ndash;4 rules pass, 5 fail (spawn exposure 64 of 64,
+            parity 62 / 65% at A / C, cover density 0.06). The 3% navmesh figure is stale pending a bake.
+            Phase starts applied.</dd></div>
           </dl>
         </li>
 
         <li class="map-card">
-          <p class="map-card__state"><span class="badge badge--wip">Built, being tuned</span></p>
+          <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Wandarra</h3>
           <p class="map-card__terrain">Country township, urban training</p>
           <p>An invented township laid out for close&#8209;quarters clearing and doorway work: two streets
-          crossing at the centre, a church square, a fenced depot compound and a park, dressed from cleared
-          asset packs with Australian gums, grass, a windmill and water tower, kangaroos, fallen timber, sandbag
-          nests, concrete barricades and a wooden watchtower.</p>
+          crossing at the centre, a church square, a fenced depot compound and a park, dressed with Australian
+          gums, grass, a windmill and water tower, kangaroos, fallen timber, sandbag nests, concrete barricades
+          and a wooden watchtower.</p>
           <dl class="map-card__meta">
             <div><dt>Engagement</dt><dd>Street fighting, building clearing, mid&#8209;range along the streets</dd></div>
-            <div><dt>State</dt><dd>On the operations menu and playable with bots, which path and fight toward
-            the first objective. Ground, roads and grass now use the project&#8217;s Australian asset packs;
-            tuning continues and it has not been audited</dd></div>
+            <div><dt>State</dt><dd><strong>Finalising.</strong> 7 rules pass, 2 fail (open crossing p90 30 m,
+            max sightline 310 m). Navmesh 100%. Tracked bot round: 72 of 76 left the start, 14 reached an
+            objective, 0 stalls.</dd></div>
           </dl>
         </li>
 
         <li class="map-card">
-          <p class="map-card__state"><span class="badge badge--wip">In early work</span></p>
+          <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Ravenshoe Crossing</h3>
           <p class="map-card__terrain">Fictional high&#8209;country crossing</p>
           <p>A gorge crossed by a 68 m iron lattice&#8209;girder road bridge, with a stone gatehouse on the
@@ -809,60 +1030,94 @@
           and the gorge are original geometry; cleared asset packs dress them.</p>
           <dl class="map-card__meta">
             <div><dt>Engagement</dt><dd>Chokepoint control across a crossing</dd></div>
-            <div><dt>State</dt><dd><strong>Built and dressed</strong> &mdash; 467 actors, and 32 of 32
-            structural audit checks passing. Navigation is not baked yet, so it is not yet playable with
-            bots, and it is early enough that all of this will change</dd></div>
+            <div><dt>State</dt><dd><strong>WIP.</strong> Spawn exposure 64 of 64 across the gorge, Objective B
+            parity 69% and max sightline 336 m; cover density passes. Phase plan written, dry run only.</dd></div>
+          </dl>
+        </li>
+
+        <li class="map-card">
+          <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
+          <h3 class="map-card__name">Marringa Point</h3>
+          <p class="map-card__terrain">Coastal shelf, headland and dunes &middot; names provisional</p>
+          <p>A fictional coastal shelf with a beach&#8209;edge boundary, a headland and a dune camp. It
+          began as a cleared coastal showcase and is now a Phase 1 blockout with three sequential
+          objectives, dressed with ghost gums, cover and grass.</p>
+          <dl class="map-card__meta">
+            <div><dt>Engagement</dt><dd>Open coastal approach, three objectives</dd></div>
+            <div><dt>State</dt><dd><strong>WIP.</strong> After nav-block fixes, 44 of 48 test routes resolve
+            and 4 are partial; the navmesh was rebuilt in memory and still needs a confirmed save. Bot round:
+            66 of 78 left deployment, 47 reached an objective, 0 stalls. Cover density 0.24; parity
+            59&ndash;83% (not re-measured since 26 Oct).</dd></div>
           </dl>
         </li>
       </ul>
 
       <div class="card maps__audit">
-        <h3 class="maps__audit-title">Measured against their own rules, and not signed off</h3>
+        <h3 class="maps__audit-title">Where the eight maps stand</h3>
         <p>
-          A read&#8209;only tool loads a map and measures it against the design rules written for Dry
-          River: how far a player crosses open ground between cover, how long a sightline runs, how much
-          hard cover there is against soft, whether any starting position can see an enemy starting
-          position, and whether each team walks about as far to reach each objective. It never moves,
-          places or saves anything. The rules were written for a hand&#8209;built blockout and had never
-          been measured against the built maps, so most of them fail.
+          Readiness is recorded honestly. The producer&rsquo;s direction (26&nbsp;October&nbsp;2026) split
+          the maps into <strong>finalising</strong> and <strong>work in progress</strong>. Finalising maps
+          are the focus until each passes its audit, a tracked bot round and the producer&rsquo;s look; the
+          others are measured and still open. <strong>None is producer-accepted yet</strong>, and no map is
+          signed off.
         </p>
         <dl class="kv">
           <div>
-            <dt>Saltbush</dt>
-            <dd><strong>7 pass, 3 fail.</strong> 95% navigation coverage, dense cover, no start pair
-            can see another, longest sightline 148 m. Its failures are walk imbalance on two objectives
-            and a cover mix that is almost entirely hard.</dd>
+            <dt>Finalising</dt>
+            <dd><strong>Red Gum Station, Wandarra, Saltbush.</strong> Tracked bot rounds ran on all three
+            in Session 122 (E5); audit gaps remain in crossing distance, sightlines or cover mix.</dd>
           </div>
           <div>
-            <dt>Selat Canal</dt>
-            <dd><strong>5 pass, 5 fail.</strong> A player crosses 2 m of open ground and is behind
-            something &mdash; the best close&#8209;quarters map in the project. Every objective fails the
-            fairness comparison, on a map 55 m wide with the two teams starting 51 m apart.</dd>
+            <dt>Work in progress</dt>
+            <dd><strong>Dry River, Selat Canal, Ravenshoe Crossing, Bluestone, Marringa Point.</strong>
+            Latest audit figures are from Sessions 119&ndash;120; several have known navigation or spawn
+            issues to close.</dd>
           </div>
           <div>
-            <dt>Dry River</dt>
-            <dd><strong>3 pass, 6 fail.</strong> The map the others are measured against fails its own
-            rules, over 261 &times; 194 m of walkable ground: 35 of 64 start pairs can see each other, an
-            eighth of the ground has no cover within 30 m, and the Farmstead objective is 2.4&times;
-            further from one team than the other.</dd>
-          </div>
-          <div>
-            <dt>Red Gum Station</dt>
-            <dd><strong>3 pass, 6 fail, 1 not applicable.</strong> A kilometre of open paddock with
-            twelve hard cover objects, no soft cover, and a navigation volume covering 17% of the
-            walkable ground. It is in the game and it is not playable as it stands.</dd>
+            <dt>How it is measured</dt>
+            <dd>A read-only in-editor audit and tracked PIE bot rounds measure cover, crossing distance,
+            sightlines, spawn exposure and walk parity. They do not measure whether a map is <em>fun</em>,
+            and navigation bakes are still attended editor work.</dd>
           </div>
         </dl>
         <p class="section__note">
-          Ravenshoe Crossing and Bluestone have not been audited yet. None of these figures measure
-          whether a map is <em>fun</em>, and none of them can tell whether a piece of cover is fairly
-          placed &mdash; that still needs people playing it. The audit also caught a defect in the spawn
-          tool, which had been measuring exposure against a single enemy point instead of all 64 pairs,
-          so every map's previous exposure figure was optimistic. The measurements come from
-          <code>Docs/MAPS_PLAYABILITY_AUDIT.md</code>; the tool is
-          <code>Tools/Unreal/audit_map_playability.py</code>.
+          Figures come from <code>Docs/CURRENT_STATE.md</code> &sect;4.3 and
+          <code>Docs/MAPS_PLAYABILITY_AUDIT.md</code>; they are pre-alpha measurements and will change.
+          Every map is an original, fictional location.
         </p>
       </div>
+    </div>
+  </section>
+
+  <!-- ====================== OFFICIAL IDENTITY ====================== -->
+  <section class="section section--band identity" id="identity" aria-labelledby="identity-title">
+    <div class="shell identity__inner">
+      <div class="identity__copy">
+        <p class="eyebrow">Official identity</p>
+        <h2 id="identity-title" class="section__title">The Southern Spear mark</h2>
+        <p class="section__lede">
+          The official mark pairs a spear with the Australian continent and the Southern Cross, framed
+          on topographic contours. The emblem, stacked lockup and horizontal banner are approved brand
+          assets: use them unaltered, and never recolour or redraw them.
+        </p>
+        <ul class="identity__list" role="list">
+          <li><strong>Emblem</strong> &mdash; spear, continent and Southern Cross, cropped from the approved badge</li>
+          <li><strong>Stacked lockup</strong> &mdash; emblem and wordmark on the brass-framed plate</li>
+          <li><strong>Horizontal banner</strong> &mdash; the wide header mark for articles, streams and covers</li>
+        </ul>
+        <p class="identity__actions">
+          <a class="btn btn--brass" href="presskit.html#brand">Open the brand kit</a>
+          <a class="btn btn--outline" href="gallery.html#brand">See the marks</a>
+        </p>
+      </div>
+      <figure class="identity__figure">
+        <picture>
+          <source type="image/avif" srcset="assets/brand/southern-spear-banner-960.avif 960w, assets/brand/southern-spear-banner-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 680px">
+          <source type="image/webp" srcset="assets/brand/southern-spear-banner-960.webp 960w, assets/brand/southern-spear-banner-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 680px">
+          <img src="assets/brand/southern-spear-banner-1280.jpg" width="1280" height="320" loading="lazy" decoding="async" alt="Official Southern Spear horizontal banner with the emblem and the project wordmark.">
+        </picture>
+        <figcaption>Official horizontal banner &middot; one of the approved marks in the brand kit.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -880,28 +1135,28 @@
       <ul class="explore" role="list">
         <li class="explore__item reveal">
           <a class="explore__card" href="how-it-plays.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-redgum-a25-hud-960.jpg" width="960" height="409" loading="lazy" decoding="async" alt="A first-person view in the build with the new HUD: compass, objectives and ammunition."></span>
+            <span class="explore__img"><img src="assets/screenshots/shot-showcase-firstperson-hud-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view at Red Gum with the in-development HUD: minimap, objectives, ammunition and health."></span>
             <span class="explore__body"><span class="explore__kicker">Training and operations</span><strong class="explore__title">How a match plays</strong>
               <span class="explore__text">Qualification, roles, the objective, and one match seen from two sides.</span><span class="explore__go" aria-hidden="true">Read more &rarr;</span></span>
           </a>
         </li>
         <li class="explore__item reveal">
           <a class="explore__card" href="gallery.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-redgum-bushmasters-960.jpg" width="960" height="409" loading="lazy" decoding="async" alt="Two camouflaged Bushmaster vehicles parked on red earth at the Red Gum drop-off."></span>
+            <span class="explore__img"><img src="assets/screenshots/shot-map-saltbush-range-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view from a ridge on Saltbush: a dirt track crossing a dry grassy basin between rocky hills."></span>
             <span class="explore__body"><span class="explore__kicker">Captures and concept art</span><strong class="explore__title">The gallery</strong>
               <span class="explore__text">Every in-engine capture, dated, plus the concept board, each one labelled.</span><span class="explore__go" aria-hidden="true">Open the gallery &rarr;</span></span>
           </a>
         </li>
         <li class="explore__item reveal">
           <a class="explore__card" href="roadmap.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-dryriver-watchtower-960.jpg" width="960" height="409" loading="lazy" decoding="async" alt="A watchtower on the Dry River map in the build."></span>
+            <span class="explore__img"><img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees."></span>
             <span class="explore__body"><span class="explore__kicker">Status and route forward</span><strong class="explore__title">The roadmap</strong>
               <span class="explore__text">Where the project is, seven phases, and the order of work from here.</span><span class="explore__go" aria-hidden="true">See the plan &rarr;</span></span>
           </a>
         </li>
         <li class="explore__item reveal">
           <a class="explore__card" href="changelog.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-maf-patrol-960.jpg" width="960" height="409" loading="lazy" decoding="async" alt="A Murasian Armed Forces patrol in the build."></span>
+            <span class="explore__img"><img src="assets/screenshots/shot-map-dryriver-tower-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view on Dry River: a timber watchtower beside a gum tree on red earth, with long shadows across the ground."></span>
             <span class="explore__body"><span class="explore__kicker">Evidence, not narrative</span><strong class="explore__title">The changelog</strong>
               <span class="explore__text">Every working session: what was done, how it was tested, what is next.</span><span class="explore__go" aria-hidden="true">Read the log &rarr;</span></span>
           </a>

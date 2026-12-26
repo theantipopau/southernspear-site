@@ -14961,3 +14961,47 @@ None new; the next free id is R-134.
 ### NEXT ACTION
 
 Finish stage 1 of `Docs/PRE_ALPHA_REVIEW.md`: capture both teams' views at the same moment and the spawn vehicles in play, then a clean speed run.
+
+## Session 138 - 2026-12-27 - Spawn vehicles repaired and weathered; both teams' views captured at the same moment
+
+### COMPLETED
+
+- **Bushmaster wheels (E6).** `spawn_vehicles.py` turned the wheels the wrong way, so the plain inner disc faced out. The hubs now face out. The model was rebuilt with Blender 5.3 and imported again.
+- **Dust and wear on all four vehicles (E6).** One shared material function, `MF_SS_VehicleDust`, puts dust low on the hull and on upward faces over slightly faded paint. The import scripts apply it, so a new import keeps it.
+- **ASLAV masts (E6).** The two "white antennas" of the review are correctly modelled counter-IED jammer masts. They are now olive.
+- **Detail settings (E1, read back after import).** The Tigr is now Nanite. The three Nanite hulls keep 1 MB of detail always in memory. The Bushmaster keeps ordinary rendering because of its translucent glass, and has four detail levels: 46,618, 23,308, 9,324 and 3,263 triangles. 42 small ASLAV textures are capped at 512 or 1024 pixels.
+- **Both teams' views at the same moment (E6, and E7 for one editor process only).** A listen server and one client on Red Gum, one player per team. Each player's own world showed their side as Bushmaster and ASLAV and the other side as Tigr and BMP-3, for all six vehicles, and both windows were captured on two of them.
+
+### FILES CHANGED
+
+- Tools: `Tools/Blender/spawn_vehicles.py`, `Tools/Unreal/import_spawn_vehicles.py`, `Tools/Unreal/import_aslav.py`, `Tools/Unreal/import_bmp3.py`; new `Tools/Unreal/weather_vehicles.py`, `vehicle_lineup.py`, `vehicle_lineup.sh`, `vehicle_sheet.py`, `pie_two_views_check.py`
+- Assets: `Art/Vehicles/Bushmaster/SS_Bushmaster.fbx`, `Content/Art/Vehicles`
+- Docs: `Docs/PRE_ALPHA_REVIEW.md`, `Docs/evidence/s138/two_views/result.json`, `Docs/CHANGELOG.md`
+
+### TESTING
+
+- `blender --background --factory-startup --python Tools/Blender/spawn_vehicles.py`: 46,660 triangles reported, no error.
+- `python Tools/Unreal/mcp_client.py runfile E:/SouthernSpear/Tools/Unreal/weather_vehicles.py`: no import error and no material compile failure in the log.
+- `Tools/Unreal/vehicle_lineup.sh`: same place, cameras and light before and after; images viewed, `Docs/evidence/s138/vehicles/sheet_before.jpg` and `sheet_after.jpg` (local only).
+- `python Tools/Unreal/pie_two_views_check.py`: images viewed, `Docs/evidence/s138/two_views/sheet.jpg` (local only).
+- `python Tools/validate_project_docs.py`: PASS.
+- NOT RUN: C++ build and automation suite (no code changed), a packaged build, two processes or two PCs, frame time before and after, the Bushmaster detail levels at a distance, uniforms in the paired capture.
+
+### ASSETS
+
+- New: `/Game/Art/Vehicles/Shared/MF_SS_VehicleDust` (project work; it samples an engine noise texture). The four vehicles were imported again from the same sources.
+
+### RISKS
+
+None new; the next free id is R-134.
+
+### DEFECTS FOUND
+
+- Both human players joined team 1 when they started together (found by the paired check). The host was moved with Lyra's `SetTeam` cheat for the capture. Team balance between humans needs a check before the two-PC test.
+- A background editor draws about 3 frames a second, so Nanite vehicles look shredded for about 20 s after a map load (found by capture). This is a capture trap; it was not seen in the match captures.
+- `delete_all_material_expressions_in_function` leaves expressions behind, which duplicated the function inputs and broke every material using it (found by the compile log). The script now repeats it until the function is empty.
+- Reading a material whose function had been rebuilt crashed the editor's Python once. The editor was restarted with nothing unsaved.
+
+### NEXT ACTION
+
+Check how two human players are assigned to teams when they join together, and fix it if they can start on the same side, before the two-PC test.

@@ -14603,3 +14603,361 @@ None in the shipped code. The first build failed on a typo in the new test (`ESS
 ### NEXT ACTION
 
 Build the 01-G2 results screen on the Session 132 data: viewer result (win, loss, draw), final score, both teams sorted by score, own XP lines with reasons, rank before and after, time until the next map, 3 ACR / MAF names, no-colour cues; check at 1920x1080, 2560x1440 and 3840x2160 with 16 names including one of maximum length, and capture win, loss and draw from both teams (E6).
+
+---
+
+## Session 133 - 2026-12-20 - 01-G2 step 2 results screen captured (draw, Team One); 01-G3 map rotation rules and settings; 02-W3 flat weapon materials applied and A89 brightened per D-134
+
+### COMPLETED
+
+**01-G2 step 2 - results screen (E1, E2, E3, E4; E6 for one draw capture, viewer Team One).** Added `USSMatchResultsViewModel` (pure, engine-light view: viewer outcome Victory / Defeat / Draw from the viewer's team and the match winner, Invalid without an authorised team per ADR-017; final team scores; both teams sorted by score; the viewer's own XP lines with their reasons; level before/after; time until the next map; viewer-relative 3 ACR / MAF team names through `FSSTeamIdentity::ResolveLocality`; word cues for the outcome without colour) and `USSMatchResultsWidget` in `SouthernSpearUI`. `USSPlayerHudSubsystem` shows the widget when `USSMatchResultsState` holds results, hides the round-end panel and the HUD widgets while it is up, and restores them when it is gone. Score is the match XP earned (producer decision D-132, 20 Dec 2026). Three new tests: `SouthernSpear.UI.MatchResults.Model`, `SouthernSpear.UI.MatchResults.RowOrder`, `SouthernSpear.UI.MatchResults.Edges` (E4). PIE capture on `L_RedGum_01`: an Objective Assault round ended as a time-expiry draw and the real results screen was captured at the PIE viewport's native 2037x1222, viewer on Team One (3 ACR) (E6; `Docs/evidence/s133/01-G2/after_draw_teamone_2037x1222.png`, `Docs/evidence/s133/01-G2/result.json`). The first capture showed four visual defects (old round-end panel showing through the semi-transparent panel, stray leading dash before `DRAW`, `SCORE` and `CAPTURES` headers touching, HUD not dimmed); all four were corrected and read clear in the recapture (E6). Leftovers by eye: small gap before `DRAW`, `+150 XP` not right-aligned. NOT captured: win, loss, Team Two view, and 1920x1080, 2560x1440 and 3840x2160 with UI (`HighResShot` renders the 3D scene only, no Slate/UMG; those PNGs were renamed `scene_only_*.png`).
+
+**01-G3 - map rotation (E1, E2, E3, E4; runtime travel not observed).** `USSMapRotationSettings` in `Config/DefaultGame.ini` (`[/Script/SouthernSpearObjectives.SSMapRotationSettings]`): `L_RedGum_01` -> `L_Wandarra_01` -> `L_Saltbush_01`, all `Objective`. Pure `FSSMapRotationRules`: `SelectNext` (next valid entry after the current map, at most one full loop, skips empty, invalid and repeated entries, `INDEX_NONE` when nothing else is valid) and `BuildTravelURL` (keeps the current options in order, replaces `Rules` with the entry's mode). The Objective Assault director travels with `UWorld::ServerTravel` after the post-match hold; rotation is on by default, `?Rotation=0` keeps the map for tests and captures, and PIE skips travel unless the map URL has `?Rotation=1` (logged once). `SSMapRotationSettings` added to `SouthernSpearObjectives.Build.cs`. Three new tests: `SouthernSpear.Objectives.MapRotation.Select`, `.TravelURL`, `.Settings` (E4). The map change at runtime was NOT run.
+
+**02-W3 - flat weapon materials (E1, E2, E3, E6).** Applied the flat `M_SS_FlatPBR` materials to 10 static meshes in `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/` (A25, A4, A4_NoMag, A416, A416_NoMag, A88, A88_NoMag, A88G, A88G_NoMag, A9): 26 slots applied, 24 kept; 2 slots on `SM_A25` (grip `mss_a2_fde_co`, PMAG `mss_ar10_magpul_co`) were reverted because the borrowed atlases rendered as scrambled camo noise (E3, editor viewport close-ups; `Docs/evidence/s133/02-W3/result.json`). First-person check in PIE on `L_Wandarra_01`, sun and shade: A88, A416, A4, A25, A9 OK; A89 near-black in full sun (E6; `Docs/evidence/s133/02-W3/fp_wandarra/result.json`). Diagnosis (`Docs/evidence/s133/02-W3/a89_diagnosis.md`, E1): the A89 source texture is itself very dark; its Elcan lens material instance was parented to `M_SS_FlatPBR`, which ignores its textures. Producer decision D-134 (20 Dec 2026): raised `WeaponBrightness` 2.2 -> 3.5 on the 7 A89 material instances parented to `M_SS_WeaponPBR`; reparented `MI_A89_adfrc_elcan_lens_co` from `M_SS_FlatPBR` to `M_SS_WeaponPBR` with `WeaponBrightness` 1.0 and `UseSMDI` 0 so its lens texture shows. Before/after captures in sun and shade on `L_Wandarra_01` (E6; `Docs/evidence/s133/02-W3/a89_fix/result.json`): the receiver is a lighter grey with more detail in shade, the lens shows its blue-grey disc texture, and it is still a dark gun (a 1.6x lift on a dark albedo, not a dramatic change).
+
+**01-G3 addendum - packaged host + loopback client, three map rotations (E5; E7 loopback only).** `Tools/Validation/run_packaged_hostjoin.cmd` ran the packaged Win64 Development client as a listen-server host plus one loopback client on one PC (`SS_HJ_MAP_OPTS=NumBots=0?RoundSeconds=15?PreRoundSeconds=2?PostRoundSeconds=3?RoundsToWin=1`, `SS_HJ_SECONDS=420`, 1920x1080; exit 0). The host log (`Docs/evidence/s133/01-G3/hostjoin_cal/host_SouthernSpear.log`, local only) shows three rotations: `L_RedGum_01` -> `L_Wandarra_01` at 23:57:35, `L_Wandarra_01` -> `L_Saltbush_01` at 23:59:41 and `L_Saltbush_01` -> `L_RedGum_01` at 00:01:47, each 20 s after `Objective Assault match over: draw (T1=0 T2=0 after 5 round(s))` and followed by `ProcessServerTravel` with the same options and `Rules=Objective`. The client log (`client_SouthernSpear.log`, local only) shows `Welcomed by server` and `LoadMap` on every map: `L_RedGum_01` (initial join 23:55:54), `L_Wandarra_01` (23:57:43), `L_Saltbush_01` (23:59:52) and `L_RedGum_01` (00:01:59), each after the host's travel. This is E5 standalone runtime and E7 loopback only: one PC, 127.0.0.1, no second PC, no dedicated server (R-09 open). On Wandarra the host logged two `Match results` blocks (23:59:22 and 23:59:26-29): the second follows the client's late level-up report (`Service profile: hurleym-524128554584 level 3`, 23:59:26.767) and the re-broadcast in `USSProgressionServerSubsystem::HandleProfileReported` (`SSProgressionSubsystems.cpp:316-330`); XP was awarded once (`MatchCompleted +150 XP` once per player). Minor; optional fix: send the refreshed block only to the reporting relay. Result record: `Docs/evidence/s133/01-G3/hostjoin_cal/result.json`.
+
+**01-G2 addendum - results screen in a packaged host at 1080p and 1440p (E6).** Three packaged host + loopback client runs on `L_RedGum_01` (`NumBots=0?RoundSeconds=15?PreRoundSeconds=2?PostRoundSeconds=3?RoundsToWin=1`, `SS_HJ_SHOTAT=110`, `SS_HJ_SECONDS=142`; `Docs/evidence/s133/01-G2/packaged_summary.json`). `packaged_1920x1080/host_shot.png` is 1920x1080 and shows the results screen for a draw with `YOUR XP +150` (levels 4->4 in this run, so the XP row sits in its no-rank-change layout, not a defect). `packaged_2560x1440/host_shot.png` is 2560x1440 and shows the rank-up row PTE 4 > LCPL 5 with the XP right-aligned. `packaged_3840x2160/host_shot.png` came out 1920x1080: the windowed `-ResX=3840 -ResY=2160` request was clamped (`systemresolution` 1920x1080 in the log; the display is 2560x1440), so 4K is NOT RUN on this display. The first 1080p attempt (`-SSShotAt=112`, `SS_HJ_SECONDS=128`, slow start, no shot) is kept in the backup logs. Remaining leftover in the packaged host shots: small gap before `DRAW`. The reviewed results shots are host only (the client's match-end timing differs). NOT captured: 4K with UI, win, loss, Team Two view.
+
+### FILES CHANGED
+
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSMatchResultsViewModel.h` (new; 01-G2 step 2 view model; E2)
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSMatchResultsViewModel.cpp` (new; E2)
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSMatchResultsWidget.h` (new; results screen widget; E2)
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSMatchResultsWidget.cpp` (new; E2)
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/Tests/SSMatchResultsViewModelTests.cpp` (new; `UI.MatchResults.Model`, `.RowOrder`, `.Edges`; E4)
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSPlayerHudSubsystem.h`, `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSPlayerHudSubsystem.cpp` (edited; show the results widget at match end, hide the round-end panel and the HUD while it is up; E2)
+- `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Public/SSMapRotationRules.h`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSMapRotationRules.cpp` (new; pure rotation rules; E2)
+- `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Public/SSMapRotationSettings.h` (new; rotation settings; E2)
+- `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/Tests/SSMapRotationTests.cpp` (new; `MapRotation.Select`, `.TravelURL`, `.Settings`; E4)
+- `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Public/SSObjectiveAssaultDirector.h`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp` (edited; `ServerTravel` after the post-match hold, `?Rotation=` option; E2)
+- `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/SouthernSpearObjectives.Build.cs` (edited; `SSMapRotationSettings`; E2)
+- `Config/DefaultGame.ini` (edited; `[/Script/SouthernSpearObjectives.SSMapRotationSettings]` three maps; E1)
+- `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/` (edited; 10 static meshes re-saved with flat materials: `A25/SM_A25`, `A4/SM_A4`, `A4/SM_A4_NoMag`, `A416/SM_A416`, `A416/SM_A416_NoMag`, `A88/SM_A88`, `A88/SM_A88_NoMag`, `A88G/SM_A88G`, `A88G/SM_A88G_NoMag`, `A9/SM_A9`; E3)
+- `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/A89/` (edited; 7 `MI_A89_*_co` material instances `WeaponBrightness` 2.2 -> 3.5 and `MI_A89_adfrc_elcan_lens_co` reparented to `M_SS_WeaponPBR`, `WeaponBrightness` 1.0, `UseSMDI` 0; D-134; E3)
+- `Tools/Cortex/fix_weapon_flat_materials_s123_dryrun.py`, `Tools/Cortex/weapon_lineup_s133.py`, `Tools/Cortex/a89_material_probe_s133.py`, `Tools/Cortex/a89_brighten_s133.py`, `Tools/Cortex/fp_material_check_s133.py`, `Tools/Cortex/pie_results_capture_s133.py` (new; session scripts)
+- `Docs/evidence/s133/README.md`, `Docs/evidence/s133/01-G2/result.json`, `Docs/evidence/s133/02-W3/README.md`, `Docs/evidence/s133/02-W3/plan.json`, `Docs/evidence/s133/02-W3/applied_plan.json`, `Docs/evidence/s133/02-W3/flat_materials_s123_plan.json`, `Docs/evidence/s133/02-W3/flat_materials_s123_applied.json`, `Docs/evidence/s133/02-W3/result.json`, `Docs/evidence/s133/02-W3/a89_diagnosis.md`, `Docs/evidence/s133/02-W3/a89_diagnosis.json`, `Docs/evidence/s133/02-W3/a89_fix/result.json`, `Docs/evidence/s133/02-W3/a89_fix/edit_values.json`, `Docs/evidence/s133/02-W3/fp_wandarra/result.json` (new; text evidence; images are local only and git-ignored)
+- `Docs/evidence/s133/01-G3/hostjoin_cal/result.json`, `Docs/evidence/s133/01-G2/packaged_summary.json` (new; addendum text evidence for the packaged map rotation and results runs; E5 and E6; the logs and PNGs beside them are local only and git-ignored)
+- `Docs/CURRENT_STATE.md`, `Docs/handoff/00_START_HERE.md` (edited; E1)
+- `Docs/CHANGELOG.md` (edited; this Session 133 entry)
+
+### TESTING
+
+- `Tools/Validation/build_editor.cmd`: exit 0, `Result: Succeeded` (E3; `Build/build_editor.log`). The first attempt failed on C4458 (`RulesMode` shadowing); corrected and rebuilt.
+- `Tools/Validation/run_automation_suite.cmd`: exit 0, 113 `Result={Success}`, 0 `Result={Fail}`, `TEST COMPLETE. EXIT CODE: 0` (E4; `Build/automation_suite.log`, `Saved/Logs/SouthernSpear.log`). New tests: `SouthernSpear.UI.MatchResults.Model`, `SouthernSpear.UI.MatchResults.RowOrder`, `SouthernSpear.UI.MatchResults.Edges`, `SouthernSpear.Objectives.MapRotation.Select`, `SouthernSpear.Objectives.MapRotation.TravelURL`, `SouthernSpear.Objectives.MapRotation.Settings`. Session 132 recorded 107 of 107.
+- `python Tools/validate_architecture.py`: exit 0, `PASS - no architecture violations found` (one accepted SS010 note, `SSFonts.h`).
+- `python Tools/check_unity_names.py`: exit 0, `PASS - no name clash across 9 module(s)`.
+- `python Tools/validate_project_docs.py`: exit 0, `PASS - no violations (5 note(s))` (the recorded deliberate exceptions in `Docs/DOC_GOVERNANCE.json`).
+- PIE results capture on `L_RedGum_01` (E6; `Docs/evidence/s133/01-G2/result.json`): first capture with four defects, corrected recapture `after_draw_teamone_2037x1222.png` clean by eye. `scene_only_1920x1080.png`, `scene_only_2560x1440.png` and `scene_only_3840x2160.png` are 3D scene only (no UI).
+- Editor dry run, apply and viewport lineup for 02-W3 (E3; `Docs/evidence/s133/02-W3/README.md`): 26 slots on 10 meshes, 24 kept, 2 reverted on `SM_A25`.
+- PIE first-person material check on `L_Wandarra_01` (E6; `Docs/evidence/s133/02-W3/fp_wandarra/result.json`): 12 captures, sun and shade, six weapons.
+- PIE A89 before/after captures on `L_Wandarra_01` (E6; `Docs/evidence/s133/02-W3/a89_fix/result.json`): `before_sun.png`, `before_shade.png`, `after_sun.png`, `after_shade.png`.
+- NOT RUN: win and loss results captures; Team Two view; results screen at 1920x1080, 2560x1440 and 3840x2160 with UI; a map change at runtime (01-G3 E5) in PIE or in a packaged host + client; two-PC LAN run; a packaged build; luminance measurement of the weapon materials (verdicts by eye).
+- `Tools/Validation/run_packaged_hostjoin.cmd` (packaged listen host + loopback client on one PC, `L_RedGum_01?listen`, `SS_HJ_MAP_OPTS=NumBots=0?RoundSeconds=15?PreRoundSeconds=2?PostRoundSeconds=3?RoundsToWin=1`, `SS_HJ_SECONDS=420`, 1920x1080): exit 0; host log shows rotations at 23:57:35, 23:59:41 and 00:01:47; client log shows `LoadMap` on every map at 23:57:43, 23:59:52 and 00:01:59 (E5; E7 loopback only, no second PC, no dedicated server, R-09 open; `Docs/evidence/s133/01-G3/hostjoin_cal/result.json`).
+- `Tools/Validation/run_packaged_hostjoin.cmd` (three runs with `SS_HJ_SHOTAT=110`, `SS_HJ_SECONDS=142`, requesting 1920x1080, 2560x1440 and 3840x2160): `host_shot.png` 1920x1080 OK (draw, `YOUR XP +150`) and 2560x1440 OK (rank-up PTE 4 > LCPL 5, XP right-aligned) (E6); the 3840x2160 request wrote 1920x1080 (clamped, `systemresolution` 1920x1080; display 2560x1440), so 4K NOT RUN (`Docs/evidence/s133/01-G2/packaged_summary.json`). The first 1080p attempt (`-SSShotAt=112`, `SS_HJ_SECONDS=128`, slow start, no shot) is recorded in the backup logs.
+- NOT RUN (addendum): 3840x2160 with UI (windowed `-ResX` clamped on this display); win and loss results from host and client; Team Two view; two-PC LAN run; forged shot in a package (R-106); dedicated server (R-09); the Wandarra double results block is unfixed.
+- Addendum checks: `python Tools/validate_project_docs.py` exit 0, `PASS - no violations (5 note(s))`; `git diff --check` exit 0; both new JSON files parse with `json.load`.
+
+### ASSETS
+
+- 10 static meshes re-saved with flat materials: `A25/SM_A25`, `A4/SM_A4`, `A4/SM_A4_NoMag`, `A416/SM_A416`, `A416/SM_A416_NoMag`, `A88/SM_A88`, `A88/SM_A88_NoMag`, `A88G/SM_A88G`, `A88G/SM_A88G_NoMag`, `A9/SM_A9` under `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/` (26 slots applied, 24 kept, 2 reverted on `SM_A25`). No asset was created; the plan re-used 22 existing flat material instances, created 0 and skipped 1 glass slot.
+- 8 A89 material instances re-saved under `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/A89/`: `MI_A89_adfrc_mag58_co`, `MI_A89_adfrc_maximi_co`, `MI_A89_adfrc_minimi_1_co`, `MI_A89_adfrc_minimi_2_co`, `MI_A89_adfrc_minimi_3_co`, `MI_A89_adfrc_elcan_co`, `MI_A89_mk48_mod_0_camo_co` (`WeaponBrightness` 2.2 -> 3.5); `MI_A89_adfrc_elcan_lens_co` (parent `M_SS_FlatPBR` -> `M_SS_WeaponPBR`, `WeaponBrightness` 1.0, `UseSMDI` 0; existing lens textures). No new texture, map or licence source; no asset register or licence register change.
+- `Config/DefaultGame.ini` gained the `SSMapRotationSettings` section (three maps, all `Objective`).
+- `Content/System/DefaultEditorMap/L_DefaultEditorOverview.umap` was saved twice by accident by Cortex editor restarts; restored from git (producer decision D-133). It is not a session change.
+- Addendum: no asset, map, config or image was added or changed. The two new evidence files are text (json); the logs and PNGs beside them are local only (git-ignored by `*.log` and `Docs/evidence/**/*.png`).
+
+### RISKS
+
+None new; the latest risk id stays R-133 and the next free id is R-134. Recorded limitations: the results screen is verified by one capture only (draw, Team One, 2037x1222); 1080p, 1440p and 2160p with UI were not captured; map rotation travel has not been observed at runtime; the A89 is still dark by eye (E6); two A25 slots (grip, PMAG) keep their old materials.
+- Addendum (supersedes the limitations sentence above): none new; the latest risk id stays R-133 and the next free id is R-134. Recorded limitations: the packaged rotation run used a loopback client on one PC (E7 loopback only); the packaged results captures are host only (draw); 3840x2160 was clamped to 1920x1080 and not run; win, loss and Team Two are not captured; the Wandarra double results block is minor and unfixed.
+
+### DEFECTS FOUND
+
+- C4458 `RulesMode` shadows a class member (found by the first build; corrected, rebuilt: E3).
+- Six results-widget defects, including overflow with many players and stale results carried into the next match (found by review; corrected: E2, E3, E4).
+- Four visual defects on the first results capture: old round-end panel showing through, stray leading dash before `DRAW`, `SCORE`/`CAPTURES` headers touching, HUD not dimmed (found by capture; corrected and re-captured: E6).
+- `HighResShot` renders the 3D scene only and drops Slate/UMG, so the 1920x1080, 2560x1440 and 3840x2160 results captures contain no UI (found by capture; the PNGs were renamed `scene_only_*.png`).
+- Cortex editor restarts saved `Content/System/DefaultEditorMap/L_DefaultEditorOverview.umap` twice by accident (found by `git status`; restored from git, D-133).
+- The A89 Elcan lens rendered as a flat white disc on a direct reparent to `M_SS_WeaponPBR` (found by capture; `WeaponBrightness` 1.0 and `UseSMDI` 0 set; re-captured: E6). The first frame after equipping the A89 renders flat white (shader warm-up; re-captured after warm-up).
+- Leftovers by eye, not corrected: small gap before `DRAW`; `+150 XP` not right-aligned.
+- Addendum: windowed `-ResX=3840 -ResY=2160` in a packaged run was clamped to 1920x1080 (`systemresolution.resx=1920 resy=1080`; display 2560x1440), so 3840x2160 was not run on this display (found by `file` on the shot and the host log).
+- Addendum: on Wandarra the host logged two `Match results` blocks for one match; a late level-up profile report makes `USSProgressionServerSubsystem::HandleProfileReported` (`SSProgressionSubsystems.cpp:316-330`) re-assemble and send the refreshed results to every relay; XP was awarded once. Minor; optional fix: send the refreshed block only to the reporting relay (found in the host log; unfixed).
+- Addendum: the small gap before `DRAW` is still visible in the packaged host shots (not corrected). The position of the XP row at 1080p is the layout when no level changes, not a defect.
+
+### NEXT ACTION
+
+Packaged host+client run with bots (NumBots>0) so one team wins, capturing win and loss results from both host and client views.
+
+---
+
+## Session 134 - 2026-12-20 - Visual pass: PIE captures on Wandarra, Red Gum and Saltbush; causes of the first-person rifle yaw, floating left hand and muzzle-light blow-out found by code inspection
+
+### COMPLETED
+
+**Visual pass (E6; advisor-reviewed, not producer accepted - E8 not reached).** PIE screenshots were taken on three maps with `Tools/Cortex/visual_pass_s134.py` (parameterised by map, output folder and bots) and reviewed. `L_Wandarra_01`: 14 shots - third-person soldiers of the own team and the other team in sun and shade (01-06), and first-person A416, A88, A89 and A4 idle and firing in sun (07-14); the capture job stopped at 14 shots because of a token cap. `L_RedGum_01`: 10 shots - lighting (01-04), third-person soldiers of both teams at mid range in sun and shade (05-08), running (09) and crouching (10). `L_Saltbush_01`: 10 shots with 6 bots. Text evidence is in `Docs/evidence/s134/visual_pass/README.md` and the three `result.json` files; the PNG images stay on local disk only and are git-ignored (LFS budget). No game code, config or content was changed.
+
+**Causes found by code inspection (E1; unfixed).** First-person rifle yaw: in `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSFirstPersonSubsystem.cpp:1008-1010`, the rifle arms set takes `Forward` from the clip's bone axis (`BoneForward`) instead of +Y; the grip frame aligns to that bone axis, so the rifle sits about 35 degrees off with the optic toward the camera. Floating left hand (A4, A416): the A4 lacks the `LeftHandGrip` socket, and the A416 lacks its `GripNudgeCm` / hand rows in `Config/DefaultGame.ini` (around line 519). Muzzle light blow-out: the defaults in `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSMuzzleLightSubsystem.h:17-19` are Candela 2500, RadiusCm 700 and Seconds 0.045.
+
+### FILES CHANGED
+
+- `Tools/Cortex/visual_pass_s134.py` (new; PIE capture script, parameterised by map, output folder and bots; untracked, not committed)
+- `Docs/evidence/s134/visual_pass/README.md` (new; text evidence, E1 and E6)
+- `Docs/evidence/s134/visual_pass/wandarra/result.json`, `Docs/evidence/s134/visual_pass/redgum/result.json`, `Docs/evidence/s134/visual_pass/saltbush/result.json` (new; shot lists and notes; E6). `redgum/result.json` was written by hand from the notes because PIL is missing in the editor Python; `saltbush/result.json` was written by the earlier capture run; `redgum/state.json` and `saltbush/state.json` are the capture job's state files. The PNG images are local only and git-ignored.
+- Third-party UE skill packs installed locally under `.claude/skills/` (untracked, not committed; not part of the game or its build)
+- `Docs/CHANGELOG.md` (edited; this Session 134 entry)
+- Addendum: `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSMuzzleLightSubsystem.cpp`, `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSMuzzleLightSubsystem.h` (edited; D-137 daylight cut)
+- Addendum: `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSCharacter.cpp` (edited; D-141 corpse anim-cull and ragdoll pose refresh)
+- Addendum: `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp` (edited; D-141 flank Z check)
+- Addendum: `Config/DefaultGame.ini` (edited; D-144/D-145 three rows each for A416@ and A4@SK_FP_Arms_Rifle_Skeleton)
+- Addendum: `Tools/Cortex/fp_hand_diag_s134.py`, `Tools/Cortex/fp_hand_diag2_s134.py`, `Tools/Cortex/fp_hand_fit_dump_s134.py`, `Tools/Cortex/fp_hand_fit_apply_s134.py`, `Tools/Cortex/fp_hand_fit_final_s134.py` (new; untracked, not committed)
+- Addendum: `Docs/evidence/s134/fp_hand_fit/README.md` (new; text evidence, E6)
+
+### TESTING
+
+- Addendum build and tests: `Build.bat SouthernSpearEditor Win64 Development` exit 0 (E3); automation suite exit 0, 113 tests `Result=Success` (E4).
+- PIE captures (E6; `Docs/evidence/s134/visual_pass/README.md`): `L_Wandarra_01` 14 shots, `L_RedGum_01` 10 shots, `L_Saltbush_01` 10 shots with 6 bots; advisor-reviewed, not producer accepted (E8 not reached).
+- NOT RUN: producer acceptance (E8); multiplayer (E7); a packaged build; performance measurement.
+
+### ASSETS
+
+No game asset, map or config was created, edited or saved. Third-party UE skill packs were installed locally under `.claude/skills/` (untracked, not committed); no asset register or licence register change. The capture PNGs stay on local disk only (git-ignored, LFS budget). Addendum: `Config/DefaultGame.ini` was edited (three rows each for A416@ and A4@SK_FP_Arms_Rifle_Skeleton); no asset or map was created or saved.
+
+### RISKS
+
+None new; the latest risk id stays R-133 and the next free id is R-134. Recorded limitations: the visual pass is E6 only (advisor-reviewed, not producer accepted); the causes are E1 code inspections and are not fixed; the defects below remain open.
+
+### DEFECTS FOUND
+
+- First-person rifles (A416, A88, A89, A4) are yawed about 35 degrees with the optic toward the camera (found by PIE capture review on Wandarra shots 07-14; cause found by code inspection, `SSFirstPersonSubsystem.cpp:1008-1010`).
+- The left hand floats off the weapon on the A416 and the A4; the same defect was in the s133 captures (found by PIE capture review on Wandarra shots 07, 08, 13 and 14; cause found by code inspection: the A4 lacks the `LeftHandGrip` socket, the A416 lacks its `GripNudgeCm` / hand rows around `Config/DefaultGame.ini:519`).
+- Muzzle light blows soldiers and the road to near-white in third-person fire shots 04 and 06 and in all first-person fire shots (found by PIE capture review; cause found by code inspection, `SSMuzzleLightSubsystem.h:17-19`: Candela 2500, RadiusCm 700, Seconds 0.045).
+- Bots were caught airborne in odd leaping poses (found by PIE capture review, Wandarra shots 05 and 06).
+- Road asphalt is noisy and visibly repeats (found by PIE capture review, Wandarra).
+- MAF camo is blotchy and low resolution up close (found by PIE capture review, Wandarra shot 02).
+- First-person sleeve camo is blocky (found by PIE capture review, Wandarra).
+- The Wandarra capture job stopped at 14 shots because of a token cap (found by PIE capture review).
+- Deep shade crushes to near-black; Bushmaster vehicles are near-black (found by PIE capture review, Red Gum shot 03).
+- Third-person soldiers are small and washed out (found by PIE capture review, Red Gum shots 05-08).
+- Running shot 09 missed the soldier (found by PIE capture review, Red Gum).
+- The capture script did not write `result.json` on Red Gum because PIL is missing in the editor Python; the file was written by hand from the notes (found by capture; `redgum/state.json` records `ModuleNotFoundError: No module named 'PIL'`).
+- On Saltbush, shots 02 and 03 show no soldier (03 is a bare shaded slope), shot 06 has the enemy off-centre at the right edge, and the "shade" spot in shot 07 is mostly sunlit (found by PIE capture review).
+- Saltbush shot 10 is a low run, not a confirmed crouch: the bot AI stands the bot up again (found by PIE capture review).
+- A hard straight terrain edge (mesh seam) was seen in Saltbush shots 08 and 10 (found by PIE capture review).
+
+### Session 134 addendum - D-137/D-141/D-143/D-145 fixes
+
+- **Muzzle light (D-137; E2/E3).** A daylight cut was added to the muzzle-light defaults in `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSMuzzleLightSubsystem.cpp` and `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSMuzzleLightSubsystem.h` (rifles now 500 cd, 400 cm, 0.045 s; pistol 250 cd; marksman 700 cd). `Docs/evidence/s134/fp_hold_fix/result.json` records the PIE captures, advisor-reviewed (E6): the `ss.FP.RifleViewForward` comparison changed only the A416 slightly, the A88, A4 and A89 looked the same before and after, the A4/A416 left arm still hung off the rifle, and the muzzle-flash shot was inconclusive (no flash in frame; the file named A88 shows the A89), so the light cut is not visually verified. The earlier premise that the rifle yaw comes from `SSFirstPersonSubsystem.cpp:1008-1010` was wrong, and the test cvar `ss.FP.RifleViewForward` was removed (D-143); `SSFirstPersonSubsystem.cpp` is unchanged versus HEAD.
+- **D-141 (E3; NOT verified in PIE).** `SSCharacter.cpp` now exempts dead and ragdolling bodies from the bot anim-cull and refreshes the ragdoll pose (the floating rifle on corpses); `SSObjectiveAssaultDirector.cpp` adds a 150 cm flank Z check so bots do not take mid-air flank points. Compiled; no PIE check was run.
+- **Left hand (D-144/D-145; correction; E6 advisor-reviewed, not producer accepted).** All four rifles DO have the `LeftHandGrip` socket; the hand followed the first-person socket (A416 7.3 cm, A4 4.7 cm off). Fitted with `Tools/Unreal/fit_hold.py` (zones 16-28 / 18-32 cm) and `Tools/Unreal/fit_fingers.py`; three rows each were added for `A416@SK_FP_Arms_Rifle_Skeleton` and `A4@SK_FP_Arms_Rifle_Skeleton` in `Config/DefaultGame.ini` (`GripNudgeCm`, `HandRotationOffsetByHold`, `FingerPoseByHold`). First person, measured by `Tools/Unreal/measure_left_hand_hold.py`: before A416 wrist 56 deg, palm gap 7.6 cm, fingers 0/15; A4 71 deg, 10.7 cm, 0/15. After, loaded from config in a fresh editor (tags A416z/A4z): A416 30 deg, 2.4 cm, 4/15; A4 17 deg, 2.3 cm, 2/15. The A416 wrist is above the 25 deg target; the producer accepted the fit as is (D-146), so the 25 deg target is waived for the A416. Third person is unchanged and not fitted (A416 44 deg, A4 47 deg). Captures `before_*.png`, `after_*.png` and `final_*.png` (incl. `final_A88.png`, the A88 regression check, unchanged) are local only; see `Docs/evidence/s134/fp_hand_fit/README.md`.
+- **Tool trap.** `Tools/Unreal/apply_hold_fits.py` prints ini lines from an incomplete seed that drops the `A88@SK_FP_Arms_Rifle_Skeleton` and `A88G@SK_FP_Arms_Rifle_Skeleton` rows; never paste its output verbatim.
+- **TESTING (addendum).** `Build.bat SouthernSpearEditor Win64 Development` exit 0 (E3); automation suite exit 0, 113 tests `Result=Success` (E4). NOT RUN: PIE check of corpses, airborne bots and muzzle flash under fire; third-person hand; multiplayer.
+
+### NEXT ACTION
+
+Verify in PIE the corpse rifle, airborne bots and muzzle flash under fire.
+
+## Session 135 - 2026-12-21 - Visual pass: Wandarra road streaks fixed with square segments, MAF camo reimport, glass UI kit
+
+### COMPLETED
+
+**Wandarra road streaks fixed with square segments (E6, visual review of `after_segments.png`; E1/E2 for the scripts).** The streaks came from unit cubes stretched about 300x, not from the textures (asphalt texture survey was isotropic). A world-aligned material (`M_W_RoadWorldAligned` / `MI_W_RoadWorldAligned`) did not fix the streaks; both were deleted after a reference check (producer decision D-157; script `Tools/Cortex/delete_unused_road_materials_s135.py`; evidence `Docs/evidence/s135/asphalt/delete_unused.json`). `MI_W_Asphalt_1` and `MI_W_Asphalt_2` were kept because `L_Wandarra_01` still references them. `L_Wandarra_01` now has 78 square road-segment actors `SS_MAP_W_RoadSeg_*` (Main 43, Cross 14, Cross2 21), 700 cm on an edge, with `MI_W_Asphalt` and no collision. The original road actors are hidden and keep their collision. Evidence is in `Docs/evidence/s135/asphalt/`: `after_segments.png` was viewed and the streaks are gone (E6); the other captures and probe JSON stay on local disk. Scripts: `Tools/Cortex/road_segments_s135.py`, `Tools/Cortex/road_world_aligned_s135.py`, `Tools/Cortex/road_streak_diag_s135.py`, `Tools/Cortex/asphalt_texture_export_s135.py`, `Tools/Cortex/delete_unused_road_materials_s135.py`.
+
+**MAF camo reimport (E2; not seen in play).** Five textures were reimported: `T_SS_MAF_G3_Pants_co`, `T_SS_MAF_G3_Shirt_co`, `T_SS_QB_Jeans_MAF_co`, `T_SS_QB_Shirt_MAF_co`, `T_SS_Tile_MAF`. Script: `Tools/Cortex/reimport_maf_camo_s135.py`. Before and after captures and `result.json` are in `Docs/evidence/s135/camo/`.
+
+**SouthernSpearUI motion helpers and glass kit (E3 build, E4 tests; E5/E6 not claimed).** Motion helpers (easing, fades) and the glass kit (GlassPanel, GlassButton, FractionBox, palette tokens) were added in `SSWidgetKit.h` and `SSPalette.h`; the kill feed, class select and HUD subsystem motion were updated. The pause menu, scoreboard, match results (`SSMatchResultsWidget.cpp`/`.h`) and loading screen (`SSLoadingScreenWidget.cpp`) glass restyles followed. They are built and tested: `Tools/Validation/build_editor.cmd` exit 0 (E3); `validate_architecture.py` exit 0; `check_unity_names.py` exit 0; `Tools/Validation/run_automation_suite.cmd` exit 0 with 113 `Result={Success}`, 0 Fail counted in `Saved/Logs/SouthernSpear.log` (E4). Not viewed in PIE (E5/E6 not claimed).
+
+**Red Gum shade lift reverted (trial measured by script, reverted and not saved; E6 not claimed).** SkyLight intensity x1.8 gave only +7% shade (shade 1.442 to 1.539, sunlit +0%), so it was reverted and the level is unchanged (`saved: false` in `Docs/evidence/s135/redgum/result.json`). The retest script `Tools/Cortex/redgum_shade_s135.py` was NOT RUN because the editor MCP failed to connect.
+
+### FILES CHANGED
+
+- `Content/Maps/L_Wandarra_01.umap` (edited and saved; 78 `SS_MAP_W_RoadSeg_*` actors added, originals hidden with collision kept)
+- `Content/Art/Environment/Wandarra/Materials/MI_W_Asphalt.uasset` (edited); `M_W_RoadWorldAligned.uasset` and `MI_W_RoadWorldAligned.uasset` (deleted after a reference check, D-157); `MI_W_Asphalt_1.uasset` and `MI_W_Asphalt_2.uasset` kept because `L_Wandarra_01` still references them
+- `Art/Characters/Textures/T_SS_MAF_G3_Pants_co.png`, `T_SS_MAF_G3_Shirt_co.png`, `T_SS_QB_Jeans_MAF_co.png`, `T_SS_QB_Shirt_MAF_co.png`, `T_SS_Tile_MAF.png` and the matching `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/` textures (reimported; 5 `.uasset` files)
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSWidgetKit.h`, `Private/SSKillFeedWidget.cpp`, `Private/SSClassSelectWidget.cpp`, `Private/SSPlayerHudSubsystem.cpp`, `Private/SSMenuWidget.cpp`, `Private/SSScoreboardWidget.cpp`, `Private/SSMatchResultsWidget.cpp`, `Private/SSLoadingScreenWidget.cpp`, `Public/SSPalette.h`, `Public/SSKillFeedWidget.h`, `Public/SSClassSelectWidget.h`, `Public/SSMenuWidget.h`, `Public/SSScoreboardWidget.h`, `Public/SSMatchResultsWidget.h` (edited; glass kit, motion and the pause menu, scoreboard, results and loading screen glass restyles)
+- `Tools/Cortex/road_segments_s135.py`, `road_world_aligned_s135.py`, `road_streak_diag_s135.py`, `asphalt_texture_export_s135.py`, `reimport_maf_camo_s135.py`, `redgum_shade_s135.py`, `delete_unused_road_materials_s135.py` (new; untracked, not committed)
+- `Docs/evidence/s135/asphalt/` (text evidence `result.json`, `probe_s135.json`, `texture_survey.json`, `delete_unused.json`; captures local only), `Docs/evidence/s135/camo/result.json`, `Docs/evidence/s135/redgum/result.json` (new; untracked, not committed)
+- `Docs/CHANGELOG.md` (edited; this Session 135 entry)
+
+### TESTING
+
+- `Tools/Validation/build_editor.cmd` exit 0 (E3); `validate_architecture.py` exit 0; `check_unity_names.py` exit 0; `Tools/Validation/run_automation_suite.cmd` exit 0 with 113 `Result={Success}`, 0 Fail counted in `Saved/Logs/SouthernSpear.log` (E4). These cover the SouthernSpearUI motion helpers, glass kit and the pause menu, scoreboard, match results and loading screen glass restyles.
+- `Docs/evidence/s135/asphalt/after_segments.png` viewed: streaks gone (E6, visual review only; not producer accepted, E8 not reached).
+- NOT RUN: in-play look at the camo, roads and the glass menus (E5/E6 not claimed); `Tools/Cortex/redgum_shade_s135.py` (editor MCP failed to connect); multiplayer (E7); a packaged build; producer acceptance (E8).
+
+### ASSETS
+
+Game assets were created, edited or deleted: `L_Wandarra_01.umap` (saved with the 78 road-segment actors); `MI_W_Asphalt.uasset` (edited); `M_W_RoadWorldAligned.uasset` and `MI_W_RoadWorldAligned.uasset` (created, then deleted after a reference check, D-157); `MI_W_Asphalt_1.uasset` and `MI_W_Asphalt_2.uasset` kept because `L_Wandarra_01` still references them; five MAF camo textures reimported (source PNGs under `Art/Characters/Textures/` and the `.uasset` files under `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/`). No new third-party asset was added, so no asset register or licence register change. Capture PNGs stay on local disk only (git-ignored, LFS budget).
+
+### RISKS
+
+None new; the latest risk id stays R-133 and the next free id is R-134. Recorded limitations: the glass pause menu, scoreboard, results and loading screens are built and tested but not viewed in PIE (E5/E6 not claimed); no in-play look at the camo or roads; the Red Gum shade retest was not run.
+
+### DEFECTS FOUND
+
+- The editor hung on close for more than 20 minutes and blocked builds (found while starting a build); it has since exited (closed by the producer).
+- SceneCapture auto exposure ignores the exposure bias (found during the road capture work).
+- The road streak metric is unreliable compared with visual review (found during the road diagnostics).
+
+### NEXT ACTION
+
+Review the glass pause menu, scoreboard, results and loading screens in PIE, with before/after captures.
+
+## Session 136 - 2026-12-22 - Stutter preload, HUD repaint savings, twist and marker fixes, credits screen, death camera, BMP-3 Nanite flag, cuff gap build; play tests on hold
+
+### COMPLETED
+
+**Stutter preload (E2/E3; effect NOT PROVEN).** A new `SSAssetPreloadSubsystem.h`/`.cpp` (SouthernSpearLyraBridge) loads shot sounds, first-person arms clips, decals, smoke, grenade, MAF weapon meshes and kit items at world start. It logs `SSPreload requested= loaded= missing= seconds=`. That request line has not been seen in any log. The preload now runs in cooked builds only by default: `ss.AssetPreload` (0 off, 1 cooked builds only and the default, 2 always). In an uncooked build it logs `SSPreload skipped`, seen 8 times in each of the last three suite logs. No speed gain is proven.
+
+**HUD cost (E2/E3/E4; saving NOT MEASURED).** `SSWidgetSet.h` (SouthernSpearUI) and `SSObjWidgetSet.h` (SouthernSpearObjectivesUI) write text and colours only on change, and `USSPlayerHudSubsystem::SweepForeignWidgets` is one shared sweep. The saving is not measured.
+
+**Twist repair (E2/E3; not seen in play).** At `Plugins/SouthernSpearTeam/Source/SouthernSpearTeam/Private/SSCharacterPartActor.cpp:660` the `if (bShareTwist && bTwistCVar)` test sat inside a comment, so twist sharing always ran. MAF bodies now lose the shared twist. Both sides need a look in the game.
+
+**Teammate markers (E2/E3; not seen in play).** `SSFriendlyMarkerWidget.cpp` could keep the previous soldier's name when a slot was reused. The name is now written on its own and a new owner resets the slot.
+
+**Menu (E2/E3; new captures owed).** `SSMenuWidget.cpp` has a gap under the top bar, a soft bottom scrim and a HOST/JOIN minimum width, with the earlier overflow fixes in the menu and settings.
+
+**Credits screen (E2/E3; layout checked in the front-end captures only, E6 at 1920x1080 and 1280x720).** `SSCreditsWidget` with generated `SSCreditsData.h` (`Tools/Common/export_credits.py --header`). The credits layout is fine in the captures viewed.
+
+**Death camera, kill feed and server authority tests (E2/E3/E4).** `SSDeathCamera.h` with `SSDeathCameraTests`: the view turns to the killer. The kill feed changes with tests (`SSKillFeedState`, `SSKillFeedTests`), and `SSServerAuthorityTests` was added.
+
+**BMP-3 materials (E2; packaged proof owed).** `M_SS_BMP3_body` and `M_SS_BMP3_turret` were missing the Nanite usage flag; the flag is now set and both were saved (`Docs/evidence/s136/bmp3/result.json`). `Tools/Unreal/import_bmp3.py` sets it on re-import (that script change NOT RUN).
+
+**First-person arms cuff gap (E2; E3 for the Blender trial build; Unreal import NOT RUN).** The cuff gap repair is now a step of `Tools/Blender/fp_arms.py`. A background Blender 5.2.3 trial (`Tools/Validation/run_fp_arms_trial.cmd`) exited 0; the rebuilt mesh is identical to the one in the game (0 difference; 2979 vertices, 55 bones, weights, UVs and bind poses equal), and 31 existing files under `Build/fp_arms` were unchanged (`Docs/evidence/s136/cuff_build/result.json`). Import into Unreal from that build was NOT RUN.
+
+**Front-end captures (E6, visual review only; not producer accepted, E8 not reached).** Front-end captures at 1920x1080 and 1280x720: 11 images viewed. Found: art text behind the footer, and the top bar touching the panel (both changed since, not recaptured). The bottom of the long Graphics tab was not captured. The credits layout is fine. Result files: `Docs/evidence/s136/screens/front_1080/result.json` and `front_720/result.json`.
+
+**First-person wrist and cuff captures (captures and pose data only; no visual acceptance claim).** `Docs/evidence/s136/fp_wrist/` holds run2 and run3 captures and pose data. An early A88 reload shot shows no arms, so the reload is not evidenced.
+
+**Licence audit (E1).** `Docs/evidence/s136/licence_audit.md` is a folder-level audit of `Content/`, plugin content, third-party plugins and CC BY credit lines. Its gaps are now recorded in `Docs/LICENCE_REGISTER.md` as L-0032 (UI fonts: SIL OFL 1.1, sources in `Art/Fonts/`; the licence texts for Barlow Condensed, IBM Plex Mono and Inter are still to be added before release), L-0033 (`UE5AIAssistant`) and L-0034 (eleven unregistered `Content/` folders, eight with no recorded origin); L-0002 was moved to 5.8.4 with a credit line, and the gloves and bird recording fields were updated. The register has 31 entries before and 34 after. The audit does not mark Phase 1 exit criterion 14 as met.
+
+**Documents (E1).** `Docs/CURRENT_STATE.md` automation suite row set to 116.
+
+### FILES CHANGED
+
+- New code: `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSAssetPreloadSubsystem.cpp`, `Private/SSAssetPreloadSubsystem.h`, `Private/Tests/SSServerAuthorityTests.cpp`; `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Public/SSDeathCamera.h`, `Private/Tests/SSDeathCameraTests.cpp`; `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSObjWidgetSet.h`; `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSWidgetSet.h`, `Private/SSCreditsWidget.cpp`, `Private/SSCreditsData.h`, `Public/SSCreditsWidget.h`
+- Modified code: `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Public/SSKillFeedState.h`, `Private/SSKillFeedState.cpp`, `Private/Tests/SSKillFeedTests.cpp`; `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSCharacter.cpp`, `Private/SSFirstPersonCameraMode.cpp`, `Private/SSFirstPersonSubsystem.cpp`, `Private/SSGrenadeVisualSubsystem.cpp`, `Private/SSImpactDustSubsystem.cpp`, `Private/SSKillFeedSubsystem.cpp`, `Private/SSShellEjectSubsystem.cpp`, `Private/SSSmokeGrenade.cpp`, `Private/SSViewerTeamTintSubsystem.cpp`, `Public/SSCharacter.h`, `Public/SSFirstPersonCameraMode.h`, `Public/SSKillFeedSubsystem.h`, `Public/SSViewerTeamTintSubsystem.h`; `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSCompassWidget.cpp`, `Private/SSMinimapWidget.cpp`, `Private/SSObjectiveStatusWidget.cpp`, `Private/SSRoundBannerWidget.cpp`, `Private/SSRoundSummaryWidget.cpp`, `Public/SSCompassWidget.h`, `Public/SSObjectiveStatusWidget.h`, `Public/SSRoundSummaryWidget.h`; `Plugins/SouthernSpearTeam/Source/SouthernSpearTeam/Private/SSCharacterPartActor.cpp`, `Public/SSCharacterPartActor.h`; `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSClassSelectWidget.cpp`, `Private/SSCrosshairWidget.cpp`, `Private/SSFriendlyMarkerWidget.cpp`, `Private/SSKillFeedWidget.cpp`, `Private/SSMatchResultsWidget.cpp`, `Private/SSMenuWidget.cpp`, `Private/SSPlayerHudSubsystem.cpp`, `Private/SSPlayerHudWidget.cpp`, `Private/SSScoreboardWidget.cpp`, `Private/SSSettingsWidget.cpp`, `Private/SSWidgetKit.h`, `Public/SSCrosshairWidget.h`, `Public/SSKillFeedWidget.h`, `Public/SSMatchResultsWidget.h`, `Public/SSMenuWidget.h`, `Public/SSPalette.h`, `Public/SSPlayerHudSubsystem.h`, `Public/SSPlayerHudWidget.h`, `Public/SSScoreboardWidget.h`
+- Content: `Content/Art/Vehicles/BMP3/M_SS_BMP3_body.uasset`, `Content/Art/Vehicles/BMP3/M_SS_BMP3_turret.uasset` (Nanite usage flag saved); the bullock prop pack: `Art/Vehicles/Props/props.json`, `Content/Art/Vehicles/Props/M_SS_Prop_Pack_bullock_amcu_co.uasset` and `Content/Art/Vehicles/Props/Textures/T_Prop_Pack_bullock_amcu_co_BC.uasset`, with `Tools/Unreal/fix_bullock_pack_material.py` and `Tools/Blender/spawn_camp_props.py`; `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/FirstPerson/Rifle/SK_FP_Arms_Rifle.uasset` (first-person arms asset, uncommitted)
+- Tools edited: `Tools/Blender/fp_arms.py`, `Tools/Blender/fp_arms_cuff_weights.py`, `Tools/Common/export_credits.py`, `Tools/Unreal/import_bmp3.py`, `Tools/Unreal/reimport_fp_arms_mesh.py`, `Tools/Unreal/setup_fp_arms.py`, `Tools/Validation/run_packaged_botcost.cmd`, `Tools/Validation/run_packaged_hostjoin.cmd`
+- Tools new (untracked): `Tools/Cortex/bmp3_nanite_usage_s136.py`, `Tools/Cortex/pie_screens_front_s136.py`, `Tools/Cortex/pie_screens_match_s136.py`, `Tools/Cortex/redgum_review_s136.py` (written, NOT RUN), `Tools/Validation/run_fp_arms_trial.cmd`, `Tools/Validation/summarise_botcost.py`
+- Docs and evidence: `Docs/CHANGELOG.md` (this entry), `Docs/CURRENT_STATE.md`, `Docs/LICENCE_REGISTER.md`, `Docs/evidence/s136/README.md` (new), `Docs/evidence/s136/licence_audit.md`, `Docs/evidence/s136/bmp3/result.json`, `Docs/evidence/s136/cuff_build/result.json`, `Docs/evidence/s136/cuff_build/compare_fbx.py`, `Docs/evidence/s136/screens/front_1080/result.json`, `Docs/evidence/s136/screens/front_720/result.json`. The capture images and the `hostjoin/` and `hostjoin_deployed/` logs stay on local disk only (images are git-ignored; the logs hold the PC account name and are never committed unredacted).
+- Not part of this session's work: `Content/Maps/L_RedGum_01.umap` (differs from HEAD by 315 bytes, unexplained), `Content/Maps/L_Test_BrolgaCrash.umap`, other untracked `Content/` folders and `.claude/skills`.
+
+### TESTING
+
+- `Tools/Validation/build_editor.cmd` exit 0 (the last three builds on 2026-12-22; E3).
+- `Tools/Validation/run_automation_suite.cmd` on 2026-12-22 (E4, counted in the logs, end times UTC): 116 `Result={Success}` and 0 Fail at 04:17, 06:56, 07:18 and 07:30. An earlier run at about 00:53 failed `DeathCamera.Rules`, which has passed since (that log was not kept).
+- The 07:43 run FAILED: 115 passed, 1 failed (`SouthernSpear.Network.Gameplay.TwoPlayerAuthoritySmoke`), on a NiagaraEditor ensure (`!ModuleGroup.StartNodes.IsEmpty()`) while loading `NS_WeaponFire_MuzzleFlash_Rifle`. Likely cause, not proven: the new preload loaded that effect in the uncooked test world.
+- After `ss.AssetPreload` was added, `Tools/Validation/build_editor.cmd` exited 0 (E3) and the suite passed three times in a row (07:54, 07:59, 08:03): 116 `Result={Success}`, 0 Fail, exit 0, and no such ensure in any of the three logs (E4). The failure was intermittent, so three clean runs support the fix but do not prove the cause.
+- `python Tools/validate_architecture.py` PASS; `python Tools/check_unity_names.py` PASS; `python Tools/validate_project_docs.py` PASS.
+- `Tools/Validation/run_fp_arms_trial.cmd` exit 0 in background Blender 5.2.3; the mesh comparison showed 0 difference and 31 existing files unchanged (E1/E3 for the build).
+- Front-end captures at 1920x1080 and 1280x720: 11 images viewed (E6, visual review only; not producer accepted).
+- `python Tools/Common/export_credits.py --check` exited 1 (`NO CREDIT LINE L-0002`) at the licence audit. After the register was corrected it exits 0: 34 entries, 11 need credit, 0 without a credit line (E1). `--selftest` exited 0 (read from the licence audit).
+- Earlier `Tools/Validation/package_client.cmd` and `Tools/Validation/run_packaged_hostjoin.cmd` exited 0: host and client both on ONE PC, listen server, Development build. Not two machines and not a dedicated server. That package predates the work above except where the git diff shows otherwise.
+- The only speed capture, `Docs/evidence/s136/perf/botcost_bots8_before_redgum`, is SPOILED: the window was closed by hand after 206 frames and another program was using the GPU. It is never quoted. The target is 16.6 ms (D-7); the last valid figure is 19.3 ms at 8 bots, packaged. No speed gain is proven.
+- NOT RUN: play tests are on hold by the producer since 2026-12-22, so there was no packaged run, PIE or game window for the code above; the `SSPreload requested=` log line was not seen; HUD saving was not measured; the twist repair and the teammate marker fix were not seen in play; the menu and settings were not recaptured; the match screens were not captured; settings after a restart were not run; `Tools/Cortex/redgum_review_s136.py` was not run; no clean speed run; no two-machine run; the Unreal import of the rebuilt first-person arms; the `import_bmp3.py` change; a package with the BMP-3 material flag; multiplayer (E7); producer acceptance (E8).
+
+### ASSETS
+
+Game assets were edited: `Content/Art/Vehicles/BMP3/M_SS_BMP3_body.uasset` and `M_SS_BMP3_turret.uasset` (Nanite usage flag set and saved); `Content/Art/Vehicles/Props/M_SS_Prop_Pack_bullock_amcu_co.uasset` (bullock prop pack material) and its new texture `Content/Art/Vehicles/Props/Textures/T_Prop_Pack_bullock_amcu_co_BC.uasset`; `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/FirstPerson/Rifle/SK_FP_Arms_Rifle.uasset` (first-person arms work, uncommitted). No new third-party asset was added. `Docs/LICENCE_REGISTER.md` gained L-0032 (UI fonts), L-0033 (`UE5AIAssistant`) and L-0034 (eleven unregistered `Content/` folders), updated L-0002 to Unreal Engine 5.8.4 with a credit line, and updated the gloves and bird recording fields (31 entries before, 34 after). Capture images and the hostjoin logs stay on local disk only.
+
+### RISKS
+
+None new; the latest risk id stays R-133 and the next free id is R-134. Recorded limitations: no speed gain is proven and the one speed capture is spoiled; the `SSPreload requested=` log line is not seen; HUD saving is not measured; play tests are on hold, so none of this session's code was seen in play; the twist repair needs both sides looked at in the game; new menu captures are owed; the BMP-3 change needs packaged proof; the `import_bmp3.py` change and the Unreal import of the rebuilt arms were not run; the licence audit does not mark Phase 1 exit criterion 14 as met.
+
+### DEFECTS FOUND
+
+- The `if (bShareTwist && bTwistCVar)` test sat inside a comment in `SSCharacterPartActor.cpp`, so twist sharing always ran (found by code inspection).
+- `SSFriendlyMarkerWidget.cpp` could keep the previous soldier's name when a slot was reused (found by code inspection).
+- `M_SS_BMP3_body` and `M_SS_BMP3_turret` were missing the Nanite usage flag (found by material inspection; `Docs/evidence/s136/bmp3/result.json`).
+- Front end at 1920x1080: art text behind the footer, and the top bar touching the panel (found by capture review; both changed since, not recaptured).
+- An early A88 reload shot in `fp_wrist` shows no arms (found by capture review), so the reload is not evidenced.
+- Licence audit gaps (found by folder-level audit): 11 untracked `Content/` folders with no register entry, Brolga work in progress, `Plugins/UE5AIAssistant`, the UI fonts and the CC BY credit lines had no register row; at the audit no in-game credits text was found, `export_credits.py --check` exited 1 (`NO CREDIT LINE L-0002`) and L-0023's gloves were marked not used (all three corrected later in this session); ENV-024 to ENV-029 and ATM-008 are not git-ignored as the asset register says.
+- The speed capture `perf/botcost_bots8_before_redgum` is spoiled: the window was closed by hand after 206 frames and another program was using the GPU (found during the run).
+- `Content/Maps/L_RedGum_01.umap` differs from HEAD by 315 bytes; unexplained and not this session's work (found by `git diff`).
+
+### NEXT ACTION
+
+When play tests resume: a clean "before" speed run of the current package on Red Gum and Wandarra, then package_client.cmd and the same run again.
+
+## Session 137 - 2026-12-26 - Pre-alpha review: nine producer questions audited, must-have list and order of work written
+
+### COMPLETED
+
+**Pre-alpha review (E1).** `Docs/PRE_ALPHA_REVIEW.md` answers the producer's nine questions, proposes a definition of the pre-alpha, and gives a must-have list, an order of work and eight producer decisions. Seven read-only audits supplied it. The game, code and maps were not changed.
+
+**Vehicle measurement (E1).** The four spawn vehicle meshes were read in the open editor: vertex counts, Nanite state, detail levels and simple collision are in section 4.8 of the review.
+
+### FILES CHANGED
+
+- `Docs/PRE_ALPHA_REVIEW.md` (new), `Docs/CHANGELOG.md` (this entry)
+
+### TESTING
+
+- `python Tools/validate_project_docs.py`: PASS.
+- `python Tools/verify_packs.py` (run by an audit): FAILS with 15 problems, 11 packs missing from the manifest and 4 with changed sizes.
+- File counts of 14 untracked `Content/` folders match the copy in `F:\SouthernSpear59\Content`.
+- NOT RUN: any build, the automation suite, PIE, packaged runs or game windows (play tests on hold by the producer since 2026-12-22). No game footage was viewed.
+
+### ASSETS
+
+None added or edited.
+
+### RISKS
+
+None registered; the next free id is R-134. The review records candidates: the account name shown to other players, camera-only lean, and asset packs whose only second copy is a working folder in the same PC.
+
+### DEFECTS FOUND
+
+- Players without a callsign keep the default login name, seen as the PC account name in a Session 133 capture (found by capture review and source trace).
+- `SSCharacter.cpp:798` gives the MAF SVD the support-weapon pitch and misses the PKM (found by source inspection).
+- Lean moves the camera only; the body and hitbox stay in place (found by source inspection).
+- Main menu operation card taglines overflow into the next card (found by capture review).
+- The scoreboard treats a viewer without a team as Team One, against ADR-017 (found by source inspection).
+- Bushmaster and GAZ Tigr have Nanite off and no lower detail levels (found by editor measurement).
+
+### NEXT ACTION
+
+Pass 1 of `Docs/PRE_ALPHA_REVIEW.md`: fix the default player name, menu cards, MAF gun sound, team cues and vehicle Nanite settings, then build and run the automation suite.
+
+## Session 137 addendum - 2026-12-26 - Play tests resumed: HE damage measured; default player name, menu cards, MAF gun sound and kill feed team tag fixed
+
+### COMPLETED
+
+- **Producer answers.** Play tests are resumed. The 5.9 port is not required, so it is deferred until after the pre-alpha. The roadmap and 43 producer questions are in `Docs/PRE_ALPHA_REVIEW.md` sections 5 and 6.
+- **HE grenade damage (E5, standalone PIE, one run of each case).** An enemy at 1 m and at 3 m was killed; an enemy at 5 m took nothing; a teammate at 1 m took nothing; the thrower at 1 m was killed; the recharge was about 5 s.
+- **Default player name (E4 rule, E5 in PIE).** The server now gives a player without a valid callsign the name "Soldier <number>" in place of the login name, which is the PC account name. Seen in PIE: "Dingo 2-1" became "Soldier 257" when an empty callsign was reported.
+- **Menu operation cards (E6).** Each tag part has its own line, so the text stays inside its card.
+- **Kill feed (E6).** Names from the other side carry "MAF" as well as their colour.
+- **MAF gun sound (E3).** The support-weapon pitch now goes to the PKM and no longer to the SVD. Not heard in play.
+
+### FILES CHANGED
+
+- Code: `SSProgressionRules.h`, `SSProgressionRules.cpp`, `SSProgressionSubsystems.cpp`, `SSProgressionTests.cpp`, `SSCharacter.cpp`, `SSMenuWidget.cpp`, `SSKillFeedWidget.cpp`
+- Tools (new): `Tools/Unreal/pie_grenade_check.py`, `Tools/Unreal/pie_pass1_check_s137.py`
+- Docs: `Docs/PRE_ALPHA_REVIEW.md`, `Docs/evidence/s137/grenades/result.json`, `Docs/CHANGELOG.md`
+
+### TESTING
+
+- `Tools/Validation/build_editor.cmd` exit 0 (E3); `Tools/Validation/run_automation_suite.cmd` exit 0, 116 `Result={Success}`, 0 fail (E4). The public name checks were added to an existing test, so the count is unchanged.
+- `python Tools/Unreal/pie_grenade_check.py` on `L_RedGum_01` (E5). Earlier runs of the script were discarded because the soldiers or the grenade moved before the blast.
+- `python Tools/Unreal/pie_pass1_check_s137.py`: images viewed, `Docs/evidence/s137/pass1/main_menu.png` and `kill_feed.png` (local only).
+- `python Tools/validate_architecture.py`, `python Tools/check_unity_names.py` and `python Tools/validate_project_docs.py`: PASS.
+- NOT RUN: a second client, a packaged build, the smoke key, the PKM and SVD sound by ear, both teams' views, vehicle Nanite settings and objective marker cues.
+
+### ASSETS
+
+None added or edited.
+
+### RISKS
+
+None new; the next free id is R-134.
+
+### DEFECTS FOUND
+
+- HE stops doing damage somewhere between 3 m and 5 m (found by the grenade check); the radius is a producer decision.
+- The Red Gum kill feed capture shows the A88 pointing well to the left of the crosshair (found by capture review), which matches the open rifle yaw defect.
+
+### NEXT ACTION
+
+Finish stage 1 of `Docs/PRE_ALPHA_REVIEW.md`: capture both teams' views at the same moment and the spawn vehicles in play, then a clean speed run.

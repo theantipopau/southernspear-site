@@ -15005,3 +15005,88 @@ None new; the next free id is R-134.
 ### NEXT ACTION
 
 Check how two human players are assigned to teams when they join together, and fix it if they can start on the same side, before the two-PC test.
+
+## Session 139 - 2026-12-27 - People split evenly between teams; lean moves the body; weapon weight in first person
+
+### COMPLETED
+
+- **Team split (E4, E5, E7 for a listen server and one client in one process).** Producer decision: "split them evenly with bots filling". Lyra seats a player on the smaller team and counts bots as players, so two people could start on the same side. `USSBotRosterSubsystem` now corrects the seat when a person joins, before the pawn spawns: fewest people first, then fewest players. The rule is `FSSTeamSeating` in Core, with a test. Lyra is not modified. In a two-player session the host joined team 1 and the client team 2 with no cheat, and the log records the correction. Existing roster behaviour is unchanged: a bot leaves when a person makes the lobby larger than it settled at.
+- **Lean (E5, E6, E7 as above).** The lean moved only the camera, so a leaning player saw round a corner while their body and hit zones stayed behind it. The body now tilts about the feet on every machine, the server included. Measured in both worlds: the head moves about 30 cm right and 26 cm left, and a weapon trace at the leaned head hits the head. The lean stops where the head would enter a wall: 23 cm instead of 31 cm with the wall 37 cm away. The camera follows the head bone.
+- **Weapon weight (E4, E6; not producer accepted).** The first-person weapon trails a turn on a spring and overshoots slightly, breathes at rest, dips on landing and on a stance change, eases in and out of aiming, and lifts back from a wall. It is presentation only: shots still leave along the camera. There is no added rotation while aiming.
+- **Correction.** Session 134 recorded first-person rifles as yawed about 35 degrees. Measured in the camera's frame, the A88 barrel is at yaw 0.0, pitch 0.1 and roll 0.0 degrees at the hip. The A88 finding is withdrawn; A416, A89 and A4 are not measured.
+
+### FILES CHANGED
+
+- `Plugins/SouthernSpearCore`: `SSTeamSeating.h`, `SSTeamSeatingTests.cpp` (new).
+- `Plugins/SouthernSpearLyraBridge`: `SSWeaponFeel.h`, `SSWeaponFeelTests.cpp` (new); `SSBotRosterSubsystem`, `SSCharacter`, `SSFirstPersonCameraMode`, `SSFirstPersonSubsystem` (changed). New debug command `ss.Debug.Lean` (-1, 0, 1; 2 is off).
+- `Tools/Unreal/pie_feel_check.py` (new), `Tools/Unreal/pie_two_views_check.py` (can now be imported), `Docs/PRE_ALPHA_REVIEW.md` section 4.2.
+
+### TESTING
+
+- `Tools/Validation/build_editor.cmd`: exit 0.
+- `Tools/Validation/run_automation_suite.cmd`: exit 0, 118 of 118 `Result={Success}`.
+- `python Tools/validate_architecture.py`: PASS. `python Tools/check_unity_names.py`: PASS.
+- `python Tools/Unreal/pie_feel_check.py` on `L_RedGum_01`: completed; `Docs/evidence/s139/feel/result.json`, images reviewed in `Docs/evidence/s139/feel/sheet.jpg` (local only).
+- NOT RUN: a packaged build, two PCs, the landing dip and look sway judged in motion, lean while crouched, lean with a scoped weapon, three or more people.
+
+### ASSETS
+
+None.
+
+### RISKS
+
+None new; the next free id is R-134.
+
+### DEFECTS FOUND
+
+- Two people could start on the same team (found in Session 138; fixed here).
+- Lean exposed only the camera (found by code inspection in the Session 137 review; fixed here).
+
+### NEXT ACTION
+
+Improve the MAF uniform and gear textures and the models of both teams' soldiers (producer request, 2026-12-27).
+
+## Session 140 - 2026-12-27 - Both teams' soldiers: faded MAF cloth, more ADFRC kit, combat shirt, scrim and glasses
+
+### COMPLETED
+
+- **MAF look (E6; not producer accepted).** The uniform uses a new print in colours read from the producer's photographs, faded and rubbed unevenly, with a cloth weave. The helmet cover, webbing and belt now have their own normal, occlusion and gloss maps. MAF soldiers wear sleeves and gloves, and roll a helmet or boonie, a shemagh and a khaki pack.
+- **3 ACR look (E6; not producer accepted).** More ADFRC pieces: covered helmet, raised night-vision goggles, neck gaiter, radio antenna, engineer vest and four Tier 2 role vests. From the producer's reference photographs: a combat shirt with a plain olive body, subdued rank patches with black devices, a scrimmed helmet built by script, dark wraparound glasses and an olive gaiter.
+- **Class kit reaches every machine (E3, E5, E7 for a listen server and one client in one process).** The role kit was applied on the server only, so a joining player saw every friendly soldier in the default kit. `ASSCharacter` now replicates the role and applies it locally. In a two-player session the client's world showed a scout and a second soldier with goggles in rolled kits; before the change it showed default kits. Kits are cosmetic, and the optional pieces can differ between machines.
+- **Research recorded** in `Docs/MAF_REFERENCE.md`: the Musorian Armed Forces, and what the current Army photographs show against what the game has.
+
+### FILES CHANGED
+
+- C++: `SSCharacter`, `SSLoadoutSubsystem` (bridge), `SSCharacterPartActor` (team), `SSCosmeticRole.h` (Core, comment).
+- Blender: `build_helmet_scrim.py`, `p3d_direct.py` (new); `adfrc_gear_rig.py`, `p3d_to_blend.py`, `refit_gear_quantum.py`, `build_rank_slide.py`, `Tools/refit_gear_quantum.sh`.
+- Textures: `make_maf_dpcu_tile.py` (new), `uv_camo_quantum.py`, `make_rank_slide_atlas.py`.
+- Unreal: `upgrade_maf_soldier.py`, `upgrade_acr_soldier.py`, `pie_kit_check.py`, `acr_kit_sheet.sh`, `soldier_sheet.sh` (new); `setup_adf_soldier.py`, `setup_random_kit.py`, `setup_rank_slide.py`, `setup_quantum_soldier.py`, `upgrade_gear_materials.py`, `soldier_lineup.py`, `viewport_look.py`.
+- Docs: `MAF_REFERENCE.md` (new), `ASSET_REGISTER.md`.
+
+### TESTING
+
+- Editor build (`Build.bat SouthernSpearEditor Win64 Development`): exit 0. The first build of the replication change failed on a parameter that hid `AActor::Role`; it was renamed.
+- `Tools/Validation/run_automation_suite.cmd` after the final asset changes: exit 0, 118 of 118 `Result={Success}`.
+- `python Tools/validate_architecture.py`: PASS. `python Tools/check_unity_names.py`: PASS.
+- `python Tools/Textures/uv_camo_quantum.py --test`: ok.
+- `python Tools/Unreal/pie_kit_check.py` on `L_RedGum_01`, two players: kits listed per world. The host's picture shows one 3 ACR and two MAF soldiers. The client's picture shows no soldiers (the row was out of its view), so the client result rests on the listed parts, not an image.
+- Images reviewed (local only): `Docs/evidence/s140/soldiers/sheet_before.jpg`, `sheet_after2.jpg` (MAF), `sheet_acr1.jpg` to `sheet_acr5.jpg`, `Docs/evidence/s140/kits/sheet.jpg`.
+- NOT RUN: a packaged build, two PCs, frame cost of the new kits, the last glasses, scrim and gaiter colours in a match (seen in the editor viewport only).
+
+### ASSETS
+
+Two register rows added for the 3 ACR and MAF kits. No download was made.
+
+### RISKS
+
+None new; the next free id is R-134.
+
+### DEFECTS FOUND
+
+- Class kit applied on the server only (found by the two-player kit check; fixed).
+- `adfrc_gear_rig.py` put every face in the first material slot when a split kept more than one (found because the lenses rendered pale; fixed). The sheets `sheet_acr2.jpg` and `sheet_acr3.jpg` show the fault.
+- Both teams still share one face, and skin reads too red in shade on the red-soil maps (open).
+
+### NEXT ACTION
+
+Make the medic able to heal and settle the grenade damage, the first gameplay items in `Docs/PRE_ALPHA_REVIEW.md` that remain open.

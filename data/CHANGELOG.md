@@ -15556,3 +15556,53 @@ Build downed and revive, so that medics can bring back a teammate.
 ### NEXT ACTION
 
 Build downed and revive in a fresh session: read ADR-040, `SSCasualtyRules.h`, `USSCasualtyComponent` and the bridge's `USSCasualtyBodyComponent`, and use the four clips in `Content/FreeAnimationLibrary/Animations/Revive` through `Tools/Unreal/retarget_manny_clips.py`.
+
+## Session 146 (2026-12-27): downed and revive, reload and throw arms
+
+### COMPLETED
+
+- Downed and revive (ADR-040 step 3, with its HUD). A lethal hit to the body or a limb, or bleeding to nothing, now puts a soldier down instead of killing. They cannot move, crouch, fire, throw or change weapon, and a 45 second clock runs. A head hit, a second hit or the clock kills. A teammate brings them back in 8 seconds at 25 health, still bleeding; a medic in 5 seconds at 50.
+- On screen: the fall, a downed pose, the helper on one knee with both hands on the casualty, and the casualty getting up. The rifle lies on the ground beside anyone whose hands are busy and goes back into the hands afterwards. The downed player sees a tilted, greyed view that darkens as the clock runs.
+- Bots help. A bot with no enemy goes to a downed teammate within 20 m and treats them. Bots stop shooting at a downed soldier when a standing enemy is in view. Both are additions to ADR-040.
+- The downed do not hold or contest an objective.
+- Losing blood no longer plays a hit flinch, a blood burst and a hit arrow every second.
+- First-person arms: the MAG 58, HK416 (A416), SR-25 (A25), HK417 (A417) and F89 (A89) reloads and the rifle grenade throw were posed again. All ten specifications are now inside the arm check's limits.
+
+### FILES CHANGED
+
+- `SSCasualtyBody.h` (Core); `SSCasualtyRules.h`, `SSCasualtyComponent.h/.cpp` and tests (Casualty); `SSCasualtyBodyComponent.h/.cpp`, `SSCharacter.h/.cpp`, `SSFirstPersonSubsystem.h/.cpp`, `SSFirstPersonCameraMode.cpp`, `SSHudStateSubsystem.cpp` (bridge); `SSObjectiveActor.cpp`, `SSObjectiveAssaultDirector.cpp` (Objectives); `SSPlayerHudWidget.cpp` (UI).
+- `Config/DefaultGame.ini` (MAG 58 reload phases); `Tools/Blender/fp_reload_specs/` (A25, A416, A417, A89, MAG58, Throw).
+- `Tools/Unreal/`: new `pie_revive_check.py`, `pie_revive_net_check.py`, `pie_revive_sides.py`; `pie_grenade_check.py` and `pie_fp_redeploy_check.py` now send lethal damage twice, because the first only downs.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3).
+- Guards `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0. `run_automation_suite.cmd`: exit 0, 126 of 126 `Result={Success}` (E4), on the final code.
+- `pie_revive_check.py`, Red Gum, one PC (E5): held down at 1 health with walking speed 0; brought back by a bot to 25; the player brought a bot back; an enemy could not be treated; a second hit finished them; the clock killed at 45 seconds; a medic brought a bot back at 50.
+- `pie_revive_net_check.py`, listen server and one joined client in one editor process (E7 for listen-server play in the editor only): PASS both ways. The joined player went down and was brought back by the host, then brought the host back by holding T. Both machines agreed on health and pose.
+- Pictures reviewed (E6, `Docs/evidence/s146/revive/`, local only): the downed view and HUD, the helper, and a downed soldier from four sides with the rifle on the ground. Reload and throw clips seen in play: MAG 58 (both reloads), F89, SR-25, HK417 and the rifle throw (`Docs/evidence/s143/reload/`).
+- `fp_reload.py -- <weapon> check` on all ten specifications: 0 past the limit.
+- `package_client.cmd`: exit 0. The packaged client on Red Gum with 8 bots (E5): the player went down, with the downed view, 0 health and the clock at 42, 33 and 21 seconds on three pictures (`Docs/evidence/s146/package/`, local only). Spawn protection was turned off for that run on the command line, because a soldier at the spawn takes no damage. Being brought back was not seen in the package.
+- NOT RUN: two physical PCs, any dedicated server, packet loss, the sounds by ear, the HK416 clips in play, the empty reloads of the F89, SR-25 and HK417 in play, a full match with players.
+
+### ASSETS
+
+- P-155: casualty clips. P-156: re-authored reloads and throw.
+
+### RISKS
+
+- R-134: a side whose soldiers are all down waits up to 45 seconds for the round to be decided, because the downed still count as alive.
+- There is no short grace period after going down, so several hits in one frame can down and finish a soldier at once.
+- No voice, pain or call-for-medic sound exists in the project.
+
+### DEFECTS FOUND
+
+- Bleeding to nothing killed instead of downing. Found by the new test and by a sub-agent review; fixed.
+- The objective director sent a bot away two seconds into a revive. Found in play; fixed: it leaves a bot alone while its behaviour tree is paused.
+- The first-person arms and rifle stayed hidden after being brought back, and the rifle hung in the air in the busy hand. The first was found in the pictures, the second by the producer; both fixed.
+- Each second of bleeding played as a new hit. Found in the network check; fixed.
+- The revive checks and `pie_medic_check.py` sent a console command, `SSSpawnProtectionOff`, that does not exist. Removed.
+
+### NEXT ACTION
+
+Play a match on two physical PCs and judge downed and revive by hand and by ear, then decide the wipe rule in R-134.

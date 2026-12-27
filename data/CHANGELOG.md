@@ -15165,3 +15165,48 @@ Replace the first-person firing and reload motion, starting with a survey of the
 ### NEXT ACTION
 
 Rework Dry River's assets and placement to the Red Gum standard, starting with its untextured sandbag, trench wall and bridge materials.
+
+## Session 142 - 2026-12-27 - Dry River rebuilt around its creek, and the sound of a wider war
+
+### COMPLETED
+
+- **Creek (E6; not producer accepted).** New banks, gravel bars and dams, two level pools of brown water, rushes, fallen trees and four timber-walled firing positions. The rest of the bed is dry.
+- **Ground (E6).** The single dirt texture is now four blended soils with 33,796 plants, stones and leaf pieces.
+- **Placement (E6).** Removed 471 props that belonged to nothing (goods in the open, loose stones, trunks with no tree) and set 382 on the ground at the slope they stand on. The 17 old sets of bed stones went, and 440 single stones and shrubs in the other sets were set down or removed.
+- **New lanes (E5 navigation, E6).** Forty cover positions on the empty flanks, mirrored north and south. The boundary did not move.
+- **Barns (E5 navigation).** Both barns, the tractor and the dead trees had one solid collision block each. They now collide as built, on every map that uses them.
+- **Ambience (E4, E5 log; not heard by anyone yet).** Far shelling, more frequent distant bursts, a low fast jet, pitch that falls as an aircraft passes, bird flocks overhead. Ravenshoe, Wandarra, Bluestone and Selat Canal had none and now have a profile; Selat Canal gets no Australian birds. The front end plays the five menu themes in random order over a quiet wind and shelling.
+- **Mag 58 shot.** Imported from the pack's 44.1 kHz recording instead of the 11 kHz one.
+
+### FILES CHANGED
+
+`SSAmbienceSettings.h`, `SSAmbienceSubsystem.{h,cpp}`, `SSAmbienceTests.cpp`, `SouthernSpearTeam.{Build.cs,uplugin}` (Niagara), `Config/DefaultGame.ini`; `make_ambience.py`, `import_ambience.py`, `import_adfrc_weapon_audio.py`; the Dry River scripts listed in `Docs/MAPS_DRYRIVER.md` section 14, `fix_hollow_collision.py`; `L_DryRiver_01`, `/Game/Art/Environment/DryRiver/*`, `/Game/Audio/Ambience/*`, the trench set (collision), seven collision-only mesh changes.
+
+### TESTING
+
+- Editor build: Result: Succeeded. `run_automation_suite.cmd`: exit 0, 119 of 119 `Result={Success}`. After that run the menu track change was corrected (the themes loop, so the next one never started) and rebuilt; the suite was not repeated for that edit.
+- `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: pass.
+- `check_dryriver_nav.py`: every spawn reaches both objectives (65 to 105 m), and the inside of the larger barn. Three of 42 legs still fail: the samples at x 2000 and x 10000, and one in the old barn's stall; the ground around them is reachable.
+- Bot round, 97 s in PIE: bots crossed the creek and fought on both banks. The two pawns that stayed put for the whole run stood at spawns.
+- PIE log: front end plays the Menu profile and a theme; Dry River reports six flocks and three distant bursts. No salvo, jet or track change was seen in the 75 s run.
+- Cost, PIE in an unfocused editor, 60 frames each, so only the comparison means anything: Dry River GPU 43 ms and 4,162 draws, Red Gum GPU 78 ms and 4,719 draws.
+- Pictures reviewed (local only): `Docs/evidence/s142/creek/before_after.jpg`, `sites_sheet.jpg`. Audio survey: `Docs/evidence/s142/audio_survey.md`.
+- NOT RUN: listening to any of it, a packaged build, sightlines from the new positions, two machines. `L_RedGum_01` was not saved.
+
+### ASSETS
+
+Rows P-142 and P-143 added; P-141, ATM-004 and ATM-008 updated. No download was made. `SM_Log_L_01` belongs to the git-ignored Rural Australia pack, so its collision change exists on this machine only; run `fix_hollow_collision.py` after restoring the pack.
+
+### RISKS
+
+None new; the next free id is R-134.
+
+### DEFECTS FOUND
+
+- The first seating pass tilted 37 instanced sets by treating each as one prop, which lifted stones off the ground (seen in captures; reset exactly, script fixed).
+- The helicopter and transport loops came from ADFRC files named like Arma base-game sounds (`Heli_Attack_03_*`, `C192_*`; origin not verified). Both are replaced by synthesised loops (L-0007).
+- The editor's `RebuildNavigation` command silently does nothing here (found when a rebuilt map gave identical results; use `BUILDPATHS`).
+
+### NEXT ACTION
+
+Finish the medic wiring, grenade supply and range, and first-person reloads.

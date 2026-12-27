@@ -15300,3 +15300,44 @@ None new; the next free id is R-134. R-101 and R-105 are restated and stay open.
 ### NEXT ACTION
 
 Play every reload with the real key and sound on, one weapon at a time, and correct what looks or sounds wrong before footage is taken for the new trailer.
+
+## Session 145 (2026-12-27): HK417, published weapon data, the shadow cost found, two-PC kit
+
+### COMPLETED
+
+1. **HK417 for the special forces rifleman (E4, E6).** On Selat Canal the Rifleman card offers HK416 or HK417, as the Machine Gunner card offers F89 or MAG 58. New kit id `RiflemanA417`; a map that does not offer it falls back to the card's own kit. The HUD silhouette is rendered and imported but has not been seen in play.
+2. **Published weapon figures (E4 for the table).** `Docs/WEAPON_REAL_DATA.md` lists the sources. EF88 and EF88 GL 682 to 740 rounds a minute, F89 750 to 800, HK417 790 to 775 m/s. The sources disagree on the EF88; the maker's figure is used. HK417 and MAG 58 now have the SR-25's damage (150). Damage, spread and recoil remain design values.
+3. **Red Gum shadow cost (E5, packaged).** Lyra's Epic shadow setting asked for sun shadows 1.5 levels sharper than normal. Setting that bias to 0 took the 8-bot frame from 33.7 to 21.5 ms, and shadow drawing from 18.4 to 6.7 ms. A same-camera pair in the editor shows no visible loss (E6; leaves moved between the two).
+4. **Two-PC test kit (E5, one PC).** `second_pc_host.cmd` and `second_pc_join.cmd`. A loopback run joined, deployed, took its picture, wrote its timing and closed itself.
+5. **Rotation.** Dry River replaces Wandarra. The foundation maps are Red Gum, Dry River and Saltbush.
+6. **Saltbush plan (E0).** `Docs/SALTBUSH_OVERHAUL_PLAN.md`.
+
+### FILES CHANGED
+
+- Core, Team, LyraBridge, UI and Objectives plugins (kit selection, class screen, tests); `Config/DefaultGame.ini`; `Config/DefaultScalability.ini`.
+- `Tools/Validation/{run_packaged_botcost.cmd,summarise_botcost.py,second_pc_host.cmd,second_pc_join.cmd}`; `Tools/Unreal/{setup_damage_model,import_weapon_icons}.py`; `Tools/Blender/render_weapon_icons.py`; `Tools/Combat/combat_model.py`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3). `run_automation_suite.cmd`: exit 0, 124 of 124 (E4). A first run failed `MapRotation.Settings` because the test still expected Wandarra; the test was updated.
+- `package_client.cmd`: exit 0, 8 minutes. This package was built before the shadow change; the shadow figures come from console settings on it.
+- `run_packaged_botcost.cmd 8`, Red Gum, 1920 x 1080, RX 9070 XT, mean frame in ms: Epic as shipped 33.7; shadow bias 0 21.5; bias 0 with 75 percent render scale 18.1; High preset 16.5 (GPU 14.2). `Docs/evidence/s145/perf/summary.txt`.
+- Loopback client at Medium with the host on the same card: 11.5 ms mean.
+- NOT RUN: a second physical PC; Dry River and Saltbush speed; the MAG 58 and HK417 in a full round; the HK417 sound by ear.
+
+### ASSETS
+
+- New: `B_SS_WeaponInstance_A417`, `B_SS_WeaponInstance_MAG58`, `T_SS_Icon_A417`, `Art/UI/WeaponIcons/A417.png`; all original project work.
+
+### RISKS
+
+- The D-7 target (60 fps on an RTX 3060 class card) is not shown to be met. The figures above are from a much faster card. The GTX 1660 Super test will give the first low-end figure.
+
+### DEFECTS FOUND
+
+- HK417 and MAG 58 did Lyra's default 12 damage a hit, found by the combat model. Fixed.
+- `summarise_botcost.py` called every run capped, because Unreal's `MaxFrameTime` column is a constant. Fixed: it now looks at the median frame. The background frame cap is also lifted for the test.
+
+### NEXT ACTION
+
+Rebuild Saltbush following `Docs/SALTBUSH_OVERHAUL_PLAN.md`, starting with a baseline audit and backup.

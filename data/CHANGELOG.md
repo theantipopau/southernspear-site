@@ -15137,3 +15137,31 @@ None new; the next free id is R-134.
 ### NEXT ACTION
 
 Replace the first-person firing and reload motion, starting with a survey of the unused `Content/FirstPersonRifleAnimations` and `Content/FreeAnimationLibrary` packs.
+
+## Session 141 addendum - 2026-12-27 - Recoil on the weapon spring, trench set in Unreal, Red Gum as the benchmark
+
+### COMPLETED
+
+- **First-person recoil (E4, E6; not producer accepted).** Every shot used to snap the weapon straight back by the same 1.2 cm. A shot now pushes it back on a damped spring with muzzle rise, a random twist to one side and a small overshoot, and a burst builds up. While aiming it only comes back, so the sight stays on the line of fire. Presentation only; aim, spread and camera recoil are unchanged.
+- **Impact dust (E6).** It showed as a flat yellow disc through a magnified scope. It is now shaded, thinner and closer to the soil colour.
+- **Trench set in Unreal (E6; not producer accepted).** Eight meshes with Nanite, collision from the mesh, one master material and three instances. It was compared beside Red Gum's own sandbag barrier and fence in that map's light. It is placed on no map yet.
+- **Benchmark (producer).** Red Gum is the standard for new models and textures; Dry River needs rework.
+
+### FILES CHANGED
+
+`SSWeaponFeel.h`, `SSWeaponFeelTests.cpp`, `SSFirstPersonSubsystem.{h,cpp}`, `SSImpactDustSubsystem.cpp`; `make_gunfire_assets.py`, `make_hessian_texture.py` (new), `setup_trench_kit.py` (new); `M_SS_FxGlow`, `M_SS_FxSmoke`, `/Game/Art/Environment/Trench/*`.
+
+### TESTING
+
+- Editor build: Result: Succeeded. `run_automation_suite.cmd`: exit 0, 119 of 119 `Result={Success}`, including the new recoil checks in `SouthernSpear.Bridge.WeaponFeel`.
+- `validate_architecture.py`: exit 0. `check_unity_names.py`: PASS.
+- Pictures reviewed (local only): `Docs/evidence/s141/recoil_hip`, `recoil_aim`, `dust_lens`, `dryriver/` (Dry River before pictures and, despite the folder name, the trench set on Red Gum).
+- NOT RUN: recoil seen at full speed by a person, a packaged build, the trench set's frame cost, bots or players moving through it. `L_RedGum_01` was not saved.
+
+### DEFECTS FOUND
+
+- Dry River's sandbag stacks, trench walls and bridge timber have no textures (found by listing the material parameters; open).
+
+### NEXT ACTION
+
+Rework Dry River's assets and placement to the Red Gum standard, starting with its untextured sandbag, trench wall and bridge materials.

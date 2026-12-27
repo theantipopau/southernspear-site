@@ -15645,3 +15645,49 @@ Play a match on two physical PCs and judge downed and revive by hand and by ear,
 ### NEXT ACTION
 
 Play a match on two physical PCs and judge the reloads other players see, and downed and revive, by hand and by ear; then decide the wipe rule in R-134.
+
+## Session 148 (2026-12-28): forged shots refused in a package, a readable map, reloads and revive seen by another player
+
+### COMPLETED
+
+- Forged shots at a packaged host (R-106). A packaged client sent shots with a false origin, direction, range, target position, contents and fire rate. The packaged host refused each one, and the honest shot did damage. With checking set to log only, the same shots did damage, so the test can fail.
+- Map. Squadmates show as blue arrows, 100 m grid lines are numbered, and the full map gives a six-figure grid reference. The ground picture is darker so markers can be read.
+- Reloads seen by a joined player (R-104). Only M4-pattern rifles now work a charging handle; on the others the hand goes back to the grip. The fresh magazine stays in the palm on a slow client. The left thumb no longer stands straight up.
+- Revive. The treated soldier used to stand up about 3 s before being revived, because the clip played at its own speed. Both soldiers' movements now last as long as the treatment.
+- SS Host (written by Buffy, reviewed here, commit `6a007f73`): one start at a time, no ranked lease without a running match, and the token is kept after a backend error. It still talks only to a local stub.
+
+### FILES CHANGED
+
+- Bridge: `SSForgedShotCheck.cpp` (new, not in shipping builds), `SSBodyReload.h/.cpp`, `SSHandIKMeshComponent.h/.cpp`, `SSCasualtyBodyComponent.cpp`, `Tests/SSHandIKTests.cpp`. `Config/DefaultGame.ini`: one finger-pose row.
+- Objectives UI: `SSMinimapWidget.h/.cpp`, `SSObjectiveHudModel.h/.cpp`, `Tests/SSObjectiveHudTests.cpp`.
+- Tools (new): `Tools/Validation/run_packaged_forged_shot.cmd`, `Tools/Validation/check_forged_shot_log.py`, `Tools/Unreal/pie_map_sheet.py`, `Tools/Unreal/pie_net_reload_sheet.py`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: exit 0 (E3). Architecture guard, unity names and guard self-test: exit 0. `run_automation_suite.cmd`: exit 0, 128 passed (E4), on the final code. New test: `SouthernSpear.Objectives.MapGrid`.
+- `run_packaged_forged_shot.cmd` with `ss.HitValidation 2`: exit 0, PASS; control with `ss.HitValidation 1`: exit 1, FAIL as intended (E7 for a packaged listen host and one packaged client on one PC). Evidence `Docs/evidence/s148/forged_shot` and `forged_shot_log_only`, local only. This ran on a package made before the map, reload and revive changes below.
+- `pie_map_sheet.py`, Red Gum: arrows, grid and reference seen (E6). Dry River's map was judged from a brightness sweep only.
+- `pie_net_reload_sheet.py`, Red Gum, listen host and one client in PIE, pictures from the client's world (E7 for that path): A9, A4, A416, A417, A88G and MAG 58 ran the whole sequence. The A417 was not photographed again after the palm and thumb fixes.
+- Revive timed on both machines: the clip ended at 4.9 s and health came at 8.4 s before the fix; 7.9 s and 8.4 s after (host clock; the client saw health at 8.65 s). The casualty's hip, hand and foot are on the ground, with the same heights on both machines.
+- `package_client.cmd`: exit 0 on the final code. That package was not launched.
+- NOT RUN: two physical PCs, a dedicated server, packet loss in a package, the A88, A89, A25 and MAF reloads from a client's view, the map with a full squad or on a controller, SS Host in a browser.
+
+### ASSETS
+
+- None added to the project. Eight Fab packs arrived on this PC today and are not imported, except the Stylized Volumetric Clouds shader, which is in `Content/StylizedVolClouds` and untracked.
+
+### RISKS
+
+- R-106 stays OPEN: no second PC, no packet loss in a package, no dedicated server. A shot up to 100 degrees off the aim is accepted by design when the rest of its claim is true.
+- R-104 stays MITIGATED: no bolt or belt is worked, because one Lyra clip serves every rifle.
+- The 5.8 source build for a dedicated server (R-09) was investigated by Buffy: this PC's shell was refused by Epic's repository, and a server built from source needs a client built from the same source. Nothing was downloaded.
+
+### DEFECTS FOUND
+
+- The revive clip ignored its set speed: the engine does not use the rate given when a montage is made. Found by timing both machines; fixed.
+- The fresh magazine floated at the neck on a slow client, and the left thumb stood up on every weapon. Found in the client's pictures; fixed.
+- Squadmates were on the map but could not be seen against the ground. Found in a picture; fixed.
+
+### NEXT ACTION
+
+Bring Dry River up to Red Gum's standard: replace its flat-tinted sandbag stacks and trench walls with the new Megascans sandbag pile and corrugated wall from the Fab library, then fix the audit failures (open crossing, 362.6 m sightline, exposed spawns).

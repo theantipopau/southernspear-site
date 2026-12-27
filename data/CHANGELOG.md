@@ -15474,3 +15474,46 @@ Run the two-PC match with `second_pc_host.cmd` and `JOIN.cmd`.
 ### NEXT ACTION
 
 Remove the fallen tree from the bots' path on Red Gum once the producer agrees to save that map.
+
+## Session 145 addendum 4 (2026-12-27): held grenade throw, calmer sprint, and Red Gum's farms rebuilt
+
+### COMPLETED
+
+- Grenades follow the producer's reference. The weapon goes away, the grenade comes up in the right hand, the left hand pulls the pin and then points where the player looks, and the right arm throws. Holding the key (G for HE, H for smoke) keeps the grenade back for up to 10 s while the player aims. A tap releases about 1.4 s after the key.
+- The fuse waits while the grenade is held and starts at the swing. A thrower who dies drops the grenade at the body.
+- Elbows in the throw have a set direction and the wrists have a bend limit, so the arms no longer fold unnaturally.
+- Sprinting carries the rifle nearly level across the bottom of the view with a dip on each stride, after the producer's reference footage.
+- Red Gum: the fallen tree on the bots' path is gone. Three block farmhouses are now copies of the map's own rural cabin, four huts are open farm sheds, three water tanks and three windmills use the detailed models from Dry River and Saltbush. Navigation was rebuilt and the map saved.
+- `bEnabled=False` for spawn protection now also lifts the no-fire zone, as its comment in `DefaultGame.ini` always said. The default stays on, so play is unchanged.
+
+### FILES CHANGED
+
+`SSGrenadeRules.h`, `SSSpawnProtection.h` and their tests (Core); `SSCharacter.h/.cpp`, `SSFirstPersonSubsystem.cpp`, `SSGrenadeBlastSubsystem.cpp` (bridge); `Config/DefaultGame.ini` (sprint offsets); `A_FP_Rifle_Throw`, `A_FP_Pistol_Throw`; `L_RedGum_01`; `Tools/Blender/fp_reload.py`, `fp_reload_specs/Throw.py`; `Tools/Unreal/pie_fp_sheet.py`, new `Tools/Unreal/redgum_farm_upgrade.py`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3). `run_automation_suite.cmd`: exit 0, 125 of 125 (E4). `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- PIE sheets reviewed (E6, `Docs/evidence/s145/throw_and_farm/`, local only): HE held and tapped, smoke, pistol, sprint. A 4 s hold left the hand at 4.46 s and no grenade actor remained afterwards.
+- Packaged client joined to a packaged host on this PC (E7, loopback only): the client held for 3 s; the grenade left the hand after 3.00 s on the client and 3.03 s on the host, with no ensure. Six client frames reviewed. The spawn zone was set to 0 on the command line for this run, because throwing is blocked in the own spawn.
+- Bots on Red Gum after the change, 14 bots, 45 s: 2.2 percent of moving samples push without getting anywhere, longest pinned 0.0 s. It was about 22 percent before the tree was removed and 1.3 percent with only the tree gone.
+- `run_packaged_botcost.cmd 8`, Red Gum, Epic, 1920 x 1080, RX 9070 XT, one run each: mean frame 21.9 ms, GPU 19.9 ms. The earlier run was 21.4 and 19.5 ms.
+- NOT RUN: a real held key (the hold was driven by `ss.Throw.DebugHold`); damage from a held grenade; two physical PCs; the producer's own review.
+
+### ASSETS
+
+- P-154 updated: the throw clips were re-authored. No new asset: every building and prop placed on Red Gum was already in the project (Modular Rural Cabin, Dry River and Saltbush farm models).
+
+### RISKS
+
+- Seen by others, the body still uses Lyra's left-handed toss, stretched to the same timing, while the first-person view throws with the right hand.
+- Red Gum at Epic remains over 16.6 ms on a fast card.
+- The shearing sheds, Raven barns and stock pens on Red Gum are still the older low-detail models.
+
+### DEFECTS FOUND
+
+- The spawn-protection off switch did not lift the no-fire zone. Found when a packaged client could not throw in its spawn. Fixed above.
+- A joined client cannot be driven through editor Python: `AActor::GetFunctionCallspace` returns Local under the script guard, so a server call recurses and hangs the editor. Use the packaged client with `-SSExec` instead.
+
+### NEXT ACTION
+
+Build downed and revive, so that medics can bring back a teammate.

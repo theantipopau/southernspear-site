@@ -15341,3 +15341,42 @@ Play every reload with the real key and sound on, one weapon at a time, and corr
 ### NEXT ACTION
 
 Rebuild Saltbush following `Docs/SALTBUSH_OVERHAUL_PLAN.md`, starting with a baseline audit and backup.
+
+## Session 145 addendum 1 (2026-12-27): Saltbush rebuilt as an outback station
+
+### COMPLETED
+
+- Every South African plant on Saltbush was replaced with Australian ones. Saltbush, spinifex and dry grass are new models; the trees are the gums and grass trees already used on Red Gum. Plant count fell from about 117,000 to about 26,000. The ground is redder.
+- Objective B moved from an empty ridge to new Stock Yards, so the two walks between objectives are 129 m and 140 m instead of 200 m and 46 m. The objectives are now named Dry Dam, Stock Yards and Homestead.
+- Starts for the second and third objectives were placed again. Team One is always east and Team Two always west. Four opening starts that could not reach any objective were moved.
+- Each objective has its own landmark and cover: bore windmills with their wheels, timber cattle yards you can shoot through, a water tower, tanks, tractors, woodpiles and sandbags.
+- Spawn vehicles were added for both teams at every deployment. The seven red wrecks became two rusted cars.
+
+### FILES CHANGED
+
+`Tools/Unreal/plant_saltbush.py`, `dress_saltbush_objectives.py`, `review_saltbush.py` (names), `viewport_look.py`; `Tools/Blender/saltbush_plants.py`, `yard_panel.py`; `Art/Environment/Saltbush/`; `Content/Art/Environment/Saltbush/`; `L_Saltbush_01` and its external actors; `Docs/MAPS_SALTBUSH.md` section 10.
+
+### TESTING
+
+- Walks measured on the rebuilt navmesh in the open editor (E5): medians A 95 and 102 m, B 85 and 84 m, C 74 and 71 m; no start without a path. `Docs/evidence/s145/saltbush/walks.txt`.
+- `audit_map_in_editor.py`: 8 pass, 1 fail (longest sightline 353.7 m against 220 m); exposure 0 of 144 in each phase.
+- Two PIE bot rounds, 12 bots, one PC (E5). In the second, all three objectives were captured, Team One won 2 to 1 and round 2 started.
+- Pictures viewed (E6): `Docs/evidence/s145/saltbush/before.jpg`, `plants.jpg`, `final.jpg`, `mill.jpg` (local only).
+- NOT RUN: frame time of the new map in a package, a human round, a network round on this map.
+
+### ASSETS
+
+- P-153 (plants, yard panels, project copies of two rusted cars).
+
+### RISKS
+
+- The sightline rule still fails on paper. 1.7 percent of the long pairs tested are usable by a player on foot.
+
+### DEFECTS FOUND
+
+- Four Team Two opening starts stood on a surface with no walkable link to the ground. Found by the walk check. Fixed.
+- The Red Gum windmill mesh has almost no wheel. Found in the pictures. Saltbush uses the Dry River mill with its separate wheel; Red Gum is not changed.
+
+### NEXT ACTION
+
+Package the client and measure frame time on Saltbush and Dry River.

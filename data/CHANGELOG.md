@@ -15691,3 +15691,46 @@ Play a match on two physical PCs and judge the reloads other players see, and do
 ### NEXT ACTION
 
 Bring Dry River up to Red Gum's standard: replace its flat-tinted sandbag stacks and trench walls with the new Megascans sandbag pile and corrugated wall from the Fab library, then fix the audit failures (open crossing, 362.6 m sightline, exposed spawns).
+
+## Session 149 (2026-12-28): Dry River filled in, new props in use, Lockyer Cross proposed
+
+### COMPLETED
+
+- Dry River. 250 young gums, more spinifex and grass trees, leaf litter under the new trees, and less orange dirt. HESCO posts stand in front of both spawns, dressed with tyres, sandbags and road blocks. The bridge has a timber texture and the last three untextured trench walls are replaced.
+- Correction to Session 148: its NEXT ACTION said the sandbag stacks still needed replacing. Session 142 had already done that.
+- Fab props. The urban military set and corrugated wall 16 are converted, imported and used.
+- Lockyer Cross. The producer's idea for a green farm map in the Lockyer Valley is written up in `Docs/MAPS_LOCKYERCROSS.md` (E0, nothing built).
+- UE 5.9. The producer decided to stay on 5.8. The 5.9 plan is marked superseded and its project copy, logs and scripts on F: are deleted with the producer's approval. Deleting the engine folder `F:\UE_5.9` was still running at the time of writing.
+- Two-PC test kit (written by Buffy, reviewed here): `Tools/TwoPCTest/`. Its host and join scripts have not been run.
+
+### FILES CHANGED
+
+- Tools: `Tools/Blender/convert_urban_props.py`, `Tools/Unreal/import_urban_props.py`, `Tools/Unreal/dress_dryriver_s149.py` and `Tools/TwoPCTest/` (new); `Tools/Textures/make_dryriver_ground.py`, `Tools/Unreal/plant_dryriver.py`, `Tools/Unreal/setup_dryriver_creek.py`, `Tools/Unreal/check_dryriver_nav.py`.
+- Content: `L_DryRiver_01`, `Content/Art/Environment/DryRiver/`, `Content/Art/Environment/Fab/Props/`, `Art/Props/UrbanMilitary/`.
+- Docs: `MAPS_LOCKYERCROSS.md` (new), `MAPS_DRYRIVER.md`, `CURRENT_STATE.md`, `NEXT_PRIORITIES.md`, `ASSET_REGISTER.md`, `DOC_GOVERNANCE.json`, handoff 07.
+
+### TESTING
+
+- Map audit in the editor, before and after (E5, editor query; `Docs/evidence/s149/dryriver_audit.md`): exposed start pairs 10 of 64, now 0; open crossing p90 26 m, now 20 m; walk imbalance about 4.5 %, now 6.1 %, still a pass. The longest sightline still FAILS: 381.0 m against 220 m.
+- `check_dryriver_nav.py`: every spawn reaches both objectives. The same three of 42 legs fail as in Session 142. Two of the 250 gums do not cut the navmesh.
+- `pie_bot_round.py` on Dry River, about 30 s of match time, listen server in PIE (E5): in the first round about nine bots stuck on the new posts. After the fix all 36 bots present from the first sample moved 63 to 86 m and none stuck.
+- Pictures from the editor viewport, before and after, reviewed (E6, local only). The ground between the trees is still thinner than Red Gum's.
+- `run_automation_suite.cmd`: exit 0, 128 passed (E4). Architecture guard, its self-test, unity names and the docs validator: exit 0. No C++ changed.
+- `gather_logs.py --selftest`: exit 0.
+- NOT RUN: a full match on Dry River, frame time with the added trees, a package with this map, the two-PC test, a direct side-by-side with Red Gum in the same light.
+
+### ASSETS
+
+- P-158 (urban military props) and P-159 (corrugated trench wall 16), both from Fab.
+
+### RISKS
+
+- No new risk. The added gums cast shadows and are never culled by distance, and their cost has not been measured.
+
+### DEFECTS FOUND
+
+- Bots walked into the new HESCO posts and stopped. The navmesh was out of date: `BUILDPATHS` did nothing when issued in the same call as the map load, and the path check still passed. Found by the bot round; fixed by rebuilding, and the nav check now tests for it.
+
+### NEXT ACTION
+
+Measure Dry River's frame time in a packaged client against Red Gum's, with the 250 new gums, and thin or cull them if it is slower.

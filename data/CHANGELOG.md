@@ -15517,3 +15517,42 @@ Remove the fallen tree from the bots' path on Red Gum once the producer agrees t
 ### NEXT ACTION
 
 Build downed and revive, so that medics can bring back a teammate.
+
+## Session 145 addendum 5 (2026-12-27): leaner agent instructions, arm check, and a one-call clip retarget
+
+### COMPLETED
+
+- `CLAUDE.md` went from about 37,000 to about 11,500 characters. The detail moved to `.claude/rules/` (architecture, build and test, Unreal Python, weapons and animation, maps, backend) and `Docs/AGENT_REFERENCE.md`. The rules load when a matching file is opened with an agent's file tools; shell users are told to read them first.
+- 276 of 302 installed skills are hidden from the agent's own list in this project through `skillOverrides` (`user-invocable-only`, so typing the name still works). No skill file was deleted.
+- `fp_reload.py -- <weapon> check` measures elbow bend, wrist bend, raised elbows and sudden elbow jumps on every frame against the arms pack's own reload, without rendering.
+- `retarget_manny_clips.py` carries third-person clips from an owned pack onto our animation skeleton in one call and prints the joint error.
+- Monolith 0.25.0 (an MIT Unreal MCP plugin) was tried and removed. It produced the same clip as the engine's own Python, joint for joint, with 42 calls instead of one script.
+
+### FILES CHANGED
+
+`CLAUDE.md`, `.claude/settings.json`, new `.claude/rules/*.md`, new `Docs/AGENT_REFERENCE.md`, `Tools/Blender/fp_reload.py`, new `Tools/Unreal/retarget_manny_clips.py`.
+
+### TESTING
+
+- `fp_reload.py -- <weapon> check` on all ten specifications, exit 0, about 6 seconds each (E4 for the tool only). Past the limit: MAG58 (left wrist 53.9 and right wrist 57.3 degrees against 49.7, left elbow jump 14.2 cm against 11.0 at frame 30), A416 (left wrist 51.5, right wrist 54.6), and the rifle throw (left elbow jump 16.4 cm at frame 6). A25, A417 and A89 are over by less than one degree. A4, A88, A88G and the pistol throw are inside every limit.
+- `retarget_manny_clips.py` on the four revive clips of `FreeAnimationLibrary`: 4 of 4 made, worst joint error 2.2 cm for the reviver, 0.7 cm for the revived, 0.4 cm for the downed idle and 6.6 cm for the self-revive. A second run refused to overwrite. The trial clips were deleted; no asset was kept.
+- Monolith against the engine's Python on `anim_Knocked_Reviver`: identical errors at all eight joints over twelve frames.
+- `validate_project_docs.py`, `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- NOT RUN: no clip was changed, so nothing was rendered; the token saving of the new instructions has not been measured; no C++ changed, so no build or suite.
+
+### ASSETS
+
+- None added.
+
+### RISKS
+
+- The arm check's limits come from one human-made reload plus a margin. A pass does not replace looking at the clip.
+- Path rules do not load for an agent that edits only through the shell.
+
+### DEFECTS FOUND
+
+- The MAG58 and A416 reloads bend the wrists past the reference range, and the MAG58's left elbow jumps at frame 30. Found by the new check; not fixed.
+
+### NEXT ACTION
+
+Build downed and revive in a fresh session: read ADR-040, `SSCasualtyRules.h`, `USSCasualtyComponent` and the bridge's `USSCasualtyBodyComponent`, and use the four clips in `Content/FreeAnimationLibrary/Animations/Revive` through `Tools/Unreal/retarget_manny_clips.py`.

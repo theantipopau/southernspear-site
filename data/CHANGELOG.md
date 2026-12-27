@@ -15380,3 +15380,49 @@ Rebuild Saltbush following `Docs/SALTBUSH_OVERHAUL_PLAN.md`, starting with a bas
 ### NEXT ACTION
 
 Package the client and measure frame time on Saltbush and Dry River.
+
+## Session 145 addendum 2 (2026-12-27): joining says what happened, first launch picks its quality, speed of the three foundation maps
+
+### COMPLETED
+
+- Joining a host by address now shows "Joining match" with the address and the seconds waited. A host that does not answer is given up after 15 seconds (it was 60, with no message). The main menu then shows the reason: no answer, match full, different version, or connection lost.
+- The first launch runs the engine's hardware benchmark once and saves the quality it picks. Before this, every new player started on Epic, the engine default, whatever their PC.
+- The packaged speed test now always sets its own quality level and full render scale. `BOTCOST_QUALITY` chooses it; Epic is the default.
+- The Saltbush menu card names the new objectives.
+
+### FILES CHANGED
+
+`SSJoinSubsystem.h/.cpp` and its test, `SSMenuWidget`, `SSLoadingScreenWidget`, `SSFrontEndGameMode.cpp`, `SSOperations.h` (all `SouthernSpearUI`); `Tools/Validation/run_packaged_botcost.cmd`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3). `run_automation_suite.cmd`: exit 0, 125 of 125 (E4); the new test is `SouthernSpear.UI.Join.Messages`.
+- `package_client.cmd`: exit 0. In that package, on one PC (E5, E6): a dead address shows the connecting line and then the no-answer reason; a client that joined a Saltbush host was returned to the menu with "Connection to the host was lost" after the host process was stopped. Pictures: `Docs/evidence/s145/join/dead.jpg`, `join.jpg` (local only).
+- First launch on the RX 9070 XT PC: benchmark CPU 292, GPU 550, Epic chosen.
+- Speed in the package, 8 bots, 1920 x 1080, RX 9070 XT, mean frame in ms (`Docs/evidence/s145/perf/summary.txt`):
+
+| Map | Epic | High | Medium at 71 percent scale |
+|---|---|---|---|
+| Saltbush | 12.2 | 9.1 | 7.2 |
+| Dry River | 15.7 | 12.2 | 9.7 |
+| Red Gum | 21.4 | 17.2 | 12.6 |
+
+- NOT RUN: a second physical PC; the full-match and version-mismatch reasons against a real host; the benchmark on a slower PC.
+
+### ASSETS
+
+- None.
+
+### RISKS
+
+- A lost host is noticed after the engine's 60 second connection timeout. A shorter limit could drop players who load slowly, so it waits for the two-PC test.
+- Red Gum at Epic is still over 16.6 ms on a fast card. Shadows are 6.6 ms of it.
+
+### DEFECTS FOUND
+
+- Lyra's loading screen covers the menu while connecting, so the first version of the connecting line was never visible. Found by the packaged test. The line is now on the loading screen.
+- The first speed runs of this package were at Medium without saying so: the `scalability` console command saves its level, and an earlier test had left Medium in the package's settings. Found because Lumen was missing from the figures. They are kept under `medium71` names.
+
+### NEXT ACTION
+
+Run the two-PC match with `second_pc_host.cmd` and `JOIN.cmd`.

@@ -15606,3 +15606,42 @@ Build downed and revive in a fresh session: read ADR-040, `SSCasualtyRules.h`, `
 ### NEXT ACTION
 
 Play a match on two physical PCs and judge downed and revive by hand and by ear, then decide the wipe rule in R-134.
+
+## Session 147 (2026-12-28): the reload other players see
+
+### COMPLETED
+
+- Reloads on other players and bots (R-104). The left hand now goes to the magazine of the weapon really held, the magazine leaves the gun in that hand, is thrown clear and lies on the ground, and a fresh one comes up from the belt and goes in. Before, an empty hand moved to where an M4 keeps its magazine and the gun never changed.
+- The MAF rifle, machine gun and marksman rifle have separate magazines, so the enemy's reloads show it too.
+- Presentation only: no ammunition, timing or ability changed. Each machine works it out from the reload montage that was already replicated.
+
+### FILES CHANGED
+
+- `SSBodyReload.h/.cpp` (new), `SSCharacter.h/.cpp`, `SSHandIKMeshComponent.cpp`, `SSViewerTeamTintSubsystem.cpp`, `Tests/SSHandIKTests.cpp` (bridge).
+- `Tools/Blender/maf_split_mag.py`, `Tools/Unreal/setup_maf_mag_parts.py`, `Tools/Unreal/pie_tp_reload_sheet.py` (new); `Tools/Unreal/pie_revive_check.py` waits for a picture to finish writing.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3).
+- Guards `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0. `run_automation_suite.cmd`: exit 0, 127 of 127 `Result={Success}` (E4). New test: `SouthernSpear.Bridge.BodyReload.Phases`.
+- `pie_tp_reload_sheet.py`, Red Gum, one PC, bots at 0.4 speed (E5; pictures reviewed, E6, `Docs/evidence/s146/tp_reload/`, local only): A88, MAF_R1, MAF_PKM and MAF_SVD on the final code. With the magazine in the hand, the knuckles stayed 2 to 5 cm from its middle in every frame measured. The F89 and SR-25 were seen on an earlier build, before the magazine was fixed to the hand.
+- `package_client.cmd`: exit 0; the new magazine meshes are listed in the staged build's file manifest.
+- NOT RUN: the reload as seen by a joined client, two physical PCs, a dedicated server, the pistol, A4, A416, A417, A88G and MAG 58 reloads on other soldiers, the reload seen in the packaged client, frame cost with many bots reloading.
+
+### ASSETS
+
+- P-157: MAF weapons split into weapon and magazine.
+
+### RISKS
+
+- R-104 is mitigated, not closed: the body still plays one Lyra clip for every rifle, so the second half of the reload works a charging handle placed for an M4, and the MAG 58 belt change uses the same motion.
+- The dropped magazine rests at the height of the ground under the hand that threw it, so it can sit slightly high or low on a steep slope. It goes when that soldier next reloads or leaves the match.
+
+### DEFECTS FOUND
+
+- The magazine trailed up to 30 cm behind a fast hand, because it was placed before the frame's pose was known. Found by measuring; fixed by attaching it to the hand.
+- The viewer's friend-or-foe weapon swap would have put the whole weapon back during a reload. Found by reading the code; fixed.
+
+### NEXT ACTION
+
+Play a match on two physical PCs and judge the reloads other players see, and downed and revive, by hand and by ear; then decide the wipe rule in R-134.

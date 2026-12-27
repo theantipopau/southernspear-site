@@ -15423,6 +15423,54 @@ Package the client and measure frame time on Saltbush and Dry River.
 - Lyra's loading screen covers the menu while connecting, so the first version of the connecting line was never visible. Found by the packaged test. The line is now on the loading screen.
 - The first speed runs of this package were at Medium without saying so: the `scalability` console command saves its level, and an earlier test had left Medium in the package's settings. Found because Lumen was missing from the figures. They are kept under `medium71` names.
 
+- On the second PC the game would not start: the package lacked `GameInputRedist.msi` and the Visual C++ installer, because `package_client.cmd` did not pass `-prereqs`. Found by the producer. The script now passes it, and both files were copied into the current package. A new package with the flag has not been built yet, and the start on the second PC is not yet confirmed.
+
 ### NEXT ACTION
 
 Run the two-PC match with `second_pc_host.cmd` and `JOIN.cmd`.
+
+## Session 145 addendum 3 (2026-12-27): first two-PC match, and the fixes from its playtest
+
+### COMPLETED
+
+- The first match between two physical PCs was played: this PC hosted Red Gum and the GTX 1660 Super PC joined it over the local network with `JOIN.cmd`. The client ran for the full session and exited with code 0 and no fatal error.
+- Grenades are thrown by hand in first person. The left hand takes the grenade off the vest, throws, and the grenade leaves the hand 0.46 s after the key on every machine. HE and smoke, with a rifle or a pistol, each have the motion. Smoke now also shows the throw on the body seen by others.
+- HE is on G. Lyra kept "grenade" as one rebindable key, and its Q and our G shared that slot, so the context that registered first decided the key. Our G and V (melee) no longer use that slot.
+- Lyra's coloured trail is hidden on a thrown HE grenade.
+- Changing weapon plays the holster and draw clips of the Fab first-person pack already in the project. The old weapon goes down, the new one comes up, and firing is blocked for one second.
+- The EF88 magazine shows above the glove through its reload. It was the only rifle still on the older grip.
+- First person running has step motion at a jog, and five rifles changed from the old side-on sprint tilt to the calmer A25 one.
+- The HUD line and the controls list name G for HE and H for smoke.
+
+### FILES CHANGED
+
+`SSCharacter.h/.cpp`, `SSFirstPersonSubsystem.h/.cpp`, `SSGrenadeBlastSubsystem.h/.cpp`, `SSHandIKMeshComponent.h`, `SouthernSpearLyraBridge.Build.cs` (bridge); `SSGrenadeRules.h` (Core); `SSMenuWidget.cpp`, `SSPlayerHudWidget.cpp` (UI); `Config/DefaultGame.ini`; `IMC_SS_Tactical`; `Tools/Blender/fp_reload.py` with specs `A88`, `Throw`, `Throw_Pistol`; `Tools/Unreal/`: `import_fp_reload.py`, `setup_tactical_movement.py`, and new `fix_tactical_keys.py`, `pie_bot_blockers.py`, `pie_client_anim_check.py`, `pie_fp_sheet.py`, `pie_switch_check.py`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3). `run_automation_suite.cmd`: exit 0, 125 of 125 (E4), run on the final code and assets. `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- Seen in play on Red Gum (E6, `Docs/evidence/s145/playtest_fixes/`, local only): HE throw without a trail, smoke throw, rifle to pistol change, EF88 reload, sprint.
+- Key check with `query_keys_mapped_to_action`: Q before the asset change, G after it in the same editor session and again after a restart.
+- Two-PC match (E7 for joining and playing on a local network): GTX 1660 Super, Ryzen 5 5500, 1920 x 1080 through Remote Desktop. Mean frame 36.1 ms with a median of 33.4 ms, which is a 30 fps cap, so the figure does not describe the card. GPU time averaged 20.0 ms.
+- Soldiers' legs move on a joined client whenever they are drawn, with `ss.BotAnimCull` at 1 and at 0. The first theory, that the cull stopped them, was wrong.
+- Bots on Red Gum, 14 bots for 40 to 45 s, share of moving samples that push without getting anywhere: 21.6 percent as shipped; 21.8 and 22.4 percent with two versions of a step-around routine, which was removed; 0.8 percent with one fallen tree taken out in memory only.
+- `pie_switch_check.py`: PASS, the first shot left the pistol 1.08 s after the change from the rifle with the trigger held (E5).
+- `package_client.cmd`: exit 0. `GameInputRedist.msi` and `vc_redist.x64.exe` are now staged by the `-prereqs` flag. In that package a client joined to a host on this PC shows a soldier's legs moving through six frames (E6). The package was built before the `SSWalk` fix below; it is otherwise the committed code.
+- NOT RUN: the producer's own hands on the new build; a true 1660 Super speed run; the third-person weapon change.
+
+### ASSETS
+
+- P-154: throw clips for rifle and pistol arms.
+
+### RISKS
+
+- Bots still jam on that fallen tree (`SM_Log_L_01`, foliage, at -9019, -8496). The navigation mesh runs straight through it. The fix is an edit to `L_RedGum_01`, whose file carries an uncommitted change of unknown origin, so it waits for the producer.
+
+### DEFECTS FOUND
+
+- All of the above came from the producer's playtest. Found while fixing: the M18 drew ten times too large in the hand; `UNiagaraComponent::SetRenderingEnabled(false)` left the trail on screen, so the trail is hidden instead.
+- The test-only console command `SSWalk` crashed the packaged game when its walk ended, because it freed its own timer before using it. Found in the package test. Fixed and compiled; not run again in a package.
+
+### NEXT ACTION
+
+Remove the fallen tree from the bots' path on Red Gum once the producer agrees to save that map.

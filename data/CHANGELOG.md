@@ -15210,3 +15210,47 @@ None new; the next free id is R-134.
 ### NEXT ACTION
 
 Finish the medic wiring, grenade supply and range, and first-person reloads.
+
+## Session 143 - 2026-12-27 - EF88 reload, new sleeves, weapon surfaces, medics that heal, grenades with a rule
+
+### COMPLETED
+
+- **EF88 reload (E6 on the A88; not producer accepted).** Own clips for a tactical and an empty reload: the rifle comes up, the left hand strips the magazine behind the grip, fetches a fresh one and seats it. Sounds were cut from ADFRC recordings to match.
+- **Grip and arm (E6).** The producer asked whether the hand gripped correctly and whether the arm went see-through. The right hand still held an M4 grip shape, so fingers sank into the EF88's, and the forearm cut through the stock, which gave it a ragged edge. The hand is now fitted to this grip and the elbow hangs outside the stock. The little finger still sits slightly below the grip. The held (idle) pose was not changed.
+- **Sleeves (E6).** Cloth-simulated sleeves with a fitted cuff replace the pack's crude ones, on rifle and pistol arms. The pistol arms were not looked at in play.
+- **Weapon surfaces (E6 on a neutral stand; the A88 also in play).** Every weapon uses its own gloss, metal and shading maps instead of one flat finish, with a floor under the blacks. PKM timber is less red.
+- **Medics heal (E5).** Bleeding, dressing, the kit and treating a teammate all work in play. No downed state, no bot medics.
+- **Grenades (E5 for HE damage; E4 for the rest).** Two HE per life, lethal to 3 m, nothing past 10 m, teammates spared. Smoke blocks bots' sight and fire.
+- **Website.** Dry River's creek and the scope pictures added; the old watchtower picture no longer leads the map's card.
+
+### FILES CHANGED
+
+`fp_reload.py`, `fp_sleeve.py`, `make_fp_sleeve_texture.py`, `make_reload_audio.py`, `make_weapon_surface_maps.py`, `ss_weapon_finishes.py`, `upgrade_weapon_materials.py`, `setup_weapons.py`, `setup_maf_support_weapons.py`, `import_fp_reload.py`, `import_fp_sleeve.py`, `reimport_fp_arms_mesh.py`, `weapon_material_shots.py`, `pie_fp_reload_sheet.py`, `pie_medic_check.py`, `pie_grenade_check.py`; `SSFirstPersonSubsystem`, `SSCharacter`, `SSGrenadeRules.h`, `SSGrenadeBlastSubsystem`, `SSSmokeRules.h`, `SSSmokeGrenade`, `SSCasualtyBody.h`, `SSCasualtyBodyComponent`, the casualty component and rules, `SSLocalHudState.h`, `SSHudStateSubsystem`, the player HUD and class select widgets, tests; `Config/DefaultGame.ini`; weapon materials and textures, first-person arms and clips; `Site/`.
+
+### TESTING
+
+- Editor build: Result: Succeeded. `run_automation_suite.cmd`: exit 0, 122 of 122 `Result={Success}`, run after the last code and asset change.
+- `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`, `test_rtm_rigs.py`, `test_adfrc_grip.py`, `check_casualty_rules.py`: exit 0.
+- `pie_medic_check.py`, Red Gum, one run: 60 bled to 57 in 4 s; after the dressing it held at 51.7; the kit raised it to 60; a teammate at 60 was dressed, then healed to 75; an enemy at 60 in an earlier run kept bleeding to 55.8 while T was held.
+- `pie_grenade_check.py`, one run: killed at 1 m and 3 m, 83.6 damage at 5 m, 16.7 at 9 m, teammate 0, thrower killed at 1 m. The 11 m case did not run.
+- Pictures reviewed (local only): `Docs/evidence/s143/reload/a88_Reload_A88.jpg`, `a88_Reload_A88_Empty.jpg`. Weapon audit: `Docs/evidence/s143/weapon_texture_audit.md`.
+- NOT RUN: listening to the sounds; the real R, T, X and G keys; reloads on the A88G, A4 and A416; the pistol arms in play; smoke and bots in play; a packaged build; two machines. `L_RedGum_01` was not saved.
+
+### ASSETS
+
+Rows P-144 to P-147 added. No download was made.
+
+### RISKS
+
+None new; the next free id is R-134. R-101 is restated and stays open.
+
+### DEFECTS FOUND
+
+- Reload captures looked frozen: the editor's game capture returns old first-person frames when its window is not in front. The harness now uses `HighResShot`.
+- The right forearm passed through the EF88's stock and the fingers through its grip (found from the producer's question, at full image size). Fixed in both clips.
+- The new weapon material failed to compile because a mask input defaulted to a colour texture (editor log). Fixed.
+- Still open: the smoke and flash grenades have flat grey and white bodies, the F89's feed box is plain, and the A25 scope shows a white patch near the eyepiece.
+
+### NEXT ACTION
+
+Look at the reload and grip of every other weapon, beginning with the A88G, and fit each hand the way the EF88's was.

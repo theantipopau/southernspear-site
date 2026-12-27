@@ -1,6 +1,138 @@
 {
   "screenshots": [
     {
+      "id": "shot-map-dryriver-creek",
+      "title": "Dry River, the creek",
+      "alt": "A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond.",
+      "map": "Dry River",
+      "kind": "map",
+      "captured": "2026-12-27",
+      "session": "142",
+      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "width": 1600,
+      "height": 900,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-dryriver-creek-960"
+        },
+        {
+          "width": 1600,
+          "path": "assets/screenshots/shot-map-dryriver-creek-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-dryriver-trench",
+      "title": "Dry River, sandbags in the creek bed",
+      "alt": "A dry stretch of creek bed on Dry River beside a timber and sandbag revetment, with a water tank on a stand above it.",
+      "map": "Dry River",
+      "kind": "map",
+      "captured": "2026-12-27",
+      "session": "142",
+      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "width": 1600,
+      "height": 900,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-dryriver-trench-960"
+        },
+        {
+          "width": 1600,
+          "path": "assets/screenshots/shot-map-dryriver-trench-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-dryriver-bridge",
+      "title": "Dry River, the footbridge to the sheds",
+      "alt": "A timber footbridge on Dry River leading across the creek to weathered sheds, with sandbag positions in the foreground and gum trees around.",
+      "map": "Dry River",
+      "kind": "map",
+      "captured": "2026-12-27",
+      "session": "142",
+      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "width": 1600,
+      "height": 900,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-dryriver-bridge-960"
+        },
+        {
+          "width": 1600,
+          "path": "assets/screenshots/shot-map-dryriver-bridge-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-optic-a88-sight",
+      "title": "A88 sight picture",
+      "alt": "Looking through the A88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing.",
+      "map": "Red Gum",
+      "kind": "model",
+      "captured": "2026-12-27",
+      "session": "141",
+      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-optic-a88-sight-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-optic-a88-sight-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-optic-a25-sight",
+      "title": "A25 sight picture",
+      "alt": "Looking through the A25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing.",
+      "map": "Red Gum",
+      "kind": "model",
+      "captured": "2026-12-27",
+      "session": "141",
+      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-optic-a25-sight-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-optic-a25-sight-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-optic-a25-hip",
+      "title": "A25 and its scope, held at the hip",
+      "alt": "First-person view of the A25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees.",
+      "map": "Red Gum",
+      "kind": "model",
+      "captured": "2026-12-27",
+      "session": "141",
+      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-optic-a25-hip-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-optic-a25-hip-1920"
+        }
+      ]
+    },
+    {
       "id": "shot-map-redgum-station",
       "title": "Red Gum, the fence line to the homestead",
       "alt": "First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an A88 rifle with its optic held at the bottom right.",

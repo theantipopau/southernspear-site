@@ -15090,3 +15090,50 @@ None new; the next free id is R-134.
 ### NEXT ACTION
 
 Make the medic able to heal and settle the grenade damage, the first gameplay items in `Docs/PRE_ALPHA_REVIEW.md` that remain open.
+
+## Session 141 - 2026-12-27 - Three-dimensional scopes, grounded gunfire, optics and magazines seated, Musorian rename, trench models
+
+### COMPLETED
+
+- **Rename (E4).** "Murasian" is now "Musorian" in code, UI, documents and site sources (ADR-053). The engine 5.9 move takes ADR-054.
+- **Real scopes (E6; not producer accepted).** The magnified optics on the A88, A89, A25, A416 and A4 show a live magnified picture on their own rear lens with their own reticle, in place of the full-screen overlay. The picture renders only while aiming.
+- **Gunfire (E6; not producer accepted).** Lyra's muzzle and impact effects are hidden. A small flash, muzzle smoke, a bullet that travels at 800 m/s and a jet of soil at the impact replace them, built from textures in Fab packs already on disk. One round in four is a tracer, red for the viewer's side and green for the other. The bullet is cosmetic: hits still use Lyra's trace and `ss.Ballistics` stays 0.
+- **Optics seated (E6).** The ACOG mounts of the A416 and A4 stood on top of the rail, covering 6.2 mm and 4.7 mm of it. They now cover 11.7 mm, as on the A25. The optic itself is the right size: 151 mm long. Rear iron sights that blocked the eyepiece are folded (A25) or removed (A89, A416, A4).
+- **Magazines seated.** The A25 magazine stood 2 cm forward of its well and is now inside it. The A9's grip was hollow and now holds the pack's own magazine. Both were checked in Blender.
+- **Kit seed (E4).** A soldier's random kit is chosen from the player's replicated id and name, so it should stay the same through a match and on every machine.
+- **Trench set (models only).** Eight script-built pieces: walls, corner, duckboard, three tied sandbags, a parapet row and overhead cover. Not imported into Unreal.
+- **Faster weapon import.** `weapon_import_chain.sh` runs its five steps in one editor session and touches only the weapons it is given: about two minutes for four weapons.
+
+### FILES CHANGED
+
+- C++ (bridge): `SSGunfireSubsystem` (new), `SSFirstPersonSubsystem`, `SSFirstPersonCameraMode`, `SSImpactDustSubsystem`, `SSMuzzleLightSubsystem`, `SSAssetPreloadSubsystem`, `SSCharacter`, tests. Core: tag, settings and HUD state files. Team: `SSCharacterPartActor`, `SSFactionPresentationTypes.h`. UI: `SSPlayerHudWidget`, `SSOperations.h`.
+- Tools: `trench_kit.py`, `make_gunfire_sheet.py`, `make_gunfire_assets.py`, `export_fx_sources.py`, `make_scope_lens_material.py`, `run_weapon_chain.py`, `pie_fire_fx.py`, `pie_scope_check.py`, `pie_scope_cost.py` (new); `adfrc_weapon.py`, `build_adfrc_weapons.py`, `weapon_import_chain.sh`, `import_reticles.py`, `fix_visual_regressions.py`, `upgrade_weapon_materials.py`, `upgrade_weapon_detail.py`, `pie_sprint_sweep.py`.
+- Assets: weapons A25, A89, A416, A4, A9; `Weapons/Optics`; `Effects`; `Art/VFX`; `Art/Props/Trench`.
+
+### TESTING
+
+- Editor build (`Build.bat SouthernSpearEditor Win64 Development`): Result: Succeeded.
+- `Tools/Validation/run_automation_suite.cmd` on the final code and weapon assets: exit 0, 119 of 119 `Result={Success}`.
+- `python Tools/validate_architecture.py`: exit 0. `python Tools/check_unity_names.py`: PASS. `python Tools/test_architecture_guard.py`: 0 failures.
+- `bash Tools/weapon_import_chain.sh A416,A4`: exit 0, five steps ok.
+- PIE pictures reviewed (local only), under `Docs/evidence/s141/`: `fire_before`, `fire_after`, `fire_ground`, `fire_tracer`, `fire_last`, `stowed`, `cheap`, `acog`, `acog_lumen`, `acog_seated`, `mags`.
+- Scope cost in PIE was too noisy to quote.
+- NOT RUN: a packaged build; the cost of the scopes there; reloading while aiming; the A9's magazine in game (the harness kept the A88 in hand); the opposing side's green tracer; the effects in third person; metal impacts; the kit seed across two machines; two PCs.
+
+### ASSETS
+
+Register rows E-008, WPN-005 and P-141 added; E-002 updated. No download was made.
+
+### RISKS
+
+None new; the next free id is R-134.
+
+### DEFECTS FOUND
+
+- The weapon import re-saved every weapon, not only those asked for (found by `git status`; the extra files were restored from HEAD, and the scripts are now scoped).
+- The lens looked milky on Selat Canal because the capture left out volumetric fog (found in a capture; fixed).
+- The A89's optic looks unsupported from the side; its mount is low and narrow in the source model (open).
+
+### NEXT ACTION
+
+Replace the first-person firing and reload motion, starting with a survey of the unused `Content/FirstPersonRifleAnimations` and `Content/FreeAnimationLibrary` packs.

@@ -89,7 +89,7 @@ camouflage.
 
 Southern Spear is an original work of fiction. It is not endorsed, sponsored, developed or
 approved by the Australian Government, the Department of Defence, the Australian Defence Force
-or the Australian Army. All organisations, units, forces and weapons are fictional, and no map
+or the Australian Army. All organisations, units and forces are fictional (weapon and product names belong to their owners, who do not endorse this project), and no map
 reproduces a real base, installation or operationally useful site.
 
 Southern Spear is **inspired by the design philosophy of the classic America's Army games**, and

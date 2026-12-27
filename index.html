@@ -102,8 +102,9 @@
 
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
       <ul class="primary-nav__list">
+        <li><a href="#now">Now</a></li>
         <li><a href="#overview">Overview</a></li>
-        <li><a href="#loadout">Loadout</a></li>
+        <li><a href="#loadout">Arsenal</a></li>
         <li><a href="#maps">Maps</a></li>
         <li><a href="status.html">Status</a></li>
         <li><a href="devlog.html">Devlog</a></li>
@@ -181,11 +182,16 @@
           <span class="u-visually-hidden">Southern Spear: </span>An Australian&#8209;inspired tactical multiplayer experience.
         </h1>
         <p class="hero__lede">
-          Built around teamwork, training, communication and objective&#8209;focused infantry combat.
+          Grounded, realistic infantry combat built on teamwork and objectives. Free to play, never pay to win, and no flashy cosmetics.
         </p>
+        <a class="hero__peek" href="#now">
+          <img src="assets/now/hud-redgum-720.webp" width="720" height="432" decoding="async"
+               alt="Gameplay from the build: first person on Red Gum with the EF88 rifle and the game&rsquo;s HUD.">
+          <span>In the build now, December 2026 &rarr;</span>
+        </a>
         <div class="hero__actions">
-          <a class="btn btn--brass btn--lg" href="#film">Watch the 30&#8209;second film</a>
-          <a class="btn btn--outline btn--lg" href="roadmap.html">Explore Development</a>
+          <a class="btn btn--brass btn--lg" href="#now">See the game now</a>
+          <a class="btn btn--outline btn--lg" href="#film">Watch the 30&#8209;second film</a>
           <a class="btn btn--quiet btn--lg" href="https://github.com/theantipopau/southernspear-site" rel="noopener">
             GitHub <span class="u-visually-hidden">repository for this website</span>
           </a>
@@ -199,103 +205,122 @@
       </div>
     </div>
 
-    <a class="hero__scroll" href="#in-engine">
+    <a class="hero__scroll" href="#now">
       <span class="hero__scroll-line" aria-hidden="true"></span>
       Scroll
     </a>
   </section>
 
-  <!-- ======================== IN THE ENGINE ======================== -->
-  <section class="section section--band" id="in-engine" aria-labelledby="in-engine-title">
+  <!-- TRAILER -->
+
+  <!-- ==================== WHERE THE GAME IS NOW ==================== -->
+  <section class="section section--band" id="now" aria-labelledby="now-title">
     <div class="shell">
       <header class="section__head">
-        <p class="eyebrow">In the engine</p>
-        <h2 id="in-engine-title" class="section__title">What it looks like today</h2>
+        <p class="eyebrow">December 2026 &middot; pre-alpha</p>
+        <h2 id="now-title" class="section__title">Where the game is now</h2>
         <p class="section__lede">
-          Straight from the pre&#8209;alpha build, no mock&#8209;ups: the new HUD at Red Gum&rsquo;s North Paddock,
-          the Saltbush farmyard firefight, and the first clear look at the Red Gum, Dry River and Saltbush
-          maps. Work in progress, captured 27&ndash;28&nbsp;October&nbsp;2026.
+          A match runs from menu to results, with bots, on a listen server. These are pictures from the
+          development build. Nothing has been released, and no picture is a promise of final quality.
         </p>
       </header>
-      <div class="inengine">
-        <button class="inengine__main" type="button"
-                data-lightbox-src="assets/screenshots/shot-showcase-firstperson-hud-1920.jpg"
-                data-lightbox-alt="First-person view across red earth towards a parked van, with the A88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom."
-                data-lightbox-caption="Red Gum, first person at North Paddock with the in-development HUD &mdash; in-engine capture, pre-alpha build, 27 Oct 2026.">
-          <picture>
-            <source type="image/avif" srcset="assets/screenshots/shot-showcase-firstperson-hud-960.avif 960w, assets/screenshots/shot-showcase-firstperson-hud-1920.avif 1600w" sizes="(max-width: 900px) 92vw, 760px">
-            <source type="image/webp" srcset="assets/screenshots/shot-showcase-firstperson-hud-960.webp 960w, assets/screenshots/shot-showcase-firstperson-hud-1920.webp 1600w" sizes="(max-width: 900px) 92vw, 760px">
-            <img src="assets/screenshots/shot-showcase-firstperson-hud-1920.jpg" width="1600" height="900" loading="lazy" decoding="async"
-                 alt="First-person view across red earth towards a parked van, with the A88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom.">
-          </picture>
-          <span class="showcase__zoom" aria-hidden="true">View larger</span>
-        </button>
-        <div class="inengine__side">
-          <figure class="inengine__clip">
-            <img src="assets/screenshots/shot-redgum-approach.webp" width="800" height="341" loading="lazy" decoding="async"
-                 alt="A short looping clip from first person: walking across a red-earth clearing towards two Bushmaster vehicles parked with their lights off, an MAG58 held at the bottom right.">
-            <figcaption>Walking up to the Bushmasters &mdash; a short loop from the build, no audio, not real time.</figcaption>
-          </figure>
-          <ul class="inengine__facts" role="list">
-            <li><strong>A new HUD</strong>: compass, minimap, objectives, squad roster and ammunition</li>
-            <li><strong>Two modes, one director</strong>: Objective Assault and Section Assault</li>
-            <li><strong>Eight original maps</strong>: three in finalisation and five in progress; none signed off yet</li>
-            <li><strong>A second support gun</strong>: the MAG58 beside the A89 for the machine gunner, ironsights only</li>
-            <li><strong>A living map</strong>: Australian birdsong, wind, distant fighting and passing aircraft</li>
-          </ul>
-          <a class="btn btn--outline" href="gallery.html">More captures</a>
-        </div>
-      </div>
-      <ul class="inengine__strip" role="list" aria-label="More captures from the current build">
-        <li>
-          <figure class="thumb">
-            <button class="thumb__frame" type="button"
-                    data-lightbox-src="assets/screenshots/shot-map-redgum-station-1920.jpg"
-                    data-lightbox-alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an A88 rifle with its optic held at the bottom right."
-                    data-lightbox-caption="Red Gum Station, the fence line to the homestead &mdash; in-engine capture, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
-              <picture>
-                <source type="image/avif" srcset="assets/screenshots/shot-map-redgum-station-960.avif 960w, assets/screenshots/shot-map-redgum-station-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 400px">
-                <source type="image/webp" srcset="assets/screenshots/shot-map-redgum-station-960.webp 960w, assets/screenshots/shot-map-redgum-station-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 400px">
-                <img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees.">
-              </picture>
-              <span class="showcase__zoom" aria-hidden="true">View larger</span>
-            </button>
-            <figcaption><strong>Red Gum Station</strong> &middot; fence line to the homestead</figcaption>
-          </figure>
+      <ul class="gallery gallery--captures" role="list">
+        <li class="gallery__item gallery__item--wide">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/now/hud-redgum.webp"
+                  data-lightbox-alt="First-person view on Red Gum among gum trees and grass trees, an EF88 rifle held at the bottom right, with minimap, compass, objective panel, health and ammunition on screen."
+                  data-lightbox-caption="Red Gum, first person with the HUD. EF88, minimap, compass, objective panel, ammunition. 26 Dec 2026.">
+            <img src="assets/now/hud-redgum.webp" width="1600" height="959" loading="lazy" decoding="async" alt="First-person view on Red Gum among gum trees and grass trees, an EF88 rifle held at the bottom right, with minimap, compass, objective panel, health and ammunition on screen.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Red Gum, first person with the HUD</span><span class="gallery__meta-where">EF88, minimap, compass, objective panel, ammunition. 26 Dec 2026.</span></span></span>
+          </button>
         </li>
-        <li>
-          <figure class="thumb">
-            <button class="thumb__frame" type="button"
-                    data-lightbox-src="assets/screenshots/shot-map-saltbush-range-1920.jpg"
-                    data-lightbox-alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an A88 rifle with its optic held at the bottom right."
-                    data-lightbox-caption="Saltbush, the basin and the track from the ridge &mdash; in-engine capture, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
-              <picture>
-                <source type="image/avif" srcset="assets/screenshots/shot-map-saltbush-range-960.avif 960w, assets/screenshots/shot-map-saltbush-range-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 400px">
-                <source type="image/webp" srcset="assets/screenshots/shot-map-saltbush-range-960.webp 960w, assets/screenshots/shot-map-saltbush-range-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 400px">
-                <img src="assets/screenshots/shot-map-saltbush-range-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills.">
-              </picture>
-              <span class="showcase__zoom" aria-hidden="true">View larger</span>
-            </button>
-            <figcaption><strong>Saltbush</strong> &middot; the basin and track from the ridge</figcaption>
-          </figure>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/screenshots/shot-optic-a88-sight-1920.jpg"
+                  data-lightbox-alt="Looking through the EF88 optic: a magnified view of rock and scrub with a red aiming mark inside the round scope housing, the unmagnified landscape around it."
+                  data-lightbox-caption="Real 3D scopes. The EF88 optic shows a live magnified picture on its own lens. 27 Dec 2026.">
+            <img src="assets/screenshots/shot-optic-a88-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the EF88 optic: a magnified view of rock and scrub with a red aiming mark inside the round scope housing, the unmagnified landscape around it.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Real 3D scopes</span><span class="gallery__meta-where">The EF88 optic shows a live magnified picture on its own lens. 27 Dec 2026.</span></span></span>
+          </button>
         </li>
-        <li>
-          <figure class="thumb">
-            <button class="thumb__frame" type="button"
-                    data-lightbox-src="assets/screenshots/shot-showcase-squad-fight-1920.jpg"
-                    data-lightbox-alt="Six soldiers in two groups firing and moving across a sandy yard beside a timber farmhouse, a wooden water tank on a tower and a kangaroo in the frame."
-                    data-lightbox-caption="Saltbush farmyard, a squad firefight &mdash; in-engine capture, 27 Oct 2026. Bot AI in staged positions; pre-alpha.">
-              <picture>
-                <source type="image/avif" srcset="assets/screenshots/shot-showcase-squad-fight-960.avif 960w, assets/screenshots/shot-showcase-squad-fight-1920.avif 1600w" sizes="(max-width: 900px) 92vw, 400px">
-                <source type="image/webp" srcset="assets/screenshots/shot-showcase-squad-fight-960.webp 960w, assets/screenshots/shot-showcase-squad-fight-1920.webp 1600w" sizes="(max-width: 900px) 92vw, 400px">
-                <img src="assets/screenshots/shot-showcase-squad-fight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Six soldiers in two groups firing and moving across a sandy yard beside a timber farmhouse and a water tower.">
-              </picture>
-              <span class="showcase__zoom" aria-hidden="true">View larger</span>
-            </button>
-            <figcaption><strong>Saltbush farmyard</strong> &middot; a squad firefight</figcaption>
-          </figure>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/now/reload-a88.webp"
+                  data-lightbox-alt="First-person view of a soldier reloading the EF88 bullpup rifle, the left hand at the magazine behind the grip, among red earth and gum trees."
+                  data-lightbox-caption="EF88 reload. Its own tactical and empty reload clips. Still being refined.">
+            <img src="assets/now/reload-a88.webp" width="1280" height="720" loading="lazy" decoding="async" alt="First-person view of a soldier reloading the EF88 bullpup rifle, the left hand at the magazine behind the grip, among red earth and gum trees.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">EF88 reload</span><span class="gallery__meta-where">Its own tactical and empty reload clips. Still being refined.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/screenshots/shot-map-dryriver-creek-1920.jpg"
+                  data-lightbox-alt="A muddy creek on Dry River reflecting gum trees, with red earth banks, a windmill, shed, footbridge and water tank beyond."
+                  data-lightbox-caption="Dry River, rebuilt around its creek. New banks, pools, fallen timber and firing positions. 27 Dec 2026.">
+            <img src="assets/screenshots/shot-map-dryriver-creek-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A muddy creek on Dry River reflecting gum trees, with red earth banks, a windmill, shed, footbridge and water tank beyond.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Dry River, rebuilt around its creek</span><span class="gallery__meta-where">New banks, pools, fallen timber and firing positions. 27 Dec 2026.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/screenshots/shot-map-redgum-station-1920.jpg"
+                  data-lightbox-alt="A wire fence running across red earth towards a timber homestead among gum trees, an EF88 rifle held at the bottom right."
+                  data-lightbox-caption="Red Gum Station. The fence line to the homestead. HUD hidden.">
+            <img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A wire fence running across red earth towards a timber homestead among gum trees, an EF88 rifle held at the bottom right.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Red Gum Station</span><span class="gallery__meta-where">The fence line to the homestead. HUD hidden.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn gallery__btn--natural" type="button"
+                  data-lightbox-src="assets/now/menu-operations.webp"
+                  data-lightbox-alt="Southern Spear main menu showing operation cards for Red Gum Station, Dry River and Saltbush beside a Dry River briefing picture."
+                  data-lightbox-caption="Main menu and briefing. Deploy alone with bots, host, or join by address. No server browser.">
+            <img src="assets/now/menu-operations.webp" width="1408" height="474" loading="lazy" decoding="async" alt="Southern Spear main menu showing operation cards for Red Gum Station, Dry River and Saltbush beside a Dry River briefing picture.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Main menu and briefing</span><span class="gallery__meta-where">Deploy alone with bots, host, or join by address. No server browser.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn gallery__btn--natural" type="button"
+                  data-lightbox-src="assets/now/match-results.webp"
+                  data-lightbox-alt="Match results table for a drawn Objective Assault match listing 3 ACR and MAF players with rank, score, captures, kills, deaths and assists, most of them bots."
+                  data-lightbox-caption="Match results. Both sides, bots included, with XP for the match.">
+            <img src="assets/now/match-results.webp" width="1190" height="624" loading="lazy" decoding="async" alt="Match results table for a drawn Objective Assault match listing 3 ACR and MAF players with rank, score, captures, kills, deaths and assists, most of them bots.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Match results</span><span class="gallery__meta-where">Both sides, bots included, with XP for the match.</span></span></span>
+          </button>
         </li>
       </ul>
+
+      <div class="card-grid card-grid--2 now__state">
+        <article class="card">
+          <h3 class="card__title">In the build</h3>
+          <ul class="now__list">
+            <li><a href="#loadout">Weapons and first-person reloads</a>, with 3D scopes on the EF88, F89, SR-25, HK416 and M4A1.</li>
+            <li><a href="how-it-plays.html#field">Medics</a> who stop bleeding and heal, and two HE grenades a life.</li>
+            <li><a href="how-it-plays.html#match">Objective Assault and Section Assault</a>, with bots filling the sides.</li>
+            <li><a href="#maps">Eight original maps</a> at different stages.</li>
+            <li>Main menu, class select, loading and results screens. Host and join by address.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3 class="card__title">Not done yet</h3>
+          <ul class="now__list">
+            <li>No public build, download or release date.</li>
+            <li>Two separate PCs have not yet played a match together.</li>
+            <li>No dedicated server, server browser or accounts. Nothing is hosted.</li>
+            <li>No map and no animation has been signed off.</li>
+            <li>No downed state or bot medics. Bots do not throw grenades.</li>
+            <li>Bullet drop is switched off, and 60 frames a second with 8 bots is not yet met.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="section__note"><a href="status.html">The build status board</a> gives the evidence behind each claim.</p>
     </div>
   </section>
 
@@ -563,7 +588,7 @@
           <p class="callout callout--fiction">
             <strong>A fictional entertainment project.</strong> Southern Spear is not endorsed, sponsored,
             developed or approved by the Australian Government, the Department of Defence, the Australian
-            Defence Force or the Australian Army. All organisations, units, forces and weapons are
+            Defence Force or the Australian Army. All organisations, units and forces are 
             fictional, and no map reproduces a real base, installation or operationally useful site.
           </p>
         </div>
@@ -677,7 +702,7 @@
   <section class="section section--band" id="loadout" aria-labelledby="loadout-title">
     <div class="shell">
       <header class="section__head">
-        <p class="eyebrow">Loadout</p>
+        <p class="eyebrow">Arsenal</p>
         <h2 id="loadout-title" class="section__title">The weapons of the current build</h2>
         <p class="section__lede">
           Every image here is the weapon model running in the engine, lit by the game&rsquo;s own sky, with
@@ -697,17 +722,17 @@
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a88-1920.jpg"
-                  data-lightbox-alt="In-engine view of the A88: a bullpup rifle with a magnified optic, folding iron sights and a tan magazine, against a blue sky."
-                  data-lightbox-caption="A88 Standard Service Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
+                  data-lightbox-alt="In-engine view of the EF88: a bullpup rifle with a magnified optic, folding iron sights and a tan magazine, against a blue sky."
+                  data-lightbox-caption="EF88 Standard Service Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-a88-960.avif 960w, assets/screenshots/shot-weapon-a88-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-a88-960.webp 960w, assets/screenshots/shot-weapon-a88-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-a88-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the A88: a bullpup rifle with a magnified optic, folding iron sights and a tan magazine, against a blue sky.">
+              <img src="assets/screenshots/shot-weapon-a88-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the EF88: a bullpup rifle with a magnified optic, folding iron sights and a tan magazine, against a blue sky.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">A88 Standard Service Rifle</h3>
+            <h3 class="weapon__name">EF88 Standard Service Rifle</h3>
             <p class="weapon__role">Standard-issue bullpup, the weapon the infantry qualifications centre on.</p>
             <dl class="kv"><div><dt>Unlocks</dt><dd>Automatic Rifleman, Marksman</dd></div><div><dt>Muzzle speed</dt><dd>930 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
@@ -715,35 +740,35 @@
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a88g-1920.jpg"
-                  data-lightbox-alt="In-engine view of the A88G: the A88 bullpup rifle with an underbarrel grenade launcher, optic and iron sights."
-                  data-lightbox-caption="A88G Grenadier Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
+                  data-lightbox-alt="In-engine view of the EF88 GL: the EF88 bullpup rifle with an underbarrel grenade launcher, optic and iron sights."
+                  data-lightbox-caption="EF88 GL Grenadier Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-a88g-960.avif 960w, assets/screenshots/shot-weapon-a88g-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-a88g-960.webp 960w, assets/screenshots/shot-weapon-a88g-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-a88g-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the A88G: the A88 bullpup rifle with an underbarrel grenade launcher, optic and iron sights.">
+              <img src="assets/screenshots/shot-weapon-a88g-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the EF88 GL: the EF88 bullpup rifle with an underbarrel grenade launcher, optic and iron sights.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">A88G Grenadier Rifle</h3>
-            <p class="weapon__role">The A88 with an underbarrel grenade launcher, carried by the grenadier.</p>
+            <h3 class="weapon__name">EF88 GL Grenadier Rifle</h3>
+            <p class="weapon__role">The EF88 with an underbarrel grenade launcher, carried by the grenadier.</p>
             <dl class="kv"><div><dt>Role</dt><dd>Grenadier</dd></div><div><dt>Muzzle speed</dt><dd>930 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a89-1920.jpg"
-                  data-lightbox-alt="In-engine view of the A89: a light support weapon with a carry handle, bipod and belt box."
-                  data-lightbox-caption="A89 Light Support Weapon &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
+                  data-lightbox-alt="In-engine view of the F89: a light support weapon with a carry handle, bipod and belt box."
+                  data-lightbox-caption="F89 Light Support Weapon &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-a89-960.avif 960w, assets/screenshots/shot-weapon-a89-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-a89-960.webp 960w, assets/screenshots/shot-weapon-a89-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-a89-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the A89: a light support weapon with a carry handle, bipod and belt box.">
+              <img src="assets/screenshots/shot-weapon-a89-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the F89: a light support weapon with a carry handle, bipod and belt box.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">A89 Light Support Weapon</h3>
+            <h3 class="weapon__name">F89 Light Support Weapon</h3>
             <p class="weapon__role">Bipod-carried support gun for suppression by section.</p>
             <dl class="kv"><div><dt>Unlocks</dt><dd>Section Support Gunner</dd></div><div><dt>Handling</dt><dd>Bipod deployment</dd></div><div><dt>Muzzle speed</dt><dd>915 m/s</dd></div></dl>
           </div>
@@ -751,35 +776,35 @@
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-mag58-1920.jpg"
-                  data-lightbox-alt="First-person view of the MAG58, a belt-fed light support gun with a bipod, held at the bottom right over red earth and gum trees."
-                  data-lightbox-caption="MAG58 light support gun &mdash; in-engine first-person capture from the pre-alpha build, 20 Oct 2026.">
+                  data-lightbox-alt="First-person view of the MAG 58, a belt-fed light support gun with a bipod, held at the bottom right over red earth and gum trees."
+                  data-lightbox-caption="MAG 58 light support gun &mdash; in-engine first-person capture from the pre-alpha build, 20 Oct 2026.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-mag58-960.avif 960w, assets/screenshots/shot-weapon-mag58-1920.avif 1213w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-mag58-960.webp 960w, assets/screenshots/shot-weapon-mag58-1920.webp 1213w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-mag58-960.jpg" width="1213" height="682" loading="lazy" decoding="async" alt="First-person view of the MAG58, a belt-fed light support gun with a bipod, held at the bottom right over red earth and gum trees.">
+              <img src="assets/screenshots/shot-weapon-mag58-960.jpg" width="1213" height="682" loading="lazy" decoding="async" alt="First-person view of the MAG 58, a belt-fed light support gun with a bipod, held at the bottom right over red earth and gum trees.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">MAG58 Light Support Gun</h3>
-            <p class="weapon__role">The machine gunner's second choice beside the A89: a belt-fed gun with its own recorded shot. Provisional: the hold, reload and numbers are not final.</p>
+            <h3 class="weapon__name">MAG 58 Light Support Gun</h3>
+            <p class="weapon__role">The machine gunner's second choice beside the F89: a belt-fed gun with its own recorded shot. Provisional: the hold, reload and numbers are not final.</p>
             <dl class="kv"><div><dt>Unlocks</dt><dd>Machine Gunner (choice on the class screen)</dd></div><div><dt>Handling</dt><dd>Bipod; ironsights only</dd></div><div><dt>Muzzle speed</dt><dd>840 m/s (provisional)</dd></div></dl>
           </div>
         </li>
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a4-1920.jpg"
-                  data-lightbox-alt="In-engine view of the A4: a black carbine with a rail handguard, combat optic and a 30-round magazine."
-                  data-lightbox-caption="A4 Carbine &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
+                  data-lightbox-alt="In-engine view of the M4A1: a black carbine with a rail handguard, combat optic and a 30-round magazine."
+                  data-lightbox-caption="M4A1 Carbine &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-a4-960.avif 960w, assets/screenshots/shot-weapon-a4-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-a4-960.webp 960w, assets/screenshots/shot-weapon-a4-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-a4-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the A4: a black carbine with a rail handguard, combat optic and a 30-round magazine.">
+              <img src="assets/screenshots/shot-weapon-a4-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the M4A1: a black carbine with a rail handguard, combat optic and a 30-round magazine.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">A4 Carbine</h3>
+            <h3 class="weapon__name">M4A1 Carbine</h3>
             <p class="weapon__role">Short flat-top carbine of the rifleman family, optic carried.</p>
             <dl class="kv"><div><dt>Family</dt><dd>Rifleman</dd></div><div><dt>Muzzle speed</dt><dd>880 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
@@ -787,17 +812,17 @@
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a416-1920.jpg"
-                  data-lightbox-alt="In-engine view of the A416: a rifle with a rail handguard, optic and a 30-round magazine."
-                  data-lightbox-caption="A416 Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
+                  data-lightbox-alt="In-engine view of the HK416: a rifle with a rail handguard, optic and a 30-round magazine."
+                  data-lightbox-caption="HK416 Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-a416-960.avif 960w, assets/screenshots/shot-weapon-a416-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-a416-960.webp 960w, assets/screenshots/shot-weapon-a416-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-a416-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the A416: a rifle with a rail handguard, optic and a 30-round magazine.">
+              <img src="assets/screenshots/shot-weapon-a416-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the HK416: a rifle with a rail handguard, optic and a 30-round magazine.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">A416 Rifle</h3>
+            <h3 class="weapon__name">HK416 Rifle</h3>
             <p class="weapon__role">Short-stroke rail-handguard rifle of the rifleman family.</p>
             <dl class="kv"><div><dt>Family</dt><dd>Rifleman</dd></div><div><dt>Muzzle speed</dt><dd>790 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
@@ -805,17 +830,17 @@
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a25-1920.jpg"
-                  data-lightbox-alt="In-engine view of the A25: a long flat-dark-earth marksman rifle with a large optic and a black magazine."
-                  data-lightbox-caption="A25 Marksman Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
+                  data-lightbox-alt="In-engine view of the SR-25: a long flat-dark-earth marksman rifle with a large optic and a black magazine."
+                  data-lightbox-caption="SR-25 Marksman Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-a25-960.avif 960w, assets/screenshots/shot-weapon-a25-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-a25-960.webp 960w, assets/screenshots/shot-weapon-a25-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-a25-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the A25: a long flat-dark-earth marksman rifle with a large optic and a black magazine.">
+              <img src="assets/screenshots/shot-weapon-a25-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the SR-25: a long flat-dark-earth marksman rifle with a large optic and a black magazine.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">A25 Marksman Rifle</h3>
+            <h3 class="weapon__name">SR-25 Marksman Rifle</h3>
             <p class="weapon__role">Designated marksman rifle: long barrel, large optic, precision fire.</p>
             <dl class="kv"><div><dt>Unlocks</dt><dd>Marksman</dd></div><div><dt>Muzzle speed</dt><dd>790 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
@@ -823,17 +848,17 @@
         <li class="weapon" data-faction="3acr">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a9-1920.jpg"
-                  data-lightbox-alt="In-engine view of the A9: a semi-automatic pistol."
-                  data-lightbox-caption="A9 Pistol &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
+                  data-lightbox-alt="In-engine view of the Glock 19: a semi-automatic pistol."
+                  data-lightbox-caption="Glock 19 Pistol &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-weapon-a9-960.avif 960w, assets/screenshots/shot-weapon-a9-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
               <source type="image/webp" srcset="assets/screenshots/shot-weapon-a9-960.webp 960w, assets/screenshots/shot-weapon-a9-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <img src="assets/screenshots/shot-weapon-a9-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the A9: a semi-automatic pistol.">
+              <img src="assets/screenshots/shot-weapon-a9-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="In-engine view of the Glock 19: a semi-automatic pistol.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
           </button>
           <div class="weapon__body">
-            <h3 class="weapon__name">A9 Pistol</h3>
+            <h3 class="weapon__name">Glock 19 Pistol</h3>
             <p class="weapon__role">The sidearm. Fast to draw, short in reach.</p>
             <dl class="kv"><div><dt>Slot</dt><dd>Sidearm</dd></div><div><dt>Muzzle speed</dt><dd>360 m/s</dd></div><div><dt>Zero</dt><dd>25 m</dd></div></dl>
           </div>
@@ -894,45 +919,71 @@
         </li>
       </ul>
 
+      <h3 class="subhead">Hands on the weapon</h3>
+      <p class="section__lede">First-person reloads are being rebuilt weapon by weapon. The EF88 has its own tactical and empty clips. None is signed off.</p>
+      <ul class="gallery gallery--captures" role="list">
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/now/reload-a416.webp"
+                  data-lightbox-alt="First-person view of the HK416 rifle canted for a reload, both camouflage sleeves in view."
+                  data-lightbox-caption="HK416 reload. New first-person reload motion, work in progress.">
+            <img src="assets/now/reload-a416.webp" width="1280" height="720" loading="lazy" decoding="async" alt="First-person view of the HK416 rifle canted for a reload, both camouflage sleeves in view.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">HK416 reload</span><span class="gallery__meta-where">New first-person reload motion, work in progress.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/now/reload-a25.webp"
+                  data-lightbox-alt="First-person view of the tan SR-25 marksman rifle turned for a reload, both camouflage sleeves in view."
+                  data-lightbox-caption="SR-25 reload. New first-person reload motion, work in progress.">
+            <img src="assets/now/reload-a25.webp" width="1280" height="720" loading="lazy" decoding="async" alt="First-person view of the tan SR-25 marksman rifle turned for a reload, both camouflage sleeves in view.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">SR-25 reload</span><span class="gallery__meta-where">New first-person reload motion, work in progress.</span></span></span>
+          </button>
+        </li>
+      </ul>
+
       <h3 class="subhead">Through the sights</h3>
+      <p class="section__lede">The magnified optics on the EF88, F89, SR-25, HK416 and M4A1 render a live picture on their own rear lens, with their own reticle.</p>
       <ul class="gallery gallery--captures" role="list">
         <li class="gallery__item">
           <button class="gallery__btn" type="button"
                   data-lightbox-src="assets/screenshots/shot-optic-a88-sight-1920.jpg"
-                  data-lightbox-alt="Looking through the A88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing."
-                  data-lightbox-caption="A88 sight picture &mdash; in-engine capture from the pre-alpha build, 27 Dec 2026. A presentation view, not gameplay.">
+                  data-lightbox-alt="Looking through the EF88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing."
+                  data-lightbox-caption="EF88 sight picture &mdash; in-engine capture from the pre-alpha build, 27 Dec 2026. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-optic-a88-sight-960.avif 960w, assets/screenshots/shot-optic-a88-sight-1920.avif 1920w" sizes="(max-width: 700px) 100vw, 600px">
               <source type="image/webp" srcset="assets/screenshots/shot-optic-a88-sight-960.webp 960w, assets/screenshots/shot-optic-a88-sight-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 600px">
-              <img src="assets/screenshots/shot-optic-a88-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the A88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing.">
+              <img src="assets/screenshots/shot-optic-a88-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the EF88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing.">
             </picture>
-            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> A88 sight picture</span>
+            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> EF88 sight picture</span>
           </button>
         </li>
         <li class="gallery__item">
           <button class="gallery__btn" type="button"
                   data-lightbox-src="assets/screenshots/shot-optic-a25-sight-1920.jpg"
-                  data-lightbox-alt="Looking through the A25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing."
-                  data-lightbox-caption="A25 sight picture &mdash; in-engine capture from the pre-alpha build, 27 Dec 2026. A presentation view, not gameplay.">
+                  data-lightbox-alt="Looking through the SR-25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing."
+                  data-lightbox-caption="SR-25 sight picture &mdash; in-engine capture from the pre-alpha build, 27 Dec 2026. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-optic-a25-sight-960.avif 960w, assets/screenshots/shot-optic-a25-sight-1920.avif 1920w" sizes="(max-width: 700px) 100vw, 600px">
               <source type="image/webp" srcset="assets/screenshots/shot-optic-a25-sight-960.webp 960w, assets/screenshots/shot-optic-a25-sight-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 600px">
-              <img src="assets/screenshots/shot-optic-a25-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the A25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing.">
+              <img src="assets/screenshots/shot-optic-a25-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the SR-25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing.">
             </picture>
-            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> A25 sight picture</span>
+            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> SR-25 sight picture</span>
           </button>
         </li>
         <li class="gallery__item gallery__item--wide">
           <button class="gallery__btn" type="button"
                   data-lightbox-src="assets/screenshots/shot-optic-a25-hip-1920.jpg"
-                  data-lightbox-alt="First-person view of the A25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees."
-                  data-lightbox-caption="A25 and its scope, held at the hip &mdash; in-engine capture from the pre-alpha build, 27 Dec 2026. A presentation view, not gameplay.">
+                  data-lightbox-alt="First-person view of the SR-25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees."
+                  data-lightbox-caption="SR-25 and its scope, held at the hip &mdash; in-engine capture from the pre-alpha build, 27 Dec 2026. A presentation view, not gameplay.">
             <picture>
               <source type="image/avif" srcset="assets/screenshots/shot-optic-a25-hip-960.avif 960w, assets/screenshots/shot-optic-a25-hip-1920.avif 1920w" sizes="(max-width: 1240px) 100vw, 1240px">
               <source type="image/webp" srcset="assets/screenshots/shot-optic-a25-hip-960.webp 960w, assets/screenshots/shot-optic-a25-hip-1920.webp 1920w" sizes="(max-width: 1240px) 100vw, 1240px">
-              <img src="assets/screenshots/shot-optic-a25-hip-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view of the A25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees.">
+              <img src="assets/screenshots/shot-optic-a25-hip-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view of the SR-25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees.">
             </picture>
-            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> A25 and its scope, held at the hip</span>
+            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> SR-25 and its scope, held at the hip</span>
           </button>
         </li>
       </ul>
@@ -1014,13 +1065,13 @@
           <li>
             <button class="maphero__frame" type="button"
                     data-lightbox-src="assets/screenshots/shot-map-redgum-station-1920.jpg"
-                    data-lightbox-alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an A88 rifle with its optic held at the bottom right."
+                    data-lightbox-alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an EF88 rifle with its optic held at the bottom right."
                     data-lightbox-caption="Red Gum Station, the fence line to the homestead &mdash; in-engine capture from the pre-alpha build, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
               <picture>
                 <source type="image/avif" srcset="assets/screenshots/shot-map-redgum-station-960.avif 960w, assets/screenshots/shot-map-redgum-station-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 545px">
                 <source type="image/webp" srcset="assets/screenshots/shot-map-redgum-station-960.webp 960w, assets/screenshots/shot-map-redgum-station-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 545px">
                 <img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="1920" height="1080" loading="lazy" decoding="async"
-                     alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an A88 rifle with its optic held at the bottom right.">
+                     alt="First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an EF88 rifle with its optic held at the bottom right.">
               </picture>
               <span class="showcase__zoom" aria-hidden="true">View larger</span>
             </button>
@@ -1044,13 +1095,13 @@
           <li>
             <button class="maphero__frame" type="button"
                     data-lightbox-src="assets/screenshots/shot-map-saltbush-range-1920.jpg"
-                    data-lightbox-alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an A88 rifle with its optic held at the bottom right."
+                    data-lightbox-alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an EF88 rifle with its optic held at the bottom right."
                     data-lightbox-caption="Saltbush, the basin and the track from the ridge &mdash; in-engine capture from the pre-alpha build, 28 Oct 2026. HUD hidden; a presentation view, not gameplay.">
               <picture>
                 <source type="image/avif" srcset="assets/screenshots/shot-map-saltbush-range-960.avif 960w, assets/screenshots/shot-map-saltbush-range-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 405px">
                 <source type="image/webp" srcset="assets/screenshots/shot-map-saltbush-range-960.webp 960w, assets/screenshots/shot-map-saltbush-range-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 405px">
                 <img src="assets/screenshots/shot-map-saltbush-range-960.jpg" width="1920" height="1080" loading="lazy" decoding="async"
-                     alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an A88 rifle with its optic held at the bottom right.">
+                     alt="First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an EF88 rifle with its optic held at the bottom right.">
               </picture>
               <span class="showcase__zoom" aria-hidden="true">View larger</span>
             </button>
@@ -1087,11 +1138,11 @@
           <p class="map-card__terrain">Rural Australian training area</p>
           <p>The vertical&#8209;slice test bed: a creek bed, scrub and farm structures, built to prove two
           teams, faction presentation, an objective sequence, the round lifecycle and a dedicated
-          server. Now 340 &times; 240 m and dressed from cleared asset packs rather than blocks
-          &mdash; shelters, corrugated iron, sandbag sangars, barns, a windmill, wells.</p>
+          server. Now 340 &times; 240 m and dressed from cleared asset packs rather than blocks, and in
+          December 2026 rebuilt around its creek &mdash; shelters, corrugated iron, sandbag sangars, barns, a windmill, wells.</p>
           <dl class="map-card__meta">
             <div><dt>Engagement</dt><dd>Rotations, concealed approach</dd></div>
-            <div><dt>State</dt><dd><strong>WIP.</strong> Fails open crossing (p90 24 m), max sightline
+            <div><dt>State</dt><dd><strong>WIP.</strong> Last audit, before the creek rebuild: fails open crossing (p90 24 m), max sightline
             (363 m) and spawn exposure (9 of 64). Cover density passes; hard:soft is 0.87. Built and
             dressed; navigation and balance remain open.</dd></div>
           </dl>
@@ -1418,7 +1469,7 @@
         <details class="faq__item">
           <summary>Will the game be free?</summary>
           <div class="faq__body">
-            <p>The project is being developed as free to play, with no loot boxes and no pay&#8209;to&#8209;win
+            <p>The project is being developed as free to play, with no loot boxes, no flashy cosmetics and no pay&#8209;to&#8209;win
             mechanics. Donations are not currently being accepted.</p>
           </div>
         </details>
@@ -1557,7 +1608,7 @@
     <div class="site-footer__legal">        <p>
           <strong>Southern Spear is a fictional entertainment product.</strong> It is not endorsed,
           sponsored, developed or approved by the Australian Government, the Department of Defence, the
-          Australian Defence Force or the Australian Army. All organisations, units, forces and weapons are
+          Australian Defence Force or the Australian Army. All organisations, units and forces are 
           fictional, and no map reproduces a real base, installation or operationally useful site.
         </p>
         <p>
@@ -1570,7 +1621,7 @@
         </p>
       <p>
         Built on Unreal Engine and the Lyra Starter Game. Unreal, Unreal Engine and the Unreal Engine logo
-        are trademarks of Epic Games, Inc. Lyra is a sample project provided by Epic Games, Inc.
+        are trademarks of Epic Games, Inc. Lyra is a sample project provided by Epic Games, Inc. Weapon and product names belong to their owners, who do not endorse this project.
       </p>
     </div>
 

@@ -85,7 +85,7 @@
         &ldquo;not yet&rdquo; is stated as clearly as every &ldquo;built&rdquo;.
       </p>
       <p class="page-head__meta">
-        Checked against <code>Docs/CURRENT_STATE.md</code> (Session 126, 16&nbsp;December&nbsp;2026).
+        Checked against <code>Docs/CURRENT_STATE.md</code> (Sessions 141&ndash;143, 27&nbsp;December&nbsp;2026).
         Pre&#8209;alpha: there is no public build and nothing has been released.
       </p>
     </div>
@@ -101,7 +101,7 @@
         <div><dt>Phase</dt><dd>Phase 1 vertical slice, pre&#8209;alpha</dd></div>
         <div><dt>Public build</dt><dd>None yet. No release date.</dd></div>
         <div><dt>Engine</dt><dd>Unreal Engine 5.8.4, Lyra 5.8 foundation</dd></div>
-        <div><dt>Automation suite</dt><dd>102 of 102 passing, 7 Dec 2026 (E4)</dd></div>
+        <div><dt>Automation suite</dt><dd>123 of 123 passing, 27 Dec 2026 (E4)</dd></div>
         <div><dt>Maps</dt><dd>8 in development, 3 finalising, none accepted</dd></div>
         <div><dt>Dedicated server</dt><dd>None. Listen-server PIE and one-PC loopback only</dd></div>
       </dl>
@@ -144,8 +144,8 @@
         <li class="status-row" data-status="built">
           <div class="status-row__head"><span class="state state--complete"><span>In build</span></span><span class="status-row__level">E4/E5; E6 for parts</span></div>
           <h3>Weapons, HUD and front end</h3>
-          <p>Eleven weapons are shown from the build (eight 3 ACR, three MAF) and the HUD is restyled. The front-end Host and Join buttons compile and pass tests but were not driven in a running game. The A88 reload is still defective (R-101, R-104).</p>
-          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.4, &sect;5.1; Session 123.</p>
+          <p>Eleven weapons are shown from the build (eight 3 ACR, three MAF) and the HUD is restyled. Magnified optics render a live picture (E6). The EF88 has new first-person reload clips (E6, not accepted); other reloads are in progress. A packaged build ran a host and one client on one PC. The third-person EF88 reload is still defective (R-104).</p>
+          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.2, &sect;4.4; Sessions 123, 141&ndash;143.</p>
         </li>
         <li class="status-row" data-status="built">
           <div class="status-row__head"><span class="state state--complete"><span>In build</span></span><span class="status-row__level">E5 in PIE</span></div>
@@ -166,10 +166,10 @@
           <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;5; Session 109, Session 116; ADR-044.</p>
         </li>
         <li class="status-row" data-status="partial">
-          <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E4 rules only</span></div>
-          <h3>Casualty care</h3>
-          <p>The rules, replicated component and medical kit have automated tests. The bridge wiring and HUD are not built.</p>
-          <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;5; ADR-040.</p>
+          <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E5 medics and HE damage; E4 rest</span></div>
+          <h3>Casualty care and grenades</h3>
+          <p>Bleeding, dressing, the medical kit and treating a teammate work in play. There is no downed state and no bot medics. Players carry two HE grenades; smoke blocking bot sight is tested but not yet seen in play.</p>
+          <p class="status-row__source">Source: <code>CHANGELOG.md</code> Session 143; ADR-040.</p>
         </li>
         <li class="status-row" data-status="partial">
           <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E4 rules; dev-only storage</span></div>
@@ -267,7 +267,7 @@
         </article>
         <article class="card">
           <h3 class="card__title">No producer acceptance yet</h3>
-          <p>Nothing on this page has reached E8 (producer accepted). A feature can be built, compiled and tested and still be reviewed as not good enough; the A88 reload is the clearest current example.</p>
+          <p>Nothing on this page has reached E8 (producer accepted). A feature can be built, compiled and tested and still be reviewed as not good enough; the EF88 reload is the clearest current example.</p>
         </article>
         <article class="card">
           <h3 class="card__title">Where to read the proof</h3>
@@ -301,7 +301,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="index.html#overview">Overview</a></li>
             <li><a href="index.html#features">Features</a></li>
-            <li><a href="index.html#loadout">Loadout</a></li>
+            <li><a href="index.html#loadout">Arsenal</a></li>
             <li><a href="index.html#maps">Maps</a></li>
             <li><a href="gallery.html">Gallery</a></li>
           </ul>
@@ -335,7 +335,7 @@
       <p>
         <strong>Southern Spear is a fictional entertainment product.</strong> It is not endorsed,
         sponsored, developed or approved by the Australian Government, the Department of Defence, the
-        Australian Defence Force or the Australian Army. All organisations, units, forces and weapons are
+        Australian Defence Force or the Australian Army. All organisations, units and forces are 
         fictional, and no map reproduces a real base, installation or operationally useful site.
       </p>
       <p>
@@ -348,7 +348,7 @@
       </p>
       <p>
         Built on Unreal Engine and the Lyra Starter Game. Unreal, Unreal Engine and the Unreal Engine logo
-        are trademarks of Epic Games, Inc. Lyra is a sample project provided by Epic Games, Inc.
+        are trademarks of Epic Games, Inc. Lyra is a sample project provided by Epic Games, Inc. Weapon and product names belong to their owners, who do not endorse this project.
       </p>
     </div>
 

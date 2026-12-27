@@ -15254,3 +15254,49 @@ None new; the next free id is R-134. R-101 is restated and stays open.
 ### NEXT ACTION
 
 Look at the reload and grip of every other weapon, beginning with the A88G, and fit each hand the way the EF88's was.
+
+## Session 144 - 2026-12-27 - Reloads for every weapon, a belt for the MAG 58, real weapon names, a medical kit
+
+### COMPLETED
+
+- **Reloads (E6; not producer accepted).** The A25, A4, A416, A417, A89 and MAG58 have their own tactical and empty clips, and the A9 pistol now shows both of its magazines. The left hand takes the old magazine, box or belt away and brings the new one. Reviewed in PIE on Red Gum: the tactical clip of every weapon, and the empty clip of the A25 and A417.
+- **MAG 58 belt (E6).** The gun had no ammunition on it. It now carries a linked belt that the hand removes and replaces.
+- **HK417 (E6).** Converted from the ADFRC source with its own magazine. It is in no class kit and has no damage row, because both are balance decisions for the producer.
+- **Real weapon names on screen (E6 for the class screen, the HUD and the kill feed).** The producer asked whether invented names are needed; ADR-035 already allows real ones. Players now read EF88, EF88 GL, F89, M4A1, HK416, HK417, SR-25, Glock 19 and MAG 58. Ids, assets and settings keep the A-series names. The death card was not looked at.
+- **Medical kit (E6).** A field pouch replaces the placeholder cube. Its red cross was replaced by a MED patch, because the emblem is legally protected.
+- **Surfaces.** The smoke and stun grenades (E3 in Unreal, reviewed in Blender only) and the F89 box (E6) have painted surfaces instead of flat colour, and the white patch on the A25 scope is gone (E6).
+- **Website.** New "Where the game is now" section, an arsenal section, new sections for medics, grenades, bots and menus, new captures, and a list of what is not done.
+
+### FILES CHANGED
+
+`fp_reload.py`, `fp_reload_specs/`, `fp_pistol_check.py`, `adfrc_weapon.py`, `medical_kit.py`, `item_surfaces_dump.py`, `item_surfaces_render.py`, `make_item_surfaces.py`, `build_adfrc_weapons.py`, `setup_weapons.py`, `upgrade_weapon_materials.py`, `fix_visual_regressions.py`, `ss_weapon_finishes.py`, `add_sight_sockets.py`, `import_s144_item_surfaces.py`, `pie_fp_weapons_sheet.py`, `SSFirstPersonSubsystem.cpp/.h`, `SSFirstPersonSettingsTests.cpp`, `SSWeaponNames.h`, `SSWeaponStatsTests.cpp`, `SSClassSelectWidget.cpp`, `SSKillFeedWidget.cpp`, `SSPlayerHudWidget.cpp`, `SSCasualtyComponent.cpp`, `DefaultGame.ini`, and `Site/`.
+
+### TESTING
+
+- Editor build: Result: Succeeded. `run_automation_suite.cmd`: exit 0, 123 of 123 `Result={Success}`, run after the last code change. The new test is `SouthernSpear.Core.Weapons.DisplayNames`.
+- `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`, `test_rtm_rigs.py`, `test_adfrc_grip.py`, `check_casualty_rules.py`: exit 0.
+- `weapon_import_chain.sh` for A417 and MAG58: exit 0, all five steps ok.
+- `pie_fp_weapons_sheet.py`, Red Gum: pictures reviewed (local only) in `Docs/evidence/s144/reload/after_*.jpg`. The clips were played by console command, not by the reload key.
+- The kit measured 25 x 31 x 18 cm in play: `Docs/evidence/s144/items/game_medkit.png`.
+- `publish_site.py --build-only`: PASS.
+- NOT RUN: the real R key; listening to the reload sounds; the empty clips of the A4, A416, A89, MAG58 and A9 in play; the new grenade surfaces in play; a packaged build; two machines. `L_RedGum_01` was not saved.
+
+### ASSETS
+
+Rows P-148 to P-152 added. No download was made.
+
+### RISKS
+
+None new; the next free id is R-134. R-101 and R-105 are restated and stay open.
+
+### DEFECTS FOUND
+
+- The carried magazine sat wrongly in the hand after a slow frame, because its position was read from the last live pose before the grab. It is now read from the clip itself (found by comparing the A4 and A416 captures).
+- The hand held M4-type magazines too high, so the base ran along the wrist (found in the A4 capture). Fixed in the clips of the A4, A416, A417 and A25.
+- The medical kit was drawn at a quarter of its size, a leftover from the placeholder cube (found by measuring it in play). Fixed.
+- The capture script could run on the editor's default map. It now loads Red Gum and stops if no soldier appears.
+- Still open: the kit casts no shadow; the MAG 58 belt is rigid and the glove overlaps it slightly; the left wrist bends oddly for a moment as the rifles come up.
+
+### NEXT ACTION
+
+Play every reload with the real key and sound on, one weapon at a time, and correct what looks or sounds wrong before footage is taken for the new trailer.

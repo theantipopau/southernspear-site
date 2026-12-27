@@ -68,8 +68,8 @@
     },
     {
       "id": "shot-optic-a88-sight",
-      "title": "A88 sight picture",
-      "alt": "Looking through the A88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing.",
+      "title": "EF88 sight picture",
+      "alt": "Looking through the EF88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing.",
       "map": "Red Gum",
       "kind": "model",
       "captured": "2026-12-27",
@@ -90,8 +90,8 @@
     },
     {
       "id": "shot-optic-a25-sight",
-      "title": "A25 sight picture",
-      "alt": "Looking through the A25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing.",
+      "title": "SR-25 sight picture",
+      "alt": "Looking through the SR-25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing.",
       "map": "Red Gum",
       "kind": "model",
       "captured": "2026-12-27",
@@ -112,8 +112,8 @@
     },
     {
       "id": "shot-optic-a25-hip",
-      "title": "A25 and its scope, held at the hip",
-      "alt": "First-person view of the A25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees.",
+      "title": "SR-25 and its scope, held at the hip",
+      "alt": "First-person view of the SR-25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees.",
       "map": "Red Gum",
       "kind": "model",
       "captured": "2026-12-27",
@@ -135,7 +135,7 @@
     {
       "id": "shot-map-redgum-station",
       "title": "Red Gum, the fence line to the homestead",
-      "alt": "First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an A88 rifle with its optic held at the bottom right.",
+      "alt": "First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an EF88 rifle with its optic held at the bottom right.",
       "map": "Red Gum",
       "kind": "map",
       "captured": "2026-10-28",
@@ -157,7 +157,7 @@
     {
       "id": "shot-map-dryriver-tower",
       "title": "Dry River, the ridge watchtower",
-      "alt": "First-person view on Dry River: a timber watchtower beside a gum tree on red earth, a tin-roofed shed to the right and long tree shadows across the ground, an A88 rifle held at the bottom right.",
+      "alt": "First-person view on Dry River: a timber watchtower beside a gum tree on red earth, a tin-roofed shed to the right and long tree shadows across the ground, an EF88 rifle held at the bottom right.",
       "map": "Dry River",
       "kind": "map",
       "captured": "2026-10-28",
@@ -179,7 +179,7 @@
     {
       "id": "shot-map-saltbush-range",
       "title": "Saltbush, the basin and the track from the ridge",
-      "alt": "First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an A88 rifle with its optic held at the bottom right.",
+      "alt": "First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an EF88 rifle with its optic held at the bottom right.",
       "map": "Saltbush",
       "kind": "map",
       "captured": "2026-10-28",
@@ -223,7 +223,7 @@
     {
       "id": "shot-showcase-firstperson-hud",
       "title": "Red Gum, first person at North Paddock",
-      "alt": "First-person view across red earth towards a parked van, with the A88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom.",
+      "alt": "First-person view across red earth towards a parked van, with the EF88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom.",
       "map": "Red Gum",
       "kind": "gameplay",
       "captured": "2026-10-27",
@@ -311,7 +311,7 @@
     {
       "id": "shot-redgum-bushmasters-mag58",
       "title": "Red Gum, the Bushmasters at the drop-off",
-      "alt": "First-person view across red earth towards two camouflaged Bushmaster protected mobility vehicles parked with their lights off, a timber shack beside them and gum trees behind, an MAG58 light support gun with a bipod held at the bottom right.",
+      "alt": "First-person view across red earth towards two camouflaged Bushmaster protected mobility vehicles parked with their lights off, a timber shack beside them and gum trees behind, an MAG 58 light support gun with a bipod held at the bottom right.",
       "map": "Red Gum",
       "kind": "environment",
       "captured": "2026-10-20",
@@ -333,7 +333,7 @@
     {
       "id": "shot-redgum-approach.webp",
       "title": "Walking up to the Bushmasters, Red Gum",
-      "alt": "A short looping clip from first person: walking across a red-earth clearing towards two Bushmaster vehicles parked with their lights off, an MAG58 held at the bottom right.",
+      "alt": "A short looping clip from first person: walking across a red-earth clearing towards two Bushmaster vehicles parked with their lights off, an MAG 58 held at the bottom right.",
       "map": "Red Gum",
       "kind": "clip",
       "captured": "2026-10-20",
@@ -369,7 +369,7 @@
     {
       "id": "shot-redgum-cabin",
       "title": "Red Gum, the old shack",
-      "alt": "A weathered timber shack with a corrugated iron roof and a stone chimney among gum trees on red earth, an MAG58 held at the bottom right.",
+      "alt": "A weathered timber shack with a corrugated iron roof and a stone chimney among gum trees on red earth, an MAG 58 held at the bottom right.",
       "map": "Red Gum",
       "kind": "environment",
       "captured": "2026-10-20",
@@ -412,8 +412,8 @@
     },
     {
       "id": "shot-redgum-a25-hud",
-      "title": "Red Gum, the A25 and the new HUD",
-      "alt": "First-person view through gum trees and spinifex on red earth, an A25 marksman rifle in a two-handed hold at the bottom right, a teammate running ahead, with the compass, slate minimap, objectives panel, health, four-soldier squad roster and A25 ammunition on screen.",
+      "title": "Red Gum, the SR-25 and the new HUD",
+      "alt": "First-person view through gum trees and spinifex on red earth, an SR-25 marksman rifle in a two-handed hold at the bottom right, a teammate running ahead, with the compass, slate minimap, objectives panel, health, four-soldier squad roster and SR-25 ammunition on screen.",
       "map": "Red Gum",
       "kind": "gameplay",
       "captured": "2026-10-06",

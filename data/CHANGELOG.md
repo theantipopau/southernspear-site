@@ -16131,3 +16131,50 @@ Review and import Buffy's Task 18 (vest backs and the crumpled Scout pouch first
 ### NEXT ACTION
 
 Review and import Buffy's Task 18 (vest backs, the crumpled Scout pouch and the MAF vest panel first), then refresh the revive animations with matching helper and casualty clips.
+
+---
+
+## Session 159 (2026-12-28): a real fall, and hands on the casualty
+
+### COMPLETED
+
+- Going down is a fall: the knees buckle, the soldier drops to a seat and ends on one elbow. Before, the body sank upright and changed shape on the way.
+- The helper's palms rest on the casualty's chest and belly, and the right hand presses about once a second. The kneeling body leans and closes the gap, up to 1.1 m.
+- The helper stays on one knee for the whole treatment and rises as the casualty does. Before, the helper stood up with the casualty still being treated. Kneeling and getting up run at their own speed; only the treatment between them stretches to the time it takes.
+- A downed soldier's shins and boots are visible again.
+
+### FILES CHANGED
+
+- Bridge: `SSCasualtyBodyComponent.h/.cpp`, `SSHandIKMeshComponent.h/.cpp`.
+- `Tools/Unreal/`: new `finish_casualty_clips.py` and `pie_revive_film.py`; `pie_revive_check.py` counts the bleed-out clock in game time; `pie_revive_net_check.py` writes to `s159/net`.
+- `/SSExp_ObjectiveAssault/Characters/Casualty/`: new `Death_Ironsights_1_SS`; helper bones added to the other three clips.
+- `Docs/ASSET_REGISTER.md` (P-155), `Docs/PROJECT_AUDIT.md` (R-135).
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3). Guards `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- `run_automation_suite.cmd`: exit 0, 132 passed, 0 failed (E4), on the final code.
+- `pie_revive_film.py`, Red Gum, bots (E5, E6): PASS with the two soldiers 1.0 m and 1.4 m apart; hands at most 20 cm from the line through the trunk, which is on the vest. Before, 81 to 83 cm (left) and 27 to 33 cm (right). Pictures reviewed: `Docs/evidence/s159/` (local), `summary.jpg` first.
+- `pie_revive_check.py`, Red Gum (E5): every result as in Session 146 (held at 1 health, back at 25, medic 50, enemy refused, second hit finishes, clock kills).
+- `pie_revive_net_check.py`, listen server and one client in one editor (E7 for listen-server play in the editor only): PASS both ways, for health and for which pose plays. It does not look at the hands.
+- The last two ran before the final change, which only widened how far the body may close.
+- NOT RUN: a packaged client, two PCs, the hands as the second machine draws them, treating from beyond 1.4 m, steep ground.
+
+### ASSETS
+
+- P-155 now has four clips.
+
+### RISKS
+
+- R-135: the helper's hit body moves with the drawn body.
+
+### DEFECTS FOUND
+
+- Downed soldiers had no visible shins since Session 146: the clips lacked the helper bones the leg solver follows, so it folded the legs under the body. Found in the film strips; fixed.
+- `pie_revive_check.py` timed the 45 second clock by the wall and reported a soldier alive "after 45 s" when the editor ran slowly. Found on the first run; fixed, and the clock does kill.
+- The helper's own first-person view shows no hands. Found in the older pictures; open.
+- A MAF soldier's rolled pack floats off the back when leaning. Found in the pictures; open, added to Buffy's Task 18.
+
+### NEXT ACTION
+
+Give the player who is treating someone a first-person view of it: the eye drops to a kneeling height and their own hands are on the casualty.

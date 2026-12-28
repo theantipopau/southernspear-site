@@ -16279,3 +16279,57 @@ Rebuild the front end around pictures: a wide image of the chosen map, map cards
 ### NEXT ACTION
 
 Close the edge of Bluestone Quarry and dress its plain (R-136), then take the new website pictures of weapons, soldiers, maps and screens.
+
+---
+
+## Session 162 (2026-12-29): new website pictures of everything, and a film
+
+### COMPLETED
+
+- The website has 32 new 3840 x 2160 pictures at the highest settings: soldiers of both sides, ten map views, three optics and eleven weapons. Bluestone Quarry is left out until its edge is closed (R-136).
+- New pictures of the HUD, menu, class select, loading screen, results and service record, and of two reloads.
+- A 53 second film: running squads, a first-person fight, fire through the scope, weapons, five maps, the menus and the service record. A muted cut of its moving shots plays behind the home page title.
+- The site now counts nine maps, with Lockyer Cross added as work in progress, and no longer says there is no downed state.
+- The MAF day pack no longer hangs clear of the soldier's back. The refitted ADF vests and packs from Buffy's Task 18 are imported.
+- Buffy's Task 19 (accounts, recovery codes and global stats on the local test backend) was reviewed and committed earlier in the session. It is not deployed.
+
+### FILES CHANGED
+
+- `Site/`: `index.html`, `gallery.html`, `how-it-plays.html`, `status.html`, `roadmap.html`, `styles.css`, `data/screenshots.json`, and pictures and film under `assets/`.
+- `Docs/images/screenshots/`: new `.jpg` sources and manifest; the replaced `.png` sources are deleted and stay in git history.
+- `Tools/Unreal/`: new `weapon_photos.py`, `pie_site_shots.py`, `pie_site_fp.py`, `film_shots.py`; `showcase_capture.py` has a running-squad shot; `map_photos.py`, `pie_sprint_sweep.py`, `pie_scope_check.py`, `pie_screen_shots.py`, `pie_menu_shots.py` and `mcp_client.py` take larger, higher quality pictures.
+- `Tools/Media/showcase_edit.py`: still pictures with a camera move, and captions. `Tools/publish_site.py`: retired pictures.
+- `Tools/Blender/maf_packs.py`, `kit18_vests.py`; vests and packs in `Art/Characters/ADF/` and `/SSExp_ObjectiveAssault/Characters/ADF/`.
+- `Docs/ASSET_REGISTER.md` (P-172, P-173), `Docs/NEXT_PRIORITIES.md` (FSR presets and frame generation), `Docs/CURRENT_STATE.md`.
+
+### TESTING
+
+- `run_automation_suite.cmd`: exit 0, 134 passed, 0 failed (E4). No C++ changed, so no build was run.
+- `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- `npm test` in `Backend/`: 79 passed, 0 failed (local test backend only).
+- `showcase_edit.py --test`: passed.
+- `publish_site.py --build-only`: passed, with its site check. The home page, map section and gallery were looked at in a browser at 1440 x 900.
+- All pictures and a contact sheet of the film were judged by eye (E6). The film's sound was measured, not listened to.
+- The saved service record was compared with its backup after filming: identical.
+- The home page was also opened at phone width (375 px): no sideways scroll.
+- NOT RUN: a packaged client, the site on a real phone, FSR presets and frame generation in a packaged client.
+
+### ASSETS
+
+- P-172: website pictures and film. P-173: the fitted MAF day pack.
+
+### RISKS
+
+- No new risk id. R-136 is still open.
+
+### DEFECTS FOUND
+
+- The MAF day pack hung in the air behind the soldier. Found by the producer's question about a floating weapon; fixed.
+- The player's own rifle floated behind the soldiers in the first pictures. Same question; the player now waits underground while soldiers are photographed.
+- Filming pressed `God` twice, which switched it off, and the player was knocked down. Found in the frames; fixed.
+- The rank line in the menu is still cut off with dots at 2560 x 1392. Found in the pictures; open, small.
+- The first-person arms have long sleeves while the same soldier has bare forearms in third person. Open.
+
+### NEXT ACTION
+
+Close the edge of Bluestone Quarry with one ground mesh that follows the rim, with ridges beyond it (R-136), check both teams' walks again, and then take its photograph.

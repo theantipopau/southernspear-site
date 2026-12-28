@@ -1946,11 +1946,11 @@ body[data-nav-open="true"] { overflow: hidden; }
 }
 .page-head--visual .shell { position: relative; z-index: 1; }
 .page-head--visual .section__title { text-shadow: 0 2px 20px rgba(0, 0, 0, 0.65); }
-.page-head--plays { --page-head-img: url("assets/screenshots/shot-showcase-squad-fight-1920.jpg"); }
+.page-head--plays { --page-head-img: url("assets/screenshots/shot-soldiers-3acr-rocks-1920.jpg"); }
 .page-head--roadmap { --page-head-img: url("assets/screenshots/shot-map-redgum-station-1920.jpg"); }
 .page-head--gallery { --page-head-img: url("assets/concepts/redgum-dawn-patrol.jpg"); }
 .page-head--changelog { --page-head-img: url("assets/concepts/concept-art-02.jpg"); }
-.page-head--press { --page-head-img: url("assets/screenshots/shot-map-saltbush-range-1920.jpg"); }
+.page-head--press { --page-head-img: url("assets/screenshots/shot-map-saltbush-windmill-1920.jpg"); }
 @media (max-width: 640px) { .page-head--visual::before { opacity: 0.3; background-position: center 30%; } }
 
 /* 404 page */
@@ -1988,7 +1988,7 @@ body[data-nav-open="true"] { overflow: hidden; }
   .primary-nav__list a { padding-inline: 6px; font-size: 0.84rem; letter-spacing: 0.05em; }
 }
 .page-head--status { --page-head-img: url("assets/screenshots/shot-map-redgum-station-1920.jpg"); }
-.page-head--devlog { --page-head-img: url("assets/screenshots/shot-showcase-firstperson-hud-1920.jpg"); }
+.page-head--devlog { --page-head-img: url("assets/screenshots/shot-map-lockyer-house-1920.jpg"); }
 
 /* Build status */
 .status-glance {

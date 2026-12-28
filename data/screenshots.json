@@ -1,80 +1,410 @@
 {
   "screenshots": [
     {
+      "id": "shot-soldiers-3acr-gunner",
+      "title": "3 ACR machine gunner",
+      "alt": "A 3 ACR soldier in a camouflage bush hat and headset, sleeves rolled, holding an F89 light support weapon among orange boulders in low sun.",
+      "map": "Saltbush",
+      "kind": "model",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-3acr-gunner-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-3acr-gunner-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-soldiers-maf-rifleman",
+      "title": "MAF rifleman",
+      "alt": "A Musorian Armed Forces soldier in a camouflage helmet with goggles and dark glasses, holding an AK-pattern rifle beside orange boulders.",
+      "map": "Saltbush",
+      "kind": "model",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-maf-rifleman-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-maf-rifleman-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-soldiers-3acr-rocks",
+      "title": "A 3 ACR section moving through the rocks",
+      "alt": "Four 3 ACR soldiers in camouflage running across dry ground with rifles and a machine gun up, long shadows behind them and boulders beside the track.",
+      "map": "Saltbush",
+      "kind": "gameplay",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-3acr-rocks-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-3acr-rocks-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-soldiers-maf-rocks",
+      "title": "MAF moving up",
+      "alt": "Five Musorian Armed Forces soldiers in red-brown camouflage running in file across dry ground with rifles up, boulders behind them.",
+      "map": "Saltbush",
+      "kind": "gameplay",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-maf-rocks-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-maf-rocks-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-soldiers-3acr-kit",
+      "title": "Field kit from behind",
+      "alt": "A 3 ACR soldier seen from behind on dry ground, with a small pack, belt pouches, a holstered pistol and a bush hat.",
+      "map": "Saltbush",
+      "kind": "model",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-3acr-kit-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-3acr-kit-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-soldiers-3acr-redgum",
+      "title": "A 3 ACR section on Red Gum",
+      "alt": "Five 3 ACR soldiers running towards the camera across bright red earth, with gum trees and spinifex behind them.",
+      "map": "Red Gum",
+      "kind": "gameplay",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-3acr-redgum-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-3acr-redgum-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-soldiers-3acr-advance",
+      "title": "Moving under the gums",
+      "alt": "Four 3 ACR soldiers running through patches of shade on red earth, rifles held low, one carrying a machine gun and a radio.",
+      "map": "Red Gum",
+      "kind": "gameplay",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-3acr-advance-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-3acr-advance-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-soldiers-maf-redgum",
+      "title": "MAF on Red Gum",
+      "alt": "Five Musorian Armed Forces soldiers running towards the camera over red earth and fallen branches, with gum trees behind.",
+      "map": "Red Gum",
+      "kind": "gameplay",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "The game's own bot soldiers in play, placed for the picture, at the highest settings. Pre-alpha.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-soldiers-maf-redgum-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-soldiers-maf-redgum-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-redgum-station",
+      "title": "Red Gum, the shack in the gums",
+      "alt": "A track of red earth running past fence posts, boulders and grass trees towards a weathered timber shack under big gum trees.",
+      "map": "Red Gum",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-redgum-station-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-redgum-station-1920"
+        }
+      ]
+    },
+    {
       "id": "shot-map-dryriver-creek",
       "title": "Dry River, the creek",
       "alt": "A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond.",
       "map": "Dry River",
       "kind": "map",
-      "captured": "2026-12-27",
-      "session": "142",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
-      "width": 1600,
-      "height": 900,
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
       "files": [
         {
           "width": 960,
           "path": "assets/screenshots/shot-map-dryriver-creek-960"
         },
         {
-          "width": 1600,
+          "width": 1920,
           "path": "assets/screenshots/shot-map-dryriver-creek-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-map-dryriver-trench",
-      "title": "Dry River, sandbags in the creek bed",
-      "alt": "A dry stretch of creek bed on Dry River beside a timber and sandbag revetment, with a water tank on a stand above it.",
-      "map": "Dry River",
-      "kind": "map",
-      "captured": "2026-12-27",
-      "session": "142",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
-      "width": 1600,
-      "height": 900,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-map-dryriver-trench-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-map-dryriver-trench-1920"
         }
       ]
     },
     {
       "id": "shot-map-dryriver-bridge",
       "title": "Dry River, the footbridge to the sheds",
-      "alt": "A timber footbridge on Dry River leading across the creek to weathered sheds, with sandbag positions in the foreground and gum trees around.",
+      "alt": "A timber footbridge on Dry River leading to weathered sheds, a stone chimney and a water tank, with gum trees behind.",
       "map": "Dry River",
       "kind": "map",
-      "captured": "2026-12-27",
-      "session": "142",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
-      "width": 1600,
-      "height": 900,
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
       "files": [
         {
           "width": 960,
           "path": "assets/screenshots/shot-map-dryriver-bridge-960"
         },
         {
-          "width": 1600,
+          "width": 1920,
           "path": "assets/screenshots/shot-map-dryriver-bridge-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-saltbush-homestead",
+      "title": "Saltbush, the bore and the yard",
+      "alt": "A bore windmill, timber yard rails and a red tractor among large orange boulders and saltbush, with the sun low over dry hills.",
+      "map": "Saltbush",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-saltbush-homestead-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-saltbush-homestead-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-saltbush-windmill",
+      "title": "Saltbush, sun through the windmill",
+      "alt": "Low sun behind a windmill beside a rusted water tank and leaning yard rails, long shadows across red sand and saltbush.",
+      "map": "Saltbush",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-saltbush-windmill-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-saltbush-windmill-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-lockyer-house",
+      "title": "Lockyer Cross, Ironbark Station",
+      "alt": "A dark timber Queenslander homestead with wide verandahs on a green paddock at daybreak, round hay bales and a parked van in golden light.",
+      "map": "Lockyer Cross",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-lockyer-house-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-lockyer-house-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-lockyer-yards",
+      "title": "Lockyer Cross, the machinery sheds",
+      "alt": "Timber rails crossing green grass towards tin farm sheds at daybreak, gum trees lit gold under heavy cloud.",
+      "map": "Lockyer Cross",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-lockyer-yards-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-lockyer-yards-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-selat-canal",
+      "title": "Selat Canal at night",
+      "alt": "A narrow stone canal at night between timber buildings with curved roofs, blue lanterns lighting the walls.",
+      "map": "Selat Canal",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-selat-canal-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-selat-canal-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-selat-house",
+      "title": "Selat Canal, the canal house",
+      "alt": "A tall timber house with a tiled roof above a stone canal wall at night, lit by blue and white lanterns.",
+      "map": "Selat Canal",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-selat-house-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-selat-house-1920"
+        }
+      ]
+    },
+    {
+      "id": "shot-map-wandarra-street",
+      "title": "Wandarra, the crossroads",
+      "alt": "A bitumen crossroads in a flat outback town with brick buildings, power poles and gum trees under a clear sky.",
+      "map": "Wandarra",
+      "kind": "map",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture. Wandarra is still early: its buildings and dressing are due for more work.",
+      "width": 1920,
+      "height": 1080,
+      "files": [
+        {
+          "width": 960,
+          "path": "assets/screenshots/shot-map-wandarra-street-960"
+        },
+        {
+          "width": 1920,
+          "path": "assets/screenshots/shot-map-wandarra-street-1920"
         }
       ]
     },
     {
       "id": "shot-optic-a88-sight",
       "title": "EF88 sight picture",
-      "alt": "Looking through the EF88 optic: a magnified rock and scrub with a red aiming dot and ranging marks inside the round housing.",
+      "alt": "Looking through the EF88 optic: a magnified rock on red earth under black crosshairs with range marks below, the unmagnified landscape around the scope.",
       "map": "Red Gum",
       "kind": "model",
-      "captured": "2026-12-27",
-      "session": "141",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
       "width": 1920,
       "height": 1080,
       "files": [
@@ -91,12 +421,12 @@
     {
       "id": "shot-optic-a25-sight",
       "title": "SR-25 sight picture",
-      "alt": "Looking through the SR-25 marksman scope: a magnified rock on red earth with a red chevron and a graduated reticle inside the round housing.",
+      "alt": "Looking through the SR-25 marksman scope: a magnified rock on red earth with a red centre mark and graduated reticle.",
       "map": "Red Gum",
       "kind": "model",
-      "captured": "2026-12-27",
-      "session": "141",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
       "width": 1920,
       "height": 1080,
       "files": [
@@ -111,324 +441,24 @@
       ]
     },
     {
-      "id": "shot-optic-a25-hip",
-      "title": "SR-25 and its scope, held at the hip",
-      "alt": "First-person view of the SR-25 rifle and its large scope held at the hip, facing a red earth rise lined with gum trees.",
+      "id": "shot-optic-a88-hip",
+      "title": "EF88 and its scope, held at the hip",
+      "alt": "First-person view of the EF88 rifle and its optic held at the hip, facing a red earth rise lined with gum trees.",
       "map": "Red Gum",
       "kind": "model",
-      "captured": "2026-12-27",
-      "session": "141",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
+      "captured": "2026-12-29",
+      "session": "162",
+      "note": "A presentation view from the pre-alpha build at its highest settings, HUD hidden; not a gameplay capture.",
       "width": 1920,
       "height": 1080,
       "files": [
         {
           "width": 960,
-          "path": "assets/screenshots/shot-optic-a25-hip-960"
+          "path": "assets/screenshots/shot-optic-a88-hip-960"
         },
         {
           "width": 1920,
-          "path": "assets/screenshots/shot-optic-a25-hip-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-map-redgum-station",
-      "title": "Red Gum, the fence line to the homestead",
-      "alt": "First-person view on Red Gum Station: a wire fence running across red earth towards a timber homestead among gum trees, an EF88 rifle with its optic held at the bottom right.",
-      "map": "Red Gum",
-      "kind": "map",
-      "captured": "2026-10-28",
-      "session": "106",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-map-redgum-station-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-map-redgum-station-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-map-dryriver-tower",
-      "title": "Dry River, the ridge watchtower",
-      "alt": "First-person view on Dry River: a timber watchtower beside a gum tree on red earth, a tin-roofed shed to the right and long tree shadows across the ground, an EF88 rifle held at the bottom right.",
-      "map": "Dry River",
-      "kind": "map",
-      "captured": "2026-10-28",
-      "session": "106",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-map-dryriver-tower-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-map-dryriver-tower-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-map-saltbush-range",
-      "title": "Saltbush, the basin and the track from the ridge",
-      "alt": "First-person view from a ridge on Saltbush: a dirt track winding across a dry grassy basin between rocky hills, an EF88 rifle with its optic held at the bottom right.",
-      "map": "Saltbush",
-      "kind": "map",
-      "captured": "2026-10-28",
-      "session": "106",
-      "note": "A presentation view from the pre-alpha build with the HUD hidden, not a gameplay capture. Saltbush is in production: no navigation audit has signed it off.",
-      "width": 1920,
-      "height": 1080,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-map-saltbush-range-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-map-saltbush-range-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-showcase-vehicles",
-      "title": "Red Gum, the spawn vehicles at the drop-off",
-      "alt": "Low camera past a Bushmaster and a second armoured vehicle parked on red earth under gum trees, late afternoon.",
-      "map": "Red Gum",
-      "kind": "environment",
-      "captured": "2026-10-27",
-      "session": "105",
-      "note": "Spawn vehicles are static scenery: no crew, no movement. The Bushmaster and ASLAV are named Mulga and Thorny Devil in the project. Frame taken from the 60 s showcase video, so it is video-compressed.",
-      "width": 1600,
-      "height": 900,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-showcase-vehicles-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-showcase-vehicles-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-showcase-firstperson-hud",
-      "title": "Red Gum, first person at North Paddock",
-      "alt": "First-person view across red earth towards a parked van, with the EF88 bullpup and its optic at the bottom right, a minimap at top left, an objective panel at top right and ammo and health at the bottom.",
-      "map": "Red Gum",
-      "kind": "gameplay",
-      "captured": "2026-10-27",
-      "session": "105",
-      "note": "Pre-alpha HUD and weapon handling are still in progress, so reloads are not shown. Frame taken from the 60 s showcase video, so it is video-compressed.",
-      "width": 1600,
-      "height": 900,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-showcase-firstperson-hud-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-showcase-firstperson-hud-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-showcase-squad-fight",
-      "title": "Saltbush farmyard, a squad firefight",
-      "alt": "Six soldiers in two groups firing and moving across a sandy yard beside a timber farmhouse, a wooden water tank on a tower and a kangaroo in the frame.",
-      "map": "Saltbush",
-      "kind": "gameplay",
-      "captured": "2026-10-27",
-      "session": "105",
-      "note": "Staged positions with the game's own bot AI doing the fighting. Pre-alpha. Frame taken from the 60 s showcase video, so it is video-compressed.",
-      "width": 1600,
-      "height": 900,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-showcase-squad-fight-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-showcase-squad-fight-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-showcase-squad-fight-2",
-      "title": "Saltbush farmyard, muzzle flash",
-      "alt": "Soldiers crouched and moving around a wooden water tower beside a timber farmhouse, one muzzle flash lighting the ground.",
-      "map": "Saltbush",
-      "kind": "gameplay",
-      "captured": "2026-10-27",
-      "session": "105",
-      "note": "Pre-alpha. Muzzle-light bloom on nearby ground is still being tuned. Frame taken from the 60 s showcase video, so it is video-compressed.",
-      "width": 1600,
-      "height": 900,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-showcase-squad-fight-2-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-showcase-squad-fight-2-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-showcase-farmhouse",
-      "title": "Saltbush, the farmhouse",
-      "alt": "Close view of a weathered timber farmhouse with a shuttered window, a door, stacked firewood and a small porch with chairs.",
-      "map": "Saltbush",
-      "kind": "environment",
-      "captured": "2026-10-27",
-      "session": "105",
-      "note": "Assembled from a Fab pack; the pieces carry no collision yet. Frame taken from the 60 s showcase video, so it is video-compressed.",
-      "width": 1600,
-      "height": 900,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-showcase-farmhouse-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-showcase-farmhouse-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-redgum-bushmasters-mag58",
-      "title": "Red Gum, the Bushmasters at the drop-off",
-      "alt": "First-person view across red earth towards two camouflaged Bushmaster protected mobility vehicles parked with their lights off, a timber shack beside them and gum trees behind, an MAG 58 light support gun with a bipod held at the bottom right.",
-      "map": "Red Gum",
-      "kind": "environment",
-      "captured": "2026-10-20",
-      "session": "104",
-      "note": "Pre-alpha, captured in the editor's play mode with the HUD hidden. The Mag58 hold is provisional; the vehicles are static scenery: no lights, no crew, no movement.",
-      "width": 1600,
-      "height": 682,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-redgum-bushmasters-mag58-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-redgum-bushmasters-mag58-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-redgum-approach.webp",
-      "title": "Walking up to the Bushmasters, Red Gum",
-      "alt": "A short looping clip from first person: walking across a red-earth clearing towards two Bushmaster vehicles parked with their lights off, an MAG 58 held at the bottom right.",
-      "map": "Red Gum",
-      "kind": "clip",
-      "captured": "2026-10-20",
-      "session": "104",
-      "note": "Pre-alpha; a looping clip, no audio. It is not real time: the frames were captured one at a time.",
-      "width": 800,
-      "height": 341,
-      "animated": "assets/screenshots/shot-redgum-approach.webp",
-      "files": []
-    },
-    {
-      "id": "shot-redgum-bushmasters",
-      "title": "Red Gum, Bushmaster patrol vehicles",
-      "alt": "Two camouflaged Bushmaster protected mobility vehicles parked at the Team One drop-off on red earth under gum trees, seen from the side with a timber shack behind them.",
-      "map": "Red Gum",
-      "kind": "environment",
-      "captured": "2026-10-20",
-      "session": "104",
-      "note": "Pre-alpha; the viewer's own side sees Bushmasters here, the other side sees a GAZ Tigr. The vehicles are static scenery.",
-      "width": 1600,
-      "height": 682,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-redgum-bushmasters-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-redgum-bushmasters-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-redgum-cabin",
-      "title": "Red Gum, the old shack",
-      "alt": "A weathered timber shack with a corrugated iron roof and a stone chimney among gum trees on red earth, an MAG 58 held at the bottom right.",
-      "map": "Red Gum",
-      "kind": "environment",
-      "captured": "2026-10-20",
-      "session": "104",
-      "note": "Pre-alpha; the shack is a cleared asset-pack building.",
-      "width": 1600,
-      "height": 682,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-redgum-cabin-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-redgum-cabin-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-redgum-roadside",
-      "title": "Red Gum, the road and the wire",
-      "alt": "Barbed-wire fence posts in the foreground on red earth, a kangaroo warning sign beside a bitumen road on the right and a shack among the gum trees ahead.",
-      "map": "Red Gum",
-      "kind": "environment",
-      "captured": "2026-10-20",
-      "session": "104",
-      "note": "Pre-alpha.",
-      "width": 1600,
-      "height": 682,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-redgum-roadside-960"
-        },
-        {
-          "width": 1600,
-          "path": "assets/screenshots/shot-redgum-roadside-1920"
-        }
-      ]
-    },
-    {
-      "id": "shot-redgum-a25-hud",
-      "title": "Red Gum, the SR-25 and the new HUD",
-      "alt": "First-person view through gum trees and spinifex on red earth, an SR-25 marksman rifle in a two-handed hold at the bottom right, a teammate running ahead, with the compass, slate minimap, objectives panel, health, four-soldier squad roster and SR-25 ammunition on screen.",
-      "map": "Red Gum",
-      "kind": "gameplay",
-      "captured": "2026-10-06",
-      "session": "100",
-      "note": "Pre-alpha, captured at 1440p by the producer; the squad roster shows the four most senior friendly soldiers until squads exist.",
-      "width": 1920,
-      "height": 1074,
-      "files": [
-        {
-          "width": 960,
-          "path": "assets/screenshots/shot-redgum-a25-hud-960"
-        },
-        {
-          "width": 1920,
-          "path": "assets/screenshots/shot-redgum-a25-hud-1920"
+          "path": "assets/screenshots/shot-optic-a88-hip-1920"
         }
       ]
     }

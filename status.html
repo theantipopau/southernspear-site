@@ -150,7 +150,7 @@
         <li class="status-row" data-status="built">
           <div class="status-row__head"><span class="state state--complete"><span>In build</span></span><span class="status-row__level">E5 in PIE</span></div>
           <h3>Maps and game modes</h3>
-          <p>Eight original maps exist at different stages: Red Gum, Dry River and Saltbush are finalising; Wandarra, Selat Canal, Ravenshoe Crossing, Bluestone and Marringa Point are work in progress. None is producer-accepted.</p>
+          <p>Nine original maps exist at different stages: Red Gum, Dry River and Saltbush are finalising; Wandarra, Selat Canal, Ravenshoe Crossing, Bluestone, Lockyer Cross and Marringa Point are work in progress. None is producer-accepted.</p>
           <p class="status-row__source">Source: <code>CURRENT_STATE.md</code> &sect;4.3; Session 119&ndash;122. See the <a href="#maps">map table</a>.</p>
         </li>
         <li class="status-row" data-status="partial">
@@ -168,8 +168,8 @@
         <li class="status-row" data-status="partial">
           <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E5 medics and HE damage; E4 rest</span></div>
           <h3>Casualty care and grenades</h3>
-          <p>Bleeding, dressing, the medical kit and treating a teammate work in play. There is no downed state and no bot medics. Players carry two HE grenades; smoke blocking bot sight is tested but not yet seen in play.</p>
-          <p class="status-row__source">Source: <code>CHANGELOG.md</code> Session 143; ADR-040.</p>
+          <p>Bleeding, dressing, the medical kit and treating a teammate work in play. A downed soldier can be revived in play; this is not yet tested between two PCs. There are no bot medics. Players carry two HE grenades; smoke blocking bot sight is tested but not yet seen in play.</p>
+          <p class="status-row__source">Source: <code>CHANGELOG.md</code> Sessions 143 and 146 to 148; ADR-040.</p>
         </li>
         <li class="status-row" data-status="partial">
           <div class="status-row__head"><span class="state state--progress"><span>Partial</span></span><span class="status-row__level">E4 rules; dev-only storage</span></div>
@@ -221,7 +221,7 @@
     <div class="shell">
       <header class="section__head">
         <p class="eyebrow">Maps</p>
-        <h2 id="maps-status-title" class="section__title">Eight maps, none signed off</h2>
+        <h2 id="maps-status-title" class="section__title">Nine maps, none signed off</h2>
         <p class="section__lede">
           Measured in the editor over MCP and in tracked PIE bot rounds. These figures are
           pre-alpha measurements and will change. Full notes and pictures are in the
@@ -242,6 +242,7 @@
             <tr><th scope="row"><a href="index.html#map-selat-canal">Selat Canal</a></th><td><span class="badge badge--wip">WIP</span></td><td>Navmesh 97% and cover pass; spawn exposure and walk parity fail.</td></tr>
             <tr><th scope="row"><a href="index.html#map-ravenshoe">Ravenshoe Crossing</a></th><td><span class="badge badge--wip">WIP</span></td><td>Spawn exposure 64/64; ObjB parity 69%; phase plan written, dry run only.</td></tr>
             <tr><th scope="row"><a href="index.html#map-bluestone">Bluestone</a></th><td><span class="badge badge--wip">WIP</span></td><td>3 to 4 rules pass, 5 fail; the 3% navmesh figure is stale pending a bake.</td></tr>
+            <tr><th scope="row"><a href="index.html#map-lockyer-cross">Lockyer Cross</a></th><td><span class="badge badge--wip">WIP</span></td><td>New in December 2026: 0 of 100 starts exposed, all 80 test walks reach both objectives, navmesh 79%; open crossing, cover density and longest sightline (354 m) fail.</td></tr>
             <tr><th scope="row"><a href="index.html#map-marringa-point">Marringa Point</a></th><td><span class="badge badge--wip">WIP</span></td><td>44 of 48 routes resolve after nav-block fixes; tracked bot round: 66 of 78 left deployment, 47 reached an objective, 0 stalls.</td></tr>
           </tbody>
         </table>

@@ -15734,3 +15734,60 @@ Bring Dry River up to Red Gum's standard: replace its flat-tinted sandbag stacks
 ### NEXT ACTION
 
 Measure Dry River's frame time in a packaged client against Red Gum's, with the 250 new gums, and thin or cull them if it is slower.
+
+## Session 150 (2026-12-28): Lockyer Cross built and playable, footsteps by surface, local test backend
+
+### COMPLETED
+
+- Lockyer Cross. A new 300 x 250 m green farm map at daybreak: Machinery Yard (A) and Ironbark Station (B), with a dam, crop field, creek, trailer park and gum forest. The farmhouse is our own Queenslander model in the Modular Rural Cabin materials; it cannot be entered. The sheds and huts can. It is in the front end, the ambience settings and the package, but not in the map rotation, which stays Red Gum, Dry River and Saltbush.
+- Producer's points on it, all changed: the house textures match the cabin, the old windmill is replaced, the floating power poles stand in the ground, and the sun went from 19 to 5.5 degrees for a real dawn.
+- Farm scans from the producer's new packs: fuel tank and pump, IBC tanks, big tyres, log chunks, rope coil and a dunny.
+- Footsteps by surface. Boots on dirt, gravel, metal, wood and concrete, through Lyra's own surface table.
+- Corner map. It no longer depends on the map's sunlight.
+- Front end. Seven operation cards in four columns. The weapon panel no longer asks for an icon when no weapon is held.
+- Local test backend and SS Host's second authority (written by Buffy, reviewed and committed separately as `d0ba05c1`). It is a test service on this PC only. Ranked play is NOT RUN.
+- Interface review (Buffy, read only): thirteen findings in `Build/handoff/live/UI_REVIEW.md`. The fixes are Buffy's next task.
+
+### FILES CHANGED
+
+- Code: `SSMinimapWidget.cpp`; `SSMenuWidget.h/.cpp`, `SSOperations.h`, `SSPlayerHudWidget.cpp`.
+- Config: `DefaultGame.ini` (cook list, ambience, four surfaces), `DefaultGameplayTags.ini` (four surface tags), `.gitignore`, `Tools/Validation/package_client.cmd`.
+- Tools (new): `Tools/Common/lockyer_spec.py`; `Tools/Textures/make_lockyer_ground.py`, `make_pasture_turf.py`; `Tools/Blender/lockyer_homestead.py`, `convert_lockyer_props.py`; `Tools/Unreal/import_lockyer_assets.py`, `build_lockyer_level.py`, `dress_lockyer.py`, `check_lockyer_nav.py`, `setup_footsteps.py`. Changed: `Tools/Unreal/pie_map_sheet.py`.
+- Content: `L_LockyerCross_01`, `Content/Art/Environment/LockyerCross/`, `Content/Audio/Footsteps/`, `CFX_DefaultSkin`, `Art/Environment/LockyerCross/`.
+- Docs: `MAPS_LOCKYERCROSS.md`, `CURRENT_STATE.md`, `NEXT_PRIORITIES.md`, `ASSET_REGISTER.md`, `DOC_GOVERNANCE.json`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: exit 0 (E3). Architecture guard, its self-test and unity names: exit 0.
+- `run_automation_suite.cmd`: exit 0, 128 passed, on the final code (E4).
+- `package_client.cmd`: exit 0 on the final code. That package ran Lockyer Cross and Red Gum with 8 bots and exited with code 0.
+- Walks (`check_lockyer_nav.py`, editor): every spawn reaches both objectives; the two teams' walks differ by 0.3 % or less.
+- Playability audit (E5, editor query; `Docs/evidence/s150/lockyer_cross/playability_audit.json`): no exposed starts in either phase. FAILS three rules: open crossing p90 30 m against 20 m (Red Gum also measures 30 m), cover density 0.05 on components against 0.3, longest sightline in play 353.5 m against 220 m. The new yard props did not move these numbers.
+- Frame time, packaged client, epic, 1080p, 8 bots, 2,400 frames (`Docs/evidence/s150/perf/summary.txt`): Lockyer Cross 16.6 ms mean, Red Gum 21.9 ms in the same package. Dry River 11.0 ms against Red Gum's 21.7 ms in an earlier package today. That answers Session 149's NEXT ACTION: the 250 gums need no thinning.
+- Footsteps, in PIE with bots walking the paddock: the dirt boot sounds played (E5). A trace found dirt on the paddock, wood on the shed floor and metal on the tank. The volume was set from measured levels, not by ear.
+- Corner map: seen on Lockyer Cross and Red Gum in PIE (E6). In the final package its visible edge behind the class screen is solid on both maps.
+- Engine log: `[VSM] Non-Nanite Marking Job Queue overflow` appears on Lockyer Cross and on Red Gum. The messages about `SSExp_ObjectiveAssault` references and the DamageImmunity tag also appear on older maps. None is fixed.
+- NOT RUN: a full match on Lockyer Cross, two PCs, listening to the footsteps or the ambience, the ladder to the roof, footsteps heard by another player.
+
+### ASSETS
+
+- P-160 to P-163 added. S-008 (footsteps by surface) moves from PLACEHOLDER to IN_PRODUCTION.
+- Texture check on Lockyer Cross: ground, buildings, trees, fences and scans have normal maps. The trailer homes, water tower, power poles, bins and chicken coop came with a flat placeholder normal, and the two rusted cars have colour only. Occlusion maps are present on most, not on the ground or the grass.
+- Not used from the new packs: the timber-framed stable (European, 2 million triangles), the two-storey abandoned house (American) and the wrapped bales (no textures supplied).
+
+### RISKS
+
+- No new risk. E: has about 31 GB free. The west team looks into the rising sun on Lockyer Cross; both teams' results need watching.
+
+### DEFECTS FOUND
+
+- My own: a plain "save current level" wrote Lockyer Cross over `L_RedGum_01.umap`. Found by checking git status; restored from git with the same hash. The scripts now refuse to run on the wrong map and never use that call.
+- Footsteps on dirt had no sound entry, so Red Gum and Saltbush ground was silent, and every other surface but glass sounded like concrete. Found by reading Lyra's surface table and code (E1, the silence itself was not recorded before the change); fixed.
+- The corner map came out black under the low sun. Found in a packaged picture. The first fix made it see-through on every map, found in the next packaged picture; the second fix is unlit and solid.
+- The shearing shed, huts and stock pens were solid blocks that nobody could enter. Found by testing 81 spots in each; fixed on this map with its own copies. Bots still cannot path into the stock pens.
+- Lockyer Cross was first added to the map rotation, which a test forbids. Found by the suite; the line was removed.
+- The local backend accepted a remote https address in SS Host. Found in review; only this PC's addresses are accepted now.
+
+### NEXT ACTION
+
+Play one full match with bots on Lockyer Cross in the packaged client, record how each side does with the sun, and add cover where the audit lists open paddock crossings, the same on both walks.

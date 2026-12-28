@@ -16231,3 +16231,51 @@ Give the player who is treating someone a first-person view of it: the eye drops
 ### NEXT ACTION
 
 Rebuild the front end around pictures: a wide image of the chosen map, map cards with photographs, and much less text; then bring the other screens level with it.
+
+---
+
+## Session 161 (2026-12-28): a picture-led front end, and photographs of every map on it
+
+### COMPLETED
+
+- The front end shows a full-screen photograph of the chosen map with its name large on it, a strip of seven photograph cards along the bottom, and one panel with bots, rules and DEPLOY. The picture crossfades when another map is chosen.
+- The loading screen puts the map's name on its picture. Maps without painted art now show their photograph.
+- The results screen has a larger result word.
+- At 130 % interface scale the buttons stay on screen and the longest map name shrinks to clear the panel.
+
+### FILES CHANGED
+
+- `SouthernSpearUI`: `SSMenuWidget.h/.cpp`, `SSLoadingScreenWidget.cpp`, `SSMatchResultsWidget.cpp`, `SSUIAssets.h`, `SSWidgetKit.h`, `SSPalette.h`.
+- `Tools/Unreal/`: new `map_photos.py`, `pie_menu_shots.py`, `pie_screen_shots.py`; `setup_ui.py` imports the photographs.
+- New `Docs/images/maps/` (14 pictures) and `/SouthernSpearUI/Textures/Maps/` (14 textures).
+- `Docs/ASSET_REGISTER.md` (P-171), `Docs/PROJECT_AUDIT.md` (R-136), `Docs/CURRENT_STATE.md`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3). Guards `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- `run_automation_suite.cmd`: exit 0, 134 passed, 0 failed (E4), on the final code.
+- `pie_menu_shots.py`: all seven maps at 100 %, Bluestone Quarry and Lockyer Cross at 130 % (E5, E6). `Docs/evidence/s161/menu/` (local).
+- `pie_screen_shots.py`: class select, HUD, match menu, results, service record, settings (E5, E6). The results came from the game after its round clock was run down by script. The loading screen does not show in PIE, so its widget was put up by hand. `Docs/evidence/s161/screens/` (local).
+- Pictures were judged by eye. No automated check covers whether a button is on screen, because a widget's position reads as zero from Python.
+- `pie_revive_film.py` (Session 159 check): PASS, hands at most 24 cm off.
+- NOT RUN: a packaged client, so the photographs are not yet seen in a cooked build; the real loading screen during a map load; a gamepad; aspect ratios other than the editor's window; clicking the cards with a mouse (the script calls their handlers).
+
+### ASSETS
+
+- P-171: the map photographs.
+
+### RISKS
+
+- R-136: Bluestone Quarry is open at its edges.
+
+### DEFECTS FOUND
+
+- Bluestone Quarry shows white void through gaps round the pit, striped side walls and a bare plain on three sides. Found while photographing it; open (R-136).
+- Wandarra looks sparse in its photograph. Found the same way; open.
+- At 130 % scale the first version pushed DISCORD off the screen, and a long map name ran under the panel. Found in the pictures; fixed.
+- In one editor session every screen drew only its outlines, with no text or pictures. The revive film had run in that session first. A restarted editor on the same build drew everything. The cause is not proven, so restart the editor after the film before photographing screens. Open.
+- At 130 % the rank line and "Bluestone Quarry" on its card are shortened with dots. Found in the pictures; open, small.
+
+### NEXT ACTION
+
+Close the edge of Bluestone Quarry and dress its plain (R-136), then take the new website pictures of weapons, soldiers, maps and screens.

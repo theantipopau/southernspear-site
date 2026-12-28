@@ -15928,3 +15928,46 @@ Play one full match with bots on Lockyer Cross in the packaged client: listen to
 ### NEXT ACTION
 
 Fix the foot slide in the new running clips (24 cm/s against 8), then put our running layer back on the weapons.
+
+---
+
+## Session 154 (2026-12-28): a new death card, and a service record screen
+
+### COMPLETED
+
+- Death card (producer: "the human model with damages looks terrible"). The figure made of boxes is gone. The card shows our own soldier in grey with each struck region lit, the killing hit brightest. Beside it: the killer's rank and name, the weapon's silhouette and distance, and the last four hits in words ("CHEST from the front left"). A fall shows the title alone.
+- Service record screen (producer, after Battlefield 3's Battlelog; layout and art are our own). SERVICE RECORD in the front end's top bar opens it: rank and progress, our soldier, nine career figures, then best weapons, classes and most played maps.
+- The saved record now keeps kills, deaths, headshots, best streak, longest kill and time, per weapon, class and map (ADR-056, schema v3). Old records keep all they had.
+- The sprayed finish is on both EF88s (producer).
+- Death cards now draw over the objective markers and the round banner.
+
+### FILES CHANGED
+
+- New: `SSServiceStats.{h,cpp}` and its test (Core), `SSServiceRecordWidget.{h,cpp}` (UI), ten `Textures/Figure/T_SS_Soldier*` textures, `Tools/Unreal/shoot_soldier_figure.py`, `Tools/Textures/make_soldier_figure.py`, `Tools/Unreal/import_soldier_figure.py`, `Tools/Unreal/pie_service_record_check.py`.
+- Changed: `SSKillFeedState`, `SSKitSelection`, `SSLocalProfileState` (Core); `SSKillFeedSubsystem.cpp` (bridge); the service record, its rules, subsystem and tests (Progression); `SSKillFeedWidget`, `SSMenuWidget`, `SSPlayerHudSubsystem.cpp`, `SSUIAssets.h`, `SSPalette.h` (UI); both EF88 body materials; `Tools/Unreal/apply_ef88_finish.py`, `Tools/Unreal/pie_class_pause_check.py`.
+
+### TESTING
+
+- Editor build: exit 0 (E3). `run_automation_suite.cmd`: exit 0, 132 tests, with the new `SouthernSpear.Core.ServiceStats` and the v2 to v3 migration (E4). Architecture guards: exit 0.
+- `python Tools/Unreal/pie_service_record_check.py <out> play`: 9 of 9 PASS on Red Gum (E5). A real kill with the EF88 at 2 m, a fall out of the map and play time were all in the saved file.
+- The same script's `card` and `record` parts: pictures reviewed (E6) in `Docs/evidence/s154/` (local): several hits, one hit, a fall; the record empty, with sample figures, and at 130 % interface scale.
+- NOT RUN: a packaged client; a separate client, so counting there is unproven (E7); Escape and gamepad on the new screen; a finished match adding to the map's matches and wins; the painted EF88 judged in play.
+
+### ASSETS
+
+- P-168 (soldier figure). P-167 updated.
+
+### RISKS
+
+- No new risk id. The record can be edited on the player's PC (R-53, unchanged), so the screen says "unranked".
+
+### DEFECTS FOUND
+
+- Play time counted 2 s of about 14: the engine's ticker passes the last frame's length, not the time since its last call. Found by the play check; fixed.
+- The 130 % interface scale step in `pie_class_pause_check.py` never worked, because Python cannot see that settings class. Session 151's 130 % picture was therefore taken at 100 %. Found when the two new pictures were identical; the step is fixed. That script has not been run again, so the front end itself still has no true 130 % picture.
+- Three of this session's test plays added 61 s to the producer's editor record. Found by the check's own output; removed, and the check puts the record back by itself. Other play scripts still add time, kills and deaths to the editor's record. A packaged client keeps its own.
+- The chest panel of the soldier's vest has a black patch, visible in both pictures. Found in review; open.
+
+### NEXT ACTION
+
+Compare our soldier's stance, rifle hold and running with the producer's reference pictures, fix the foot slide in the new running clips (24 cm/s against 8), and put our running layer back on the weapons.

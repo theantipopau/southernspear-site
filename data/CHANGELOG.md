@@ -15833,3 +15833,59 @@ Play one full match with bots on Lockyer Cross in the packaged client, record ho
 ### NEXT ACTION
 
 Play one full match with bots on Lockyer Cross in the packaged client, record how each side does with the sun, and add cover where the audit lists open paddock crossings, the same on both walks.
+
+---
+
+## Session 152 (2026-12-28): fences stop soldiers, rifles held properly, blowing dust, fuller gunfire
+
+### COMPLETED
+
+- Fences (ADR-054, producer request). Wire and low rail fences now stop soldiers on all eight maps that have them; before, everyone walked through. Jump at one to climb it: about a second and a half, weapon down, unable to fire. Bots climb by themselves. Bullets still pass. Where a main walk crosses a fence there is now an open gateway: three places on Dry River, three on Lockyer Cross, one on Ravenshoe Crossing. The other maps' main walks cross no fence. Wandarra's 1.5 m and 2 m board fences stay solid walls.
+- Rifle hold in third person (producer report: hands through the rifle, stock not in the body). The palm now closes on the pistol grip, fitted for nine weapons by measurement, and the butt sits on the front of the shoulder.
+- Light blowing dust on Red Gum, Dry River and Saltbush, none on the green maps.
+- Gunfire sound: rounds passing close, ricochets, far shots with the right delay for their distance, an echo for each map, and far explosions. Built and unit tested; nobody has listened to it in play yet.
+- Player starts that stood inside plants or against a fence were moved: 11 on Red Gum, 3 on Lockyer Cross, 1 on Ravenshoe Crossing.
+- The new running clips are in the project but not in use. A planted foot slides 24 cm/s with them against 8 with Lyra's own, so every weapon stays on Lyra's run until that is fixed.
+
+### FILES CHANGED
+
+- Bridge: `SSFenceSubsystem.h/.cpp` and `SSFenceTests.cpp` (new); `SSCharacterMovementComponent`, `SSCharacter`, `SSHandIKMeshComponent`, `SSFirstPersonSubsystem`, `SSGunfireSubsystem`, `SSImpactDustSubsystem`, `SSImpactSettings.h`, and the gunfire and hand tests.
+- Team: `SSAmbienceSettings.h`, `SSAmbienceSubsystem`, `SSAmbienceTests.cpp`.
+- `Config/DefaultGame.ini`: fence list and gateways, grip rows, dust, gunfire sounds.
+- Maps: `L_RedGum_01`, `L_LockyerCross_01`, `L_Ravenshoe_01` (player starts only).
+- Tools, all new unless noted: `pie_fence_check.py`, `pie_fence_bots.py`, `pie_climb_look.py`, `plan_fence_gates.py`, `clear_spawns.py`, `fit_right_hand.py`, `pie_hands_check.py`, `pie_hold_check.py`, `build_dry_dust.py`, `pie_dust_check.py`, `import_rifle_locomotion.py`, `setup_rifle_locomotion.py`, `finish_locomotion_clips.py`, `measure_foot_slide.py`, `pie_run_check.py`; changed: `retarget_manny_clips.py`, `pie_class_pause_check.py`.
+- Documents: ADR-054, ADR-055 (trimmed MAF beards allowed, nothing built), ADR-022 marked where superseded.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: exit 0 (E3). Architecture guard, its self-test and unity names: exit 0.
+- `run_automation_suite.cmd`: exit 0, 131 passed, on the final code (E4).
+- `pie_fence_check.py` on eight maps (E5), results in `Docs/evidence/s152/fence/checks.txt`. On every map the player stopped at the fence when walking, and one jump took the soldier over, unable to fire on the way. The bot part sends one bot at each of two fences; on Dry River, Lockyer Cross, Selat Canal and Wandarra one of those bots went another way. Selat Canal had one usable test spot. Bots on Saltbush, one Marringa Point fence and Wandarra walked round instead of climbing.
+- `pie_fence_bots.py`: bots sent over the same fence again and again on Ravenshoe Crossing, Red Gum, Lockyer Cross and Dry River (E5, `bot_repeats.txt`). None was left standing at a fence. On Dry River most of the bots turned to other work before they reached it.
+- `pie_climb_look.py` (E6): pictures of the climb from the side and in first person on Ravenshoe Crossing, reviewed.
+- `pie_hold_check.py` on Saltbush (E5): butt 3 to 7 cm from the target with the new hold, part of which is the soldier's lean. Without it the butt sat at the shoulder joint, about 9 cm inside the body.
+- `pie_hands_check.py` (E6): close pictures of the EF88 and the MAF rifle, reviewed. The other weapons were fitted by measurement only.
+- `pie_run_check.py` on Red Gum: FAIL, exit 1 (figures above).
+- `package_client.cmd`: exit 0. Packaged client run for 60 to 85 s with 8 bots on Lockyer Cross (172 fences, 3 gateways) and Dry River (95 fences, 4 spans opened at 3 gateways): the fence log lines are there, with no fatal error, no ensure and no missing climb clip (E5). Nobody watched a climb in the packaged client. The package predates only a comment change in `DefaultGame.ini`.
+- Dust cost on Red Gum in the packaged client: 21.4 ms a frame with it, 20.9 without (`perf/summary.txt`).
+- NOT RUN: a separate client and server climbing fences, so prediction under lag is unproven; gunfire sound and the grenade cue by ear or in play; a full match with bots after the fences; a grenade thrown over a fence.
+
+### ASSETS
+
+- P-164 (dust), P-165 (climb clip), P-166 (running clips, not in use).
+
+### RISKS
+
+- No new risk id. Bots may now take longer on routes that cross fences; watch round times on Red Gum and Lockyer Cross.
+
+### DEFECTS FOUND
+
+- Soldiers walked through every wire fence. Reported by the producer; it was a rule from ADR-022, now replaced.
+- `pie_fence_check.py` failed on Ravenshoe Crossing in three runs with a bot stopped at the fence. Repeated more than 25 times: in the case caught sample by sample, the bot was already down, wounded, when it slid into the fence; healthy bots climbed in the same place. The first two failures were not traced. The check now sends another bot when one is down or killed, and still fails if a healthy one stops.
+- One Ravenshoe Crossing start stood 20 cm from a fence. Found by `plan_fence_gates.py`.
+- A check that was cut off left the editor playing, and the next one then froze it on a dialog. Found twice; the shared start function now ends a leftover session first.
+- The hold check counted a soldier who was not being drawn as 96 cm out. Fixed in the check.
+
+### NEXT ACTION
+
+Play one full match with bots on Lockyer Cross in the packaged client: listen to the new gunfire, watch how bots handle the fences, and record how each side does with the sun.

@@ -16095,3 +16095,39 @@ Uniform texture pass against the reference pictures: skin on our soldiers' forea
 ### NEXT ACTION
 
 Review and import Buffy's Task 18 (vest backs and the crumpled Scout pouch first), then refresh the revive animations with matching helper and casualty clips.
+
+---
+
+## Session 158 (2026-12-28): bare forearms on the MAF soldiers
+
+### COMPLETED
+
+- MAF soldiers' forearms are skin below the rolled sleeve, with their gloves kept (producer's decision). This matches our own soldiers since Session 157, and replaces the painted sleeve that `upgrade_maf_soldier.py` gave them.
+
+### FILES CHANGED
+
+- `Tools/Textures/uv_camo_quantum.py`, `Tools/Unreal/setup_bare_forearms.py`, `Tools/Unreal/reimport_quantum_uniforms.py`, `T_SS_QB_Arms_MAF_co` (picture and asset), `MI_SS_Quantum_MAF_Arms`, `Docs/ASSET_REGISTER.md` (P-170).
+
+### TESTING
+
+- `python Tools/Textures/uv_camo_quantum.py` self-check: ok.
+- Same soldier, same scene, before and after (E6): `Docs/evidence/s158/uniform/sheet.jpg` (local).
+- In play on Saltbush, looking at an enemy soldier (E5, E6): `Docs/evidence/s158/play/sheet.jpg` (local). Face and forearm tone read back equal on the three MAF soldiers in the read.
+- Automation suite, `run_automation_suite.cmd` (E4): exit 0, 132 passed, 0 failed. No C++ changed.
+- NOT RUN: a packaged client; the change seen by a second client; distant levels of detail.
+
+### ASSETS
+
+- P-170 now covers both sides.
+
+### RISKS
+
+- No new risk id.
+
+### DEFECTS FOUND
+
+- The lower back panel of the MAF Peacekeeper vest folds into a sharp spike. Found in the play pictures; open, added to Buffy's Task 18.
+
+### NEXT ACTION
+
+Review and import Buffy's Task 18 (vest backs, the crumpled Scout pouch and the MAF vest panel first), then refresh the revive animations with matching helper and casualty clips.

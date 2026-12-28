@@ -15791,3 +15791,45 @@ Measure Dry River's frame time in a packaged client against Red Gum's, with the 
 ### NEXT ACTION
 
 Play one full match with bots on Lockyer Cross in the packaged client, record how each side does with the sun, and add cover where the audit lists open paddock crossings, the same on both walks.
+
+## Session 151 (2026-12-28): interface fixes, soldier preview brightness, Fab cache off E:
+
+### COMPLETED
+
+- Interface fixes from the review (written by Buffy, reviewed and tested here). Esc on a first deployment no longer leaves the player without a cursor; class select has a BACK button; settings, credits and join can be backed out of; keyboard focus starts on a real button; long names end in an ellipsis; panels stop stretching on ultrawide screens; one table holds the menu keys and gamepad buttons. Findings F10, F11 and F13 wait for the producer.
+- Soldier preview on class select. It was brighter than the game: midtones 136 against 73 of 255 on Lockyer Cross and 92 against 33 on Red Gum, from the same camera spot. It now runs one stop lower (about 51 and 36).
+- Fab download cache moved off E: with the producer's approval. All 26,932 files (108.6 GB) were matched on `F:\SouthernSpearAssets\VaultCache` byte for byte; 2,899 were copied first. The 70 that differed from the older copy are in `F:\SouthernSpearAssets\VaultCache_newer_20261228`. `Content/Downloaded/VaultCache` was then deleted. E: went from 31 GB to 132 GB free.
+- Map inventory. `inventory_map_assets.py` now lists every mesh, light, exposure and effect on all nine playable maps. Buffy's asset audit is written from it (`Build/handoff/live/ASSET_AUDIT.md`, local, read only). Its main findings: only Red Gum has placed effects; no map passes the whole proposed standard; frame time is measured on three maps of nine. The standard is a proposal until the producer accepts it.
+
+### FILES CHANGED
+
+- Core: `SSOverlayKeys.h/.cpp` and its test (new), `SouthernSpearCore.Build.cs`.
+- Interface: `SSClassSelectFlow.h` and its test (new); `SSClassSelectWidget`, `SSMenuWidget`, `SSPlayerHudSubsystem`, `SSSettingsWidget`, `SSLoadingScreenWidget`, `SSCreditsWidget`, `SSFrontEndGameMode`, `SSPlayerHudWidget`, `SSJoinSubsystem.h`, `SSWidgetKit.h`; objectives interface: `SSMinimapWidget`, `SSObjectiveHudSubsystem`, `SSRoundBannerWidget`, `SSRoundSummaryWidget`.
+- Tools: `Tools/Unreal/pie_class_pause_check.py` (new), `Tools/Unreal/inventory_map_assets.py`, `Tools/Validation/run_fp_arms_trial.cmd` (now reads the F: cache). `.gitignore`.
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: exit 0 (E3). Architecture guard, its self-test and unity names: exit 0.
+- `run_automation_suite.cmd`: exit 0, 130 passed, on the final code (E4).
+- `package_client.cmd`: exit 0 on the final code. That package ran Lockyer Cross with 8 bots and exited by itself.
+- `pie_class_pause_check.py`: exit 0 (E5). On Red Gum: first deployment, Esc, RESUME, deploy, then L; the right screen and the cursor state were right at every step. Its keys go straight to the player controller, so a key that a focused button would take first is not covered.
+- Pictures in PIE, reviewed (E6): class select on Lockyer Cross and Red Gum, class select with BACK, front end at 130 % interface scale with DEPLOY, HOST and JOIN visible. The preview takes two to four seconds to brighten after the screen opens, then holds.
+- NOT RUN: a real controller, keyboard traversal, cancelling a real join, ultrawide screens, long names on screen. Selat Canal's preview is still much brighter than that night map.
+
+### ASSETS
+
+- None added. A new pack, `Content/GAZ Tiger`, arrived and is git-ignored; it has not been looked at.
+
+### RISKS
+
+- R-131 stays open: the Fab cache is out of the project, but the launcher's setting is unchanged.
+
+### DEFECTS FOUND
+
+- The preview camera ignored each map's exposure. Reported by the producer; found by comparing it with the game's own view.
+- Buffy's key test contradicted itself: it required every gamepad button to differ and Pause and Back to match. Found by the suite; the test was corrected.
+- Closing the test editor early leaves it stuck in the Megascans plugin's shutdown code, and the suite then refuses to start. Found when a time limit cut a run short. The suite must be left to finish.
+
+### NEXT ACTION
+
+Play one full match with bots on Lockyer Cross in the packaged client, record how each side does with the sun, and add cover where the audit lists open paddock crossings, the same on both walks.

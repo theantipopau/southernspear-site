@@ -16292,6 +16292,7 @@ Close the edge of Bluestone Quarry and dress its plain (R-136), then take the ne
 - The site now counts nine maps, with Lockyer Cross added as work in progress, and no longer says there is no downed state.
 - The MAF day pack no longer hangs clear of the soldier's back. The refitted ADF vests and packs from Buffy's Task 18 are imported.
 - Buffy's Task 19 (accounts, recovery codes and global stats on the local test backend) was reviewed and committed earlier in the session. It is not deployed.
+- Addendum: the producer decided that players may delete their own account in version 1. `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` now says so (6.2, the route table, 13.8 rule 10 and 13.10). Document change only.
 
 ### FILES CHANGED
 

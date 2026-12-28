@@ -16178,3 +16178,56 @@ Review and import Buffy's Task 18 (vest backs, the crumpled Scout pouch and the 
 ### NEXT ACTION
 
 Give the player who is treating someone a first-person view of it: the eye drops to a kneeling height and their own hands are on the casualty.
+
+---
+
+## Session 160 (2026-12-28): treating someone in first person, grenades that work, and new gunfire and blast sound
+
+### COMPLETED
+
+- Treating a casualty in first person: the eye drops to a kneeling height and looks at the work, and the player's own bare forearms and gloved hands are on the casualty.
+- Forearm skin has hair, finer bumps and more colour variation, on both sides.
+- Rifle fire falls away with distance in even steps, with no dip near 60 m. A far blast is a low roll, a near one a crack.
+- Grenade bursts: a short flash, sparks, a crown of thrown earth, stones and dark smoke, with a small jolt of the view. Lyra's red dome no longer shows.
+- Bullets in soft ground throw a ragged fan of earth and leave thin, pale dust. Before, a burst stacked into one flat orange ball.
+- Thrown earth is brown on the green maps; only Dry River, Saltbush Flats and Red Gum have red dirt.
+
+### FILES CHANGED
+
+- Bridge: `SSCasualtyBodyComponent`, `SSCharacter`, `SSFirstPersonCameraMode`, `SSFirstPersonSubsystem`, `SSGrenadeBlastSubsystem`, `SSGunfireSubsystem`, `SSHandIKMeshComponent`, `SSImpactDustSubsystem`, `SSImpactSettings`, `SSMuzzleLightSubsystem`, `SSGunfireTests`.
+- `Config/DefaultGame.ini` (the red earth maps).
+- `Tools/Unreal/`: new `pie_revive_first.py`, `pie_sound_check.py`, `pie_blast_fx.py`; `pie_grenade_check.py` now judges its own result; `setup_grenade.py`, `setup_bare_forearms.py`. `Tools/Textures/uv_camo_quantum.py`.
+- `SM_F1_Grenade`, `M_SS_SkinGloves`, four `T_SS_QB_Arms_*` textures (picture and asset), `Docs/ASSET_REGISTER.md` (P-170).
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: Succeeded (E3). Guards `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- `run_automation_suite.cmd`: exit 0, 134 passed, 0 failed (E4), on the final code. Two tests are new: the grenade model has a collision shape, and the earth colour by map.
+- `pie_grenade_check.py`, Red Gum (E5): PASS. An enemy at 1 m and 3 m goes down, at 5 m keeps 16 health, at 9 m 83, at 11 m is untouched; a teammate at 1 m is untouched; the thrower at 1 m goes down. Damage lands within 0.3 s of the bang, which is one or two samples. `Docs/evidence/s160/grenades/result.json`.
+- `pie_revive_first.py`, Red Gum (E5, E6): PASS, both hands in view in all five frames.
+- `pie_sound_check.py` (E5): PASS. Rifle about -20, -26, -27 and -32 dB at 15, 60, 150 and 350 m; blast about -8.5, -15.8 and -23.4 dB at 12, 60 and 250 m. Levels were measured; nobody has judged the sound by ear.
+- `pie_blast_fx.py` and `pie_fire_fx.py`, Red Gum (E5, E6): pictures reviewed, `Docs/evidence/s160/blast/` and `Docs/evidence/s160/bullets.jpg` (local).
+- `pie_revive_check.py` and `pie_revive_net_check.py` (E5; E7 for listen-server play in the editor only): every result as in Session 159.
+- The sound, blast and two revive checks ran before the final change, which only touched bullet dirt.
+- NOT RUN: a packaged client, two PCs, how a second machine sees a grenade burst, brown dirt looked at in play on a green map (the colour choice is unit tested), ricochets looked at again.
+
+### ASSETS
+
+- `SM_F1_Grenade` has a small capsule for collision. No new asset id.
+
+### RISKS
+
+- No new risk id.
+
+### DEFECTS FOUND
+
+- Thrown HE grenades fell through the ground since Session 097: the F1 model that replaced Lyra's had no collision shape. Found when a real throw showed no burst; fixed.
+- Grenade damage landed about 2.9 seconds after the bang, when Lyra removed the actor. Found by timing health against the burst; fixed.
+- Our distant blast sound never played for a real grenade, because the cue runs on the grenade and not on the soldier. Found in the same check; fixed.
+- Every map threw red dirt, the green ones too. Found reading the colour code; fixed.
+- `pie_grenade_check.py` could aim at the thrower's own old body, which has no team and is removed a few seconds later, and it printed PASS with data missing. Found by tracing the target; fixed.
+- The front end cuts off its own headline and shows seven maps as small text boxes. Found in the older pictures; open.
+
+### NEXT ACTION
+
+Rebuild the front end around pictures: a wide image of the chosen map, map cards with photographs, and much less text; then bring the other screens level with it.

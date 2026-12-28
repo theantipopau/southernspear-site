@@ -16010,3 +16010,49 @@ Compare our soldier's stance, rifle hold and running with the producer's referen
 ### NEXT ACTION
 
 Compare our soldier's stance, rifle hold and running with the producer's reference pictures, fix the foot slide in the new running clips (24 cm/s against 8), and put our running layer back on the weapons.
+
+---
+
+## Session 156 (2026-12-28): our own rifle running and walking on all rifles, feet that hold the ground
+
+### COMPLETED
+
+- The eight long weapons (A25, A4, A416, A417, A88, A88G, A89, MAG58) use our running and walking layer in third person. The A9 pistol keeps Lyra's.
+- The foot slide is fixed at its cause. The retarget made the stride about 7 % longer and the travel only 3 % longer, so planted feet moved back at 19.6 cm/s inside the forward run clip. Each clip's travel is now set from its feet, and all eight clips drift 0.0 cm/s.
+- Backing off while aiming slid 34 cm/s because the walk-back clip could not play fast enough. The layer now lets a clip reach 1.45 times its speed (1.2 before).
+- Stance and running compared with the producer's reference pictures: the stock sits at the front of the shoulder, the elbow is down and the muzzle is low when running, close to the references.
+- Faults seen in that comparison and passed on: the backs of all 11 vests stand 3.9 to 5.5 cm off the shirt, and the side pouch of the T2 Scout vest is crumpled into sharp triangles. Both are the first item of Task 18 for Buffy.
+
+### FILES CHANGED
+
+- New: `Tools/Unreal/pie_gait_check.py`.
+- Changed: `Tools/Unreal/finish_locomotion_clips.py`, `Tools/Unreal/setup_rifle_locomotion.py`, `ABP_SS_RifleAnimLayers`, eight `M_Neutral_{Run,Walk}_Loop_*_Rifle_SS` clips, eight `B_SS_WeaponInstance_*`, `Docs/ASSET_REGISTER.md` (P-166).
+
+### TESTING
+
+- `python Tools/Unreal/pie_gait_check.py` on Red Gum, two bots side by side, ten gaits (E5, E6): exit 1. Nine gaits are within 15 cm/s of Lyra's layer. Aim left is over: 34 cm/s against 18.
+- Aim left repeated three times on Red Gum: 40 against 14, 17 against 5, 22 against 11 cm/s. Two of the three passed. An earlier run read 14 against 26. A small slide is there, and it varies with the ground: open.
+- The same check on Saltbush could not be used: the bots were blocked and moved at half speed.
+- `pie_run_check.py`, one bot jogging forward: ours 15 cm/s, Lyra 12, PASS (24 against 8 before).
+- `pie_hold_check.py` on Saltbush: exit 1. The butt is 4.2 to 7.6 cm from the shoulder target on soldiers holding normally (limit 8). One A88 soldier read 16.5 cm with the left hand 33 cm off its grip; it may have been reloading, which was not confirmed. Open.
+- Footstep events are in all eight clips (E1). First person looked at on Red Gum standing, jogging, sprinting and aiming (E6): hands and rifle in place.
+- Automation suite, `run_automation_suite.cmd` (E4): exit 0, 132 passed, 0 failed. No C++ changed.
+- Pictures (local): `Docs/evidence/s155/{gait,gait_back,run,hold,fp}/`.
+- NOT RUN: footsteps by ear; the SVD's left hand (6 to 20 cm from its grip in the hold readings) looked at; separate client and server; a packaged client.
+
+### ASSETS
+
+- P-166 is now in use.
+
+### RISKS
+
+- No new risk id.
+
+### DEFECTS FOUND
+
+- Vest backs and the crumpled pouch, above. Found in the hold pictures; open, Task 18.
+- Our soldiers' forearms below the rolled sleeve are the bare arm model with camouflage painted on, so they read as a second sleeve. MAF soldiers show skin there. Found by the producer; open.
+
+### NEXT ACTION
+
+Uniform texture pass against the reference pictures: skin on our soldiers' forearms with the gloves kept (or long sleeves, if the producer prefers), softer and darker camouflage, and the black patch on the chest panel; review and import Buffy's Task 18.

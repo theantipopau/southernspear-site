@@ -16056,3 +16056,42 @@ Compare our soldier's stance, rifle hold and running with the producer's referen
 ### NEXT ACTION
 
 Uniform texture pass against the reference pictures: skin on our soldiers' forearms with the gloves kept (or long sleeves, if the producer prefers), softer and darker camouflage, and the black patch on the chest panel; review and import Buffy's Task 18.
+
+---
+
+## Session 157 (2026-12-28): bare forearms below the rolled sleeves, softer camouflage
+
+### COMPLETED
+
+- Our soldiers' forearms are skin below the rolled sleeve, with the gloves kept (producer's decision). They were the bare arm model with camouflage painted on, and read as a second sleeve. Each soldier's forearms take the same skin tone as his face.
+- The uniform camouflage is darker, less grey and lower in contrast, after the producer's reference pictures. The pale, bluish patches are gone.
+- The black patch on the chest was looked at closely and is not a fault: it is the phone mount on the TBAS vest. The T2 vest has a brown velcro panel in the same place.
+
+### FILES CHANGED
+
+- New: `Tools/Unreal/setup_bare_forearms.py`, `M_SS_SkinGloves`.
+- Changed: `Tools/Textures/uv_camo_quantum.py`, `Tools/Unreal/setup_quantum_soldier.py` (keeps the new arm material when it is run again), `MI_SS_Quantum_AMCU_Arms`, `T_SS_QB_{Shirt,Jeans,Arms}_AMCU_co`, `T_SS_QB_Arms_AMCU_smdi` (pictures and assets), `Docs/ASSET_REGISTER.md`.
+
+### TESTING
+
+- `python Tools/Textures/uv_camo_quantum.py --test`: ok.
+- Same soldiers, same light, before and after (E6): `Docs/evidence/s157/uniform/sheet.jpg` (local). The MAF soldier is unchanged. The picture was taken in an empty scene, because the Red Gum map did not load from the path used.
+- In play on Red Gum and Saltbush (E5, E6): `Docs/evidence/s157/{play,sun}/sheet.jpg` (local). Face and forearm tone read back equal on the soldier in each run.
+- Automation suite, `run_automation_suite.cmd` (E4): exit 0, 132 passed, 0 failed. No C++ changed.
+- NOT RUN: a packaged client; the change seen by a second client; distant levels of detail.
+
+### ASSETS
+
+- P-170.
+
+### RISKS
+
+- No new risk id. First person still shows long sleeves, so a player's own arms do not match his soldier.
+
+### DEFECTS FOUND
+
+- Correction to Session 156: MAF soldiers do not show bare forearms. `upgrade_maf_soldier.py` gave them a painted sleeve on purpose after the older note was written. Theirs is the same bare arm model, painted; left as it is until the producer decides.
+
+### NEXT ACTION
+
+Review and import Buffy's Task 18 (vest backs and the crumpled Scout pouch first), then refresh the revive animations with matching helper and casualty clips.

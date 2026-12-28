@@ -15889,3 +15889,42 @@ Play one full match with bots on Lockyer Cross in the packaged client, record ho
 ### NEXT ACTION
 
 Play one full match with bots on Lockyer Cross in the packaged client: listen to the new gunfire, watch how bots handle the fences, and record how each side does with the sun.
+
+---
+
+## Session 153 (2026-12-28): the EF88 gets a real surface
+
+### COMPLETED
+
+- The EF88's body looked bland (producer). Its colour map was almost one flat dark grey, and our tools had classed the polymer body as metal, so it had a metallic sheen and bare-metal edges. It now has uneven worn polymer, rubbed edges, carry scratches and light dust.
+- A second finish: soft tan and olive spray paint, chipped and rubbed back to black, with the barrel left bare. It is on the grenadier's EF88. The marks are placed from the rifle's real shape, so they run across the texture seams.
+- The weapon import chain puts the finish back after a re-import.
+
+### FILES CHANGED
+
+- New: `Tools/Blender/dump_mesh_uv.py`, `Tools/Textures/make_ef88_finish.py`, `Tools/Unreal/apply_ef88_finish.py`, five `T_EF88_*` textures.
+- Changed: `MI_A88_adfrc_ef88_co`, `MI_A88G_adfrc_ef88_co`, `Tools/Unreal/run_weapon_chain.py`.
+
+### TESTING
+
+- `make_ef88_finish.py`: exit 0, including its colour check (worn stays near neutral, painted is earth-coloured).
+- Before and after pictures at the same place and light, reviewed (E6): `Docs/evidence/s153/ef88/sheet.jpg` (local).
+- In play on Red Gum (E5): the worn finish is on the rifle in first and third person.
+- NOT RUN: the import chain with its new last step; the painted rifle in play; a packaged build; frame time and texture memory. No C++ changed, so the automation suite was not run again.
+
+### ASSETS
+
+- P-167.
+
+### RISKS
+
+- No new risk id. The five new textures add to the package; the old maps stay for going back (`"Old"` in `Build/ef88_finish.json`).
+
+### DEFECTS FOUND
+
+- `kind_of()` in `ss_weapon_finishes.py` calls any slot metal unless its name says otherwise, so other polymer weapon bodies may have the same fault. Found by reading it.
+- In first person most of what shows is the sight and rail, and the sight is still plain. Found in the play picture.
+
+### NEXT ACTION
+
+Fix the foot slide in the new running clips (24 cm/s against 8), then put our running layer back on the weapons.

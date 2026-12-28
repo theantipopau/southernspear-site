@@ -15971,3 +15971,42 @@ Fix the foot slide in the new running clips (24 cm/s against 8), then put our ru
 ### NEXT ACTION
 
 Compare our soldier's stance, rifle hold and running with the producer's reference pictures, fix the foot slide in the new running clips (24 cm/s against 8), and put our running layer back on the weapons.
+
+---
+
+## Session 155 (2026-12-28): flags flat on the sleeve, vests that keep their shape, MAF weapon silhouettes
+
+### COMPLETED
+
+- Sleeve flags lie on the sleeve, read the right way on both arms, and are the dull camouflage version (work by Buffy, Task 17, reviewed and imported by Claude). Before, a bright flag floated 27 to 40 mm off the arm and was mirrored.
+- All 11 plate carriers keep their shape when the arms move. Some of their points followed the arms.
+- The AKM, PKM, SVD and pistol have silhouettes, for the death card and the HUD.
+- Not accepted, sent back as Task 18: face paint (hard straight borders, wide bare areas) and the belt and back kit (antennas far too thick, 21,192 triangles).
+
+### FILES CHANGED
+
+- New: `Tools/Blender/{kit17_vest_weights,kit17_flag_patch,render_kit17_icons}.py`, `Tools/Textures/make_flag_patch_subdued.py`, four icon textures and their pictures in `Art/UI/WeaponIcons/`.
+- Changed: `SK_ADF_FlagPatches` and 11 `SK_ADF_Vest_*` (FBX and assets), `T_ADF_aus_amcu_flag_co`, `Tools/Unreal/import_weapon_icons.py`, `Tools/refit_gear_quantum.sh` (a note only).
+
+### TESTING
+
+- Buffy's checks, reported and their pictures reviewed, not run again by Claude: patch gap 0.01 to 1.95 mm; worst vest stretch 1.000 in aim and reach (290 before); same shape and slot names.
+- Import in the editor: every material slot put back on all 12 meshes; four levels of detail rebuilt on each of the 11 vests.
+- In play on Red Gum (E5, E6): flags flat and readable on both arms. Pictures: `Docs/evidence/s155/kit/sheet.png` (local). Kit is dealt at random, so the before and after soldiers wear different vests: the flag is a fair comparison, the vest is not.
+- NOT RUN: the other ten vests in play; the new silhouettes seen on a death card; a packaged client. No C++ changed, so the automation suite was not run again.
+
+### ASSETS
+
+- P-169.
+
+### RISKS
+
+- No new risk id. Rebuilding the kit from the source pack brings both faults back unless the two `kit17` scripts run after it; `refit_gear_quantum.sh` says so.
+
+### DEFECTS FOUND
+
+- The pistol had no silhouette, so the HUD logged a missing texture. Found in the before pictures; fixed.
+
+### NEXT ACTION
+
+Compare our soldier's stance, rifle hold and running with the producer's reference pictures, fix the foot slide in the new running clips (24 cm/s against 8), and put our running layer back on the weapons.

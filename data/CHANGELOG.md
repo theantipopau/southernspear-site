@@ -16500,3 +16500,55 @@ The producer asked for a fresh-eyes review of the launcher, the release script a
 ### NEXT ACTION
 
 Build the game installer (Inno Setup) and publish the first game build with `publish_release.py` so the launcher's install/update path runs on a real build; deploy the backend (PostgreSQL adapter + Cloudflare Worker) and set `LauncherConfig.BackendUrl`; import `Build/fp24` MAG 58 and `Build/fp21` arms in Unreal and look at the left hand in first person.
+
+## Session 166 (2026-12-29): MAG 58 box, belt and fp21 arms imported in Unreal; left hand looked at in first person on Red Gum
+
+The producer asked to import `Build/fp24` MAG 58 and `Build/fp21` arms in Unreal with the new Config rows, then look at the left hand in first person on Red Gum and report what still looks wrong. Buffy did this block in the live editor over MCP and committed it (the producer approved git writes).
+
+### COMPLETED
+
+- **fp21 arms, imported in place (E1, E3, E6).** `Tools/Unreal/import_fp21_arms.py` was rewritten from the old new-folder plan (`FirstPerson/fp21/`) to import over the assets the C++ loads. `T_FP_Sleeve_{BC,N,SMDI}` now hold the fp21 sheet (4096x2048); `MI_FP_Arms_Rifle` keeps its finish scalars (RoughnessMin 0.72, RoughnessMax 0.9, NormalStrength 1.0, SpecularScale 0.1) and `MI_FP_Gloves` is untouched. `SK_FP_Arms_Rifle` was reimported mesh only on the existing `SK_FP_Arms_Rifle_Skeleton` (`reimport_fp_arms_mesh.reimport_mesh`): 41,465 verts (was 51,254), slots `Hand_D` and `Glove_D` on `MI_FP_Arms_Rifle`, `FP_Gloves` on `MI_FP_Gloves`, bounds 94.2x8.3x7.6 cm. Report `Build/fp21_import.json`.
+- **fp24 MAG 58, imported in place (E1, E3, E6).** New `Tools/Unreal/import_fp24_mag58.py`. Mesh-only reimport over `Weapons/MAG58/SM_MAG58` (127.5x17.6x27.3 cm, 7 slots on their `MI_MAG58_*`), `SM_MAG58_NoMag` (127.5x13.8x25.2 cm, 4 slots) and `SM_MAG58_Mag` (11.2x9.0x21.7 cm: belt brass/copper/link and the ammomag58 box; was 3 slots). Sockets: the FBX values are kept (`MagWell` 18.95, -4.9, 7.95; `MagWellEnd` Z -10.05, was -17.05) and the missing `RearSight` (-8.8, 0.78, 11.95) was restored from the old mesh. The four colour maps overwrite `T_MAG58_adfrc_acc_mag58_co`, `T_MAG58_adfrc_ammomag58_co`, `T_MAG58_adfrc_mag58_co` and `T_MAG58_mag58_01_co`; they were **32x32** before and are now 2048x2048 (acc, mag58_01) and 4096x4096 (ammomag58, mag58); their N/SMDI maps are not touched. Three new belt maps `T_MAG58_ss_belt_{brass,copper,link}` (512x512, TEXTUREGROUP_WEAPON, never stream, sRGB) and `MI_MAG58_ss_belt_*` switched from flat tints (`WhiteSquareTexture`) to them on the belt UVs (Tint white, UseSMDI 0, LocalUVScale 0, DetailTiling 16, WeaponBrightness 1.0; brass Metallic 1.0/Roughness 0.34/Patina 0.05, copper 1.0/0.38/0.05, link 0.6/0.5/0.15; EdgeWear 0, RoughnessBias 0, Desaturate 0). `B_SS_MAG58_Weapon` and `Config/DefaultGame.ini` are unchanged. Report `Build/fp24_import.json`.
+- **Config rows used as they are (E2, E6).** No Config change this session. The Session 165 rows for `MAG58@` and `MAG58_NoMag@` are read by the C++ at init; the log shows `View model shows SM_MAG58 (held SM_MAG58, row MAG58, left-hand IK 1)` and `SM_MAG58: reload path on (well at X=18.950 Y=-4.900 Z=7.950)`.
+- **Left hand looked at in first person on Red Gum (E6; PIE, Machine Gunner kit, MAG58 variant; reload started by `pie_real_reload.py`: remove 10 rounds, activate `GA_Weapon_Reload_Rifle`).** 33 frames in `Docs/evidence/s166/` (`fp/` 16 first pass; `orbit/` 17 second pass with `ss.FP.DebugOrbit` at `40,0,50`, `-40,0,50`, `0,-30,50`, `0,30,50` and a reload at fov 70, slomo 0.1, 12 frames). Log: `Reload clip override A_FP_Rifle_Reload_MAG58 (2.20 s) scaled to montage 2.20 s`, `View model shows SM_MAG58_NoMag` during the clip, back to `SM_MAG58`; ammo 50 to 40. **What still looks wrong (E6, viewed, not producer accepted):**
+  1. **Rest from the eye: the box and belt hide the left hand.** The eye view (fov 90) shows the fp21 bare forearm and rolled camo cuff, and a small patch of glove back above the belt; the glove fingers are behind the belt and receiver, so the hand reads as holding the belt rather than gripping the fore-end. From the side and below orbits the glove wraps the fore-end from the left, fingers over the top, ahead of the box, as fitted (no obvious gap or penetration at 1920x1080). The rest fit is right; the game's eye view hides it. The Blender preview `MAG58_Idle_01.png` shows the hand clearly because the gun sits centred there and the belt is a grey untextured proxy.
+  2. **The belt reads as bright, saturated orange discs** on the gun's left (flat rounds, no brass reading) in the eye view; from the side the discs look like amber beads. The three new belt maps with Metallic 1.0 / Roughness 0.34 (brass) are the first pass; no colour or material fix was tried.
+  3. **Reload clip is the shared pack M4-style clip `A_FP_Rifle_Reload_MAG58` (2.2 s), not a MAG 58 motion.** The box+belt (`SM_MAG58_Mag`, `MagInHand` on the `LeftHand` bone) does travel with the left hand: r00 hand at the top of the box+belt on the gun; r01 hand carries it off to the left; r02 hand and box below the bottom edge (out of view); r03 box+belt at the bottom edge, hand below the frame; r04 hand brings the box+belt up from the bottom right, the box dangling under the glove by its top belt rounds; r05-r06 seats it at the receiver; r07 releases; r08-r09 an open, empty hand floats to the left of the gun (box seated, `SM_MAG58` back); r10 hand back on the fore-end; r11 rest. The hand takes the box by the belt, not by the box; the carry goes out of the bottom of the frame; the open-hand pause after seating reads as a magazine change; the hand never works the feed cover or charging handle.
+  4. The fp21 forearm and rolled sleeve show no obvious defect at 1920x1080 from this camera (not closely reviewed).
+- **Status and changelog:** `Build/handoff/live/FREEBUFF_STATUS.md` (Session 166 state and work log), `Build/handoff/live/CLAUDE_STATUS.md` (entry at the top), `Docs/evidence/s166/README.md`, this entry.
+
+### FILES CHANGED
+
+- `Tools/Unreal/import_fp21_arms.py` (rewritten: in-place import), `Tools/Unreal/import_fp24_mag58.py` (new)
+- `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/FirstPerson/Rifle/`: `SK_FP_Arms_Rifle.uasset`, `T_FP_Sleeve_BC.uasset`, `T_FP_Sleeve_N.uasset`, `T_FP_Sleeve_SMDI.uasset`
+- `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/MAG58/`: `SM_MAG58.uasset`, `SM_MAG58_NoMag.uasset`, `SM_MAG58_Mag.uasset`, `T_MAG58_adfrc_acc_mag58_co.uasset`, `T_MAG58_adfrc_ammomag58_co.uasset`, `T_MAG58_adfrc_mag58_co.uasset`, `T_MAG58_mag58_01_co.uasset`, `MI_MAG58_ss_belt_brass.uasset`, `MI_MAG58_ss_belt_copper.uasset`, `MI_MAG58_ss_belt_link.uasset`; new `T_MAG58_ss_belt_brass.uasset`, `T_MAG58_ss_belt_copper.uasset`, `T_MAG58_ss_belt_link.uasset`
+- `Docs/CHANGELOG.md`
+- Not committed (local only, git-ignored under `Build/` and `Docs/evidence/`): `Build/handoff/live/FREEBUFF_STATUS.md`, `Build/handoff/live/CLAUDE_STATUS.md`, `Docs/evidence/s166/` (33 PNG, `log_lines.txt`, `README.md`), `Build/s166/` (scratch scripts, logs, inspect reports), `Build/fp21_import.json`, `Build/fp24_import.json`
+
+### TESTING
+
+- `python Tools/Unreal/mcp_client.py runfile E:/SouthernSpear/Tools/Unreal/import_fp21_arms.py`: exit 0 (`Build/s166/import_fp21.txt`, `Build/fp21_import.json`). `.../import_fp24_mag58.py`: exit 0 (`Build/s166/import_fp24.txt`, `Build/fp24_import.json`). Run in the open Unreal 5.8 editor over MCP, not in PIE.
+- Read-back `Build/s166/inspect_after.txt` against `inspect_before.txt`: arms 41,465 verts (was 51,254), 3 slots on `MI_FP_Arms_Rifle`/`MI_FP_Gloves`, sleeve textures 4096x2048; `SM_MAG58` 127.5x17.6x27.3 cm, 7 slots, 8 sockets; `SM_MAG58_NoMag` 127.5x13.8x25.2 cm, 4 slots; `SM_MAG58_Mag` 11.2x9.0x21.7 cm, 4 slots (was 3); 4 colour maps 2048/4096 (were 32x32); 3 belt maps 512x512; belt `BaseColorMap` = the belt maps (was `WhiteSquareTexture`).
+- `python Build/s166/pie_mag58.py`: exit 0; `DEPLOYED`, reload activated, 16 frames. `python Build/s166/pie_mag58_orbit.py`: exit 0; 5 idle frames + 12 reload frames. All frames viewed; log lines as above.
+- `Saved/Logs/SS_s166_editor.log` checked: the 4 `not cleaned up by GC` errors (15.49) are from the first, failed PIE run (widget left in Python globals; cleaned); the two later runs show none.
+- NOT RUN: a packaged build; the real R key; the MAG 58 empty reload clip; sound; palm/pad contact in the engine (the numbers remain Blender's from Session 165); the other weapons with the fp21 arms; `L_RedGum_01` was not saved.
+
+### ASSETS
+
+- Reimported in place (original project work): `SK_FP_Arms_Rifle` with `T_FP_Sleeve_{BC,N,SMDI}` (the fp21 arms from `Build/fp21/`: bare forearms, rolled sleeve cuff); `SM_MAG58`, `SM_MAG58_NoMag`, `SM_MAG58_Mag` (50-round box and linked belt), four MAG 58 colour maps and the three belt material instances (the fp24 model from `Build/fp24/`, textures `Build/fp24/tex/`). New: `T_MAG58_ss_belt_brass`, `T_MAG58_ss_belt_copper`, `T_MAG58_ss_belt_link` (512x512 colour maps from `Tools/Textures/fp24_textures.py`). No new asset in `Art/` or `Content/`, so `Docs/ASSET_REGISTER.md` is not changed.
+
+### RISKS
+
+- No new risk id. R-09 and R-106 remain open. The belt colour maps and material settings are a first pass and read bright orange in play; the eye-view occlusion of the left hand and the M4-style reload motion are open look defects.
+
+### DEFECTS FOUND
+
+- Before this import the four `T_MAG58_*_co` colour maps were 32x32 placeholders and the belt instances used `WhiteSquareTexture` (flat tints): the dark MAG 58 texture the producer saw. Replaced by the import.
+- From the eye the box and belt hide the left hand at rest (open; the fit itself is right from the side).
+- The belt reads as bright saturated orange discs (open).
+- Reload: the hand takes the box by its top belt rounds, the carry goes below the bottom edge mid-clip, and the open empty hand floats left of the gun after seating; no feed-cover handling (open).
+- First PIE run of this session left an `SSClassSelectWidget` in the editor Python globals, which caused 4 GC errors in the log; globals cleaned, later runs clean.
+
+### NEXT ACTION
+
+Decide the next MAG 58 fixes from the Session 166 frames: a belt colour and material pass (brass rounds instead of bright orange discs), a first-person hold or placement that shows the left hand on the fore-end instead of hiding it behind the box and belt, and a reload motion whose left hand grips the box and works the feed cover.

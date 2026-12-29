@@ -16552,3 +16552,51 @@ The producer asked to import `Build/fp24` MAG 58 and `Build/fp21` arms in Unreal
 ### NEXT ACTION
 
 Decide the next MAG 58 fixes from the Session 166 frames: a belt colour and material pass (brass rounds instead of bright orange discs), a first-person hold or placement that shows the left hand on the fore-end instead of hiding it behind the box and belt, and a reload motion whose left hand grips the box and works the feed cover.
+
+## Session 167 (2026-12-29): MAG 58 belt colour and material pass: brass and copper rounds instead of orange discs
+
+The producer asked to adjust the new MAG 58 belt colour maps and material settings so the rounds look like brass and copper, then check it in first person on Red Gum. Buffy did this block in the live editor over MCP and committed it (the producer approved git writes).
+
+### COMPLETED
+
+- **Belt colour maps (E1, E2, E6).** `Tools/Textures/fp24_textures.py` (used for the Session 166 belt maps but not committed then; now committed) was changed to lift blue and green and move the hue away from orange, because Red Gum's warm sun and red-ground bounce shift metallic reflections toward orange. Brass: base 172,138,72 -> 162,154,112; rim 226,194,120 -> 196,190,148; groove 74,56,30 -> 86,78,56; neck 186,152,84 -> 176,170,130. Copper: base 160,96,58 -> 148,126,114; cannelure 92,52,32 -> 96,82,74; tip 176,112,70 -> 164,142,130. Link: 64,66,70 -> 74,76,80. Regenerated `Build/fp24/tex/T_MAG58_ss_belt_{brass,copper,link}_CO.png` (512x512; mean sRGB (161,153,112), (147,126,114), (74,76,81); linear R:G:B ratios 1:0.90:0.45, 1:0.71:0.57, 1:1.06:1.20; first pass 1:0.82:0.42 and 1:0.58:0.44).
+- **Belt material instances, applied in place (E1, E2, E6).** `Tools/Unreal/import_fp24_mag58.py` has the new `BELT` values and an `SS_FP24_BELT_ONLY` editor-Python path that reimports only the three belt pictures and updates the three instances (report `Build/fp24_belt_update.json`). The three belt textures were reimported over `T_MAG58_ss_belt_{brass,copper,link}` (512x512, sRGB, never stream, TEXTUREGROUP_WEAPON kept) and the instances updated: brass Metallic 1.0 / Roughness 0.40 / Patina 0.08 / WeaponBrightness 0.92 / DustAmount 0.03; copper 1.0 / 0.44 / 0.04 / 0.92 / 0.03; link 0.65 / 0.55 / 0.12 / 0.92 / 0.04; EdgeWear 0, RoughnessBias 0, Desaturate 0, UseSMDI 0, LocalUVScale 0, DetailTiling 16, Tint white (was brass 1.0 / 0.34 / 0.05, copper 1.0 / 0.38 / 0.05, link 0.6 / 0.5 / 0.15; WeaponBrightness 1.0; DustAmount at the master default 0.12). Read-back `Build/s167/inspect_belt.txt`: parent `M_SS_WeaponPBR`, BaseColorMap = the belt map, scalars as above. Two passes were captured: pass A (base 170,155,114 / rim 202,186,146, copper 152,118,104; Roughness 0.42 / 0.46; WeaponBrightness 0.85) still read orange-brown from the eye (disc pixels about (84,37,14)-(92,41,16), hue 20 deg), so pass B is the set above.
+- **First-person check on Red Gum (E6; PIE over MCP, Machine Gunner kit, MAG58 variant; reload started by `pie_real_reload.py`: remove 10 rounds, activate `GA_Weapon_Reload_Rifle`).** 17 frames in `Docs/evidence/s167/orbit/` with the Session 166 camera conditions (fov 90, `ss.FP.DebugOrbit` at `40,0,50`, `-40,0,50`, `0,-30,50`, `0,30,50`; reload at fov 70, slomo 0.1, 12 frames). Log lines (`log_lines.txt`): `SM_MAG58: reload path on (well at X=18.950 Y=-4.900 Z=7.950)`, `View model shows SM_MAG58 (held SM_MAG58, row MAG58, left-hand IK 1)`, `Reload clip override A_FP_Rifle_Reload_MAG58 (2.20 s) scaled to montage 2.20 s`, `SM_MAG58_NoMag` during the clip, back to `SM_MAG58`; ammo 50 to 40. **Seen (E6, viewed, not producer accepted):** from the eye (`idle_front`) the belt column left of the gun is dull brass-tan with darker link bands, no bright orange (A/B crop 975,715-1065,980 of the same disc centres: Session 166 (131,48,11), (152,56,12), (147,55,12), hue 20 / sat 0.84 / val 0.45; pass A (84,37,14), (90,39,15), (78,34,12), hue 20 / sat 0.79 / val 0.27; pass B discs have a lighter yellow-tan rim and a dull brass face). From the left, top, below and right orbits and through the reload frames the belt reads as tarnished brass rounds with dark steel links; the sunlit dangling box (`slow_r04`) and the box-top rounds (`slow_r01`) read as aged brass/copper-brown, not neon orange.
+- **What still reads imperfectly (E6, viewed):** in direct sun the rounds still lean warm brown-gold; the copper bullet jackets are barely visible from the eye because the belt shows its case heads to the shooter; brass and copper are closer in tone than ideal. The case-head discs are uniform (the belt UVs give no radial mapping, so no primer circle). The box and belt still hide the left hand from the eye (Session 166 finding, unchanged). The reload motion is unchanged (same M4-style clip, box taken by the belt, carry below the frame, open-hand float; no feed-cover handling).
+
+### FILES CHANGED
+
+- `Tools/Textures/fp24_textures.py` (new tracked file: belt picture colours; brass, copper and link)
+- `Tools/Unreal/import_fp24_mag58.py` (belt MI values, `SS_FP24_BELT_ONLY` path, report `Build/fp24_belt_update.json`)
+- `Plugins/GameFeatures/SSExp_ObjectiveAssault/Content/Weapons/MAG58/`: `T_MAG58_ss_belt_brass.uasset`, `T_MAG58_ss_belt_copper.uasset`, `T_MAG58_ss_belt_link.uasset`, `MI_MAG58_ss_belt_brass.uasset`, `MI_MAG58_ss_belt_copper.uasset`, `MI_MAG58_ss_belt_link.uasset`
+- `Docs/CHANGELOG.md`
+- Not committed (local only, git-ignored): `Docs/evidence/s167/` (17 PNG, `orbit/log_lines.txt`, `README.md`), `Build/s167/` (plan, scripts, logs, read-back), `Build/fp24_belt_update.json`, `Build/fp24_import.json`, `Build/handoff/live/FREEBUFF_STATUS.md`, `Build/handoff/live/CLAUDE_STATUS.md`, `Saved/Logs/SS_s167_editor.log`, `Build/fp24/tex/T_MAG58_ss_belt_*_CO.png`
+
+### TESTING
+
+- `python -m py_compile Tools/Textures/fp24_textures.py Tools/Unreal/import_fp24_mag58.py`: exit 0.
+- Belt pictures regenerated from `Tools/Textures/fp24_textures.py` (`belt_brass()`, `belt_copper()`, `belt_link()`), written to `Build/fp24/tex/`; mean sRGB and linear ratios as above.
+- Live Unreal 5.8 editor over MCP: first `python Tools/Unreal/mcp_client.py runfile E:/SouthernSpear/Tools/Unreal/import_fp24_mag58.py` exited 0 but ran the full import (the editor Python does not see the shell environment), reimporting the same meshes and four colour maps (0 materials or sockets restored); those 7 non-belt asset files were restored to HEAD because their inputs did not change. Then `python Tools/Unreal/mcp_client.py run "SS_FP24_BELT_ONLY='1'; exec(open(r'E:/SouthernSpear/Tools/Unreal/import_fp24_mag58.py').read())"`: exit 0, `Build/fp24_belt_update.json` `ok: true`, `belt_only: true`, 3 instances saved.
+- Read-back `Build/s167/inspect_belt.py` -> `Build/s167/inspect_belt.txt`: 3 textures 512x512, sRGB, never_stream; Belt BaseColorMap = belt map; parent `M_SS_WeaponPBR`; Tint (1,1,1); brass Roughness 0.40 / WeaponBrightness 0.92 / DustAmount 0.03 / Metallic 1.0, copper 0.44 / 0.92 / 0.03 / 1.0, link 0.55 / 0.92 / 0.04 / 0.65.
+- `python Build/s167/pie_mag58_belt.py`: first run did not deploy (class select widget not yet in the viewport) and captured A88; a retry loop was added and the re-run exited 0 with `DEPLOYED SSClassSelectWidget_0`, the MAG58 log lines and 17 frames. All frames viewed; A/B crops against Session 166 viewed at 3x-4x.
+- `Saved/Logs/SS_s167_editor.log`: 0 `not cleaned up by GC` errors; clean exit (`LogExit: Exiting.`); no UnrealEditor process left. `LogAssetSearch ... constraint failed` lines also occur in the Session 166 log (pre-existing after reimports).
+- NOT RUN: a packaged build; the real R key; the MAG 58 empty reload clip; sound; the other weapons; `L_RedGum_01` was not saved; no neutral- or cold-light check (colour was tuned on Red Gum only, as asked); no producer review.
+
+### ASSETS
+
+- Reimported in place (original project work, generated by `Tools/Textures/fp24_textures.py`): `T_MAG58_ss_belt_brass`, `T_MAG58_ss_belt_copper`, `T_MAG58_ss_belt_link`; updated `MI_MAG58_ss_belt_{brass,copper,link}`. No new asset, no `Art/` or `Content/` change: `Docs/ASSET_REGISTER.md` is unchanged (P-150 already covers the belt material instances).
+
+### RISKS
+
+- No new risk id. R-09 and R-106 remain open. The belt colour is tuned for Red Gum's warm light; under neutral or cold light the brass will read more yellow (not checked).
+
+### DEFECTS FOUND
+
+- The first Session 167 material pass (Roughness 0.42 / 0.46, WeaponBrightness 0.85, brass base 170,155,114) still left the rounds orange-brown in first person; found in the PIE frames and corrected in pass B.
+- The `SS_FP24_BELT_ONLY` shell-environment flag does not reach the editor's Python; the switch is now an editor Python global (docstring corrected); found when the first run did the full import (the 7 unrelated re-saved asset files were restored to HEAD).
+- The first PIE run of this session captured A88 because the class-select widget was not yet in the viewport at 3 s; `Build/s167/pie_mag58_belt.py` now retries until `DEPLOYED`; found in the capture log.
+- Open look defects unchanged from Session 166: the eye view hides the left hand behind the box and belt; the reload clip is the shared M4-style clip with a belt grip, a carry below the frame and an open-hand float; no feed-cover handling. No primer circle on the case-head discs.
+
+### NEXT ACTION
+
+Decide the next MAG 58 look fix from the Session 166 and 167 frames: a first-person hold or placement that shows the left hand on the fore-end, and a MAG 58 reload motion whose left hand grips the box and works the feed cover.

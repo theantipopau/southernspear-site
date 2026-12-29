@@ -16334,3 +16334,52 @@ Close the edge of Bluestone Quarry and dress its plain (R-136), then take the ne
 ### NEXT ACTION
 
 Close the edge of Bluestone Quarry with one ground mesh that follows the rim, with ridges beyond it (R-136), check both teams' walks again, and then take its photograph.
+
+---
+
+## Session 163 (2026-12-29): first pre-alpha scope, bots that do not get stuck, and Red Gum at 60 fps on High
+
+### COMPLETED
+
+- The producer set the first pre-alpha: Dry River, Red Gum and Saltbush, shipped as an installer. All other maps are paused (`Docs/NEXT_PRIORITIES.md`).
+- The game packages again. Two UI files used the same constant name, which broke only the packaged build; Session 161 introduced it.
+- A bot that is ordered to move and stays on the spot now steps aside after about 5 seconds, jumps after 11, and is set down on clear ground after 19. If the ground it stands on is cut off from the objective, it is set down at once.
+- A bot whose helper body dies, or whose round resets, while it treats a casualty gets its behaviour back. Before, its brain could stay paused for the rest of the match.
+- Cheaper plant shadows and slightly earlier plant detail steps at the High and Epic settings.
+- Dry River's ground, creek bed, iron and timber have surface labels, so boots and bullets sound right there. Red Gum's and Saltbush's ground already had them; the older map audit read them wrongly.
+- Buffy's Task 20 (cheaper backend, not deployed) was reviewed and committed. Task 21 (first-person arms) was sent back for its look.
+
+### FILES CHANGED
+
+- `SSObjectiveAssaultDirector`, new `SSBotStuckWatch` and its test, `SSCasualtyBodyComponent`, `SSMenuWidget.cpp`, `Config/DefaultScalability.ini`.
+- `M_SS_DryRiverGround`, `M_SS_CreekBed`, `MI_SS_CorrugatedIron`, `MI_SS_Raven_Stone`. The same label was set on four timber and log materials in git-ignored packs; `Tools/Unreal/setup_footing.py` sets it again after a restore.
+- New `Tools/Unreal/check_footing.py`, `Tools/Unreal/setup_footing.py`, `Tools/Validation/summarise_bot_track.py`; `Tools/Unreal/pie_bot_track.py` also records a paused brain.
+- `Backend/` (commit of Task 20).
+
+### TESTING
+
+- `run_automation_suite.cmd`: exit 0, 135 passed, 0 failed (E4). The new test is `SouthernSpear.Objectives.Bots.StuckWatch`.
+- `package_client.cmd`: exit 0 after the fix; the first run failed.
+- Sixteen bots tracked for about 235 seconds a map in the editor (E5). Bots still for 11 seconds or more with no enemy, before and after: Red Gum 3 and 0, Saltbush 9 and 0, Dry River 9 and 5. Objectives were captured on every map. Red Gum's after run was made before the last two bot changes. One run each, so chance plays a part.
+- Packaged client, 1920 x 1080, 12 bots, 2,400 frames, mean frame time (E5): Red Gum 22.5 ms before and 20.9 ms after at Epic, 16.3 ms at High. From the previous day's package at Epic: Dry River 16.2 ms, Saltbush 12.5 ms.
+- `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0. `npm test` in `Backend/`: 95 passed, 0 failed.
+- NOT RUN: listening to footsteps in play, bots in the packaged client by eye, revive by a bot in two networked games, Dry River and Saltbush speed in the new package.
+
+### ASSETS
+
+- No new assets.
+
+### RISKS
+
+- No new risk id.
+
+### DEFECTS FOUND
+
+- Packaging had been broken since Session 161. Found by packaging; fixed. `check_unity_names.py` does not catch a local name that hides a file-level one.
+- Bots walked under the water towers and stayed there. Found by tracking. Fixed on Saltbush; on Dry River one bot still stayed 37 seconds by the tower. Open.
+- Five Dry River bots stood still for all of round two. Found by tracking; not seen again after the change. The exact cause was not proved.
+- Red Gum misses 60 fps at Epic on the development machine. Open.
+
+### NEXT ACTION
+
+Play one full match on each of the three maps in the packaged client and fix what a tester would notice first in gunplay, grenades, revive and bot skill, starting with `Build/handoff/live/BOT_REVIEW.md` when Buffy has written it.

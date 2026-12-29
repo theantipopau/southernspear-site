@@ -16443,3 +16443,60 @@ The producer played Lockyer Cross and Red Gum and reported floating bodies, no r
 ### NEXT ACTION
 
 Import the MAG 58 box, left hand pose and new first-person arms when Task 24 is delivered, and look at them in first person on Red Gum.
+
+## Session 165 (2026-12-29): MAG 58 rows in Config, launcher v0.1.1 hard-wired to the backend, release script simplified
+
+The producer asked for a fresh-eyes review of the launcher, the release script and the MAG 58 refit (cut what is not needed), the MAG 58 rows in `Config/DefaultGame.ini` with the rest hand checked from Config alone, launcher screenshots with all brand art, a backend connection fixed in the launcher, and updated status documents. Buffy did this block and committed it (the producer approved the commit).
+
+### COMPLETED
+
+- **MAG 58 rest hand in Config (E4 headless from Config alone; E0 in Unreal).** `Config/DefaultGame.ini` now has the refitted hand: `+GripPalmTiltDeg` adds `("MAG58",73.96)` and `("MAG58_NoMag",73.96)`; `+GripNudgeCm` rows `MAG58@SK_FP_Arms_Rifle_Skeleton` and `MAG58_NoMag@SK_FP_Arms_Rifle_Skeleton` = (Forward -0.83, Right -4.17, Up -12.73); new `+HandRotationOffsetByHold` rows for both keys = (Pitch 48.310, Yaw 40.362, Roll -23.565); new `+FingerPoseByHold` rows for both keys. Both key names are needed: `USSHandIKMeshComponent` looks up the hold key as the mesh name minus `SM_` with no fallback (`SM_MAG58` at rest, `SM_MAG58_NoMag` while the reload clip plays). `fp_reload_specs/MAG58.py` comments now say the values live in Config.
+- **Rest hand checked from Config alone (E4).** `SS_FP_GAME=config` (reads only `Config/DefaultGame.ini`; no spec fallback taken): matched `MAG58_NoMag@SK_FP_Arms_Rifle_Skeleton` for nudge, rotation and fingers, and `MAG58_NoMag` for tilt 74.0. Gaps to the metal: palm -1.7 mm; pads Index +0.7, Middle -0.4, Ring -2.3, Pinky -0.3, Thumb +0.1 mm (the 0.1 mm change from the spec run is the 0.01 cm rounding of the Config nudge). Evidence `Docs/evidence/s165/MAG58_gaps_config_from_Config.json`, `.log`, and hand renders from Config alone `MAG58_hand_config_{1,3}.png` (viewed). Before the rows, as Config stood, Task 25 measured palm 76.3 mm and pads 83.5-112.9 mm off. `fp24_check.py`: 11 checks, 0 FAIL; `SS_FP_GAME=config fp_reload.py -- MAG58 check`: `MAG58: 0 past the limit`.
+- **Lookup fixes in `Tools/Blender/fp_reload.py` (E2).** Removed an invented `MAG58_NoMag` -> `MAG58` fallback (the C++ has none): `GripNudgeCm` tries key@Skeleton then key; `HandRotationOffsetByHold` and `FingerPoseByHold` try key@Skeleton then `Any@Skeleton`; `GripPalmTiltDeg` uses the key only. Fixed the `GripPalmTiltDeg` scalar parser (a regex now; `("A88",30.0)` was never read — it equals the default, so it went unseen). The spec tilt is used only where Config has no row; the log prints the tilt key.
+- **Launcher review and simplification (E3, E5, E6).** New `Services/LauncherConfig.cs` holds `Version` 0.1.1, `BackendUrl` (`http://127.0.0.1:8788`, the local test backend; hard-wired), `ManifestUrl` (GitHub raw `channel/stable.json`) and `ReleasesUrl`. Cut: Settings fields for backend and manifest (now read-only text; the game exe override stays), `BackendUrl`/`ManifestUrl` from settings.json, the duplicate "OPEN GAME FOLDER" button, unused model fields, three unused brushes, and help text that told players to edit settings. Sidebar shows the square brand logo tile and `BACKEND ONLINE/OFFLINE`. Art is linked from tracked project files in the csproj: `Site/assets/favicon-512.png` (51 KB) as `Assets/logo.png`, `Site/assets/brand/southern-spear-emblem-512.png`, `Site/assets/hero/hero-outback-wide-1536.jpg`, `Art/Fonts/*.ttf`; only `Assets/app.ico` stays a copy (`Build/Windows/Application.ico`). Deleted the old 1.68 MB `Assets/logo.png` copy, `emblem.png`, `hero.jpg`, `Assets/Fonts/*`. `Launcher/README.md` rewritten.
+- **Launcher 0.1.1 built, tested, viewed, published (E3, E4, E5, E6).** `dotnet build -c Release`: 0 warnings, 0 errors. Publish: `SouthernSpearLauncher.exe` 132,029,747 bytes; zip 56,870,978 bytes, sha256 `e1bc7002f91f1702c63b9f94b95fd91f9f41795ffe4848808e66530fc07aa338`. `--selftest` ALL PASS against the real manifest (launcher 0.1.1), the local test backend (healthz schema 3, account create "SelfTest", sign-in, profile, wrong code 401, sign-out revokes) and a file-URL fixture manifest (download 1,500,000 bytes, sha256 match, bad sha refused and deleted). `publish_release.py --launcher-version 0.1.1`: release `launcher-v0.1.1` created, `channel/stable.json` launcher 0.1.1 (API and raw URL verified), releases README updated to v0.1.1. Window screenshots (Windows 1280x810, viewed) in `Docs/evidence/s165/launcher/`: Play with the real manifest, Play with the fixture manifest (INSTALL v0.2.0), Servers online and backend offline, Account (created "Splash", recovery code shown once, RANK #1, stats grid), Settings (fixed backend and channel).
+- **Release script simplified (E2).** `Tools/Release/publish_release.py`: cut `--repo`, `--channel`, `--published`, `--installer-args`, `--launcher-notes` (constants now); one publish list for both release kinds; `hashlib.file_digest`; unused `base64` import removed. `--dry-run` exit 0 for a game build and a launcher build; `--game-version` without `--installer` exits 2; the real launcher publish ran the simplified script.
+- **Status and changelog:** `Build/handoff/live/FREEBUFF_STATUS.md` (Session 165 state and work log; corrected the earlier "Config as it is today" numbers 47.0 / 45.7-75.4, which came from a run with `SS_FP_GAME` unset — pack Idle hand with no hold — to the Task 25 numbers 76.3 / 83.5-112.9 mm; corrected the same sentence in the Task 24 refit state), `Build/handoff/live/CLAUDE_STATUS.md` (Session 165 entry at the top), this entry.
+
+### FILES CHANGED
+
+- `Config/DefaultGame.ini` (4 MAG58 row additions, one comment; LF)
+- `Tools/Blender/fp_reload.py`; `Tools/Blender/fp_reload_specs/MAG58.py`; committed with the same-day Task 24-25 tools `Tools/Blender/adfrc_weapon.py`, `Tools/Blender/fp24_build.py`, `Tools/Blender/fp24_check.py`, `Tools/Blender/fp25_gaps.py` (from the previous block, untracked until now)
+- `Launcher/SouthernSpear.Launcher/` (whole project: csproj 0.1.1 with linked art, `Services/LauncherConfig.cs` new, `Services/{LauncherSettings,UpdateService,BackendClient,GameInstall,SelfTest}.cs`, `Models/{ReleaseManifest,BackendModels}.cs`, `MainWindow.xaml(.cs)`, `Theme/Theme.xaml`, `App.xaml(.cs)`, `app.manifest`, `Assets/app.ico`), `Launcher/README.md`, `Launcher/.gitignore` (new; keeps the launcher `bin/` and `obj/` build output out of the repo)
+- `Tools/Release/publish_release.py`
+- `Docs/CHANGELOG.md`
+- Not committed (local only, git-ignored under `Build/`): `Build/handoff/live/FREEBUFF_STATUS.md`, `Build/handoff/live/CLAUDE_STATUS.md`, `Docs/evidence/s165/` (screenshots, renders, logs, JSON), `Build/launcher/`, `Build/fp24/`, `Build/fp25/`
+- GitHub `theantipopau/southernspear-releases`: release `launcher-v0.1.1` with `SouthernSpearLauncher-0.1.1-win-x64.zip`, `channel/stable.json` (launcher 0.1.1), `README.md` (v0.1.1, fixed backend text)
+
+### TESTING
+
+- `dotnet build Launcher/SouthernSpear.Launcher -c Release`: Build succeeded, 0 warnings, 0 errors.
+- `dotnet publish` (win-x64, self-contained, single file): exe 132,029,747 bytes; zip 56,870,978 bytes, sha256 `e1bc7002...aa338`.
+- `SouthernSpearLauncher.exe --selftest --manifest https://raw.githubusercontent.com/theantipopau/southernspear-releases/main/channel/stable.json`: `manifest channel=stable schema=1 game=(none) launcher=0.1.1`, ALL PASS.
+- `--selftest --backend http://127.0.0.1:8788` (local test backend, `SS_ENV=test`, temp SQLite): ALL PASS (account create "SelfTest", sign-in, profile rank 1, wrong code 401, sign-out).
+- `--selftest --manifest file:///C:/Users/matth/AppData/Local/Temp/ss_lchk/stable.json --expect 0.2.0 --download`: ALL PASS (download 1,500,000 bytes, sha256 match; bad sha refused).
+- Published GUI on Windows at 1280x810: all 4 pages viewed with the real manifest, the fixture manifest, the local test backend and the backend offline state (screenshots in `Docs/evidence/s165/launcher/`).
+- `python Tools/Release/publish_release.py --launcher-version 0.1.1 --launcher-zip Build/Launcher/SouthernSpearLauncher-0.1.1-win-x64.zip`: release created, manifest updated; `channel/stable.json` read back by API and raw URL: launcher 0.1.1, 56,870,978 bytes, sha256 `e1bc7002...`. `--dry-run` exit 0 for a game build and a launcher build; bad argument pair exits 2.
+- `SS_FP_GAME=config blender -b --factory-startup --python-exit-code 1 -P Tools/Blender/fp_reload.py -- MAG58 gaps`: exit 0; keys matched `MAG58_NoMag@SK_FP_Arms_Rifle_Skeleton` and `MAG58_NoMag` (tilt 74.0); palm -1.7 mm, pads +0.7/-0.4/-2.3/-0.3/+0.1 mm.
+- `SS_FP_GAME=config ... fp_reload.py -- MAG58 check`: `MAG58: 0 past the limit`, exit 0; `fp_reload.py -- MAG58 hand` with `SS_FP_GAME=config`: exit 0, renders viewed; `fp24_check.py Build/fp24`: 11 checks, 0 FAIL.
+- `python Tools/validate_project_docs.py`: exit 0 (ran before the commit).
+- NOT RUN: Unreal editor or packaged game; the MAG 58 rows in the engine; a real game installer or update; a production backend or Cloudflare deployment; the launcher on high DPI or other window sizes.
+
+### ASSETS
+
+- No new art asset in `Art/` or `Content/`, so `Docs/ASSET_REGISTER.md` is not changed. The launcher now uses the tracked brand art directly (`Site/assets/favicon-512.png`, `Site/assets/brand/southern-spear-emblem-512.png`, `Site/assets/hero/hero-outback-wide-1536.jpg`, the four OFL fonts in `Art/Fonts/`); `Assets/app.ico` is a copy of `Build/Windows/Application.ico`. Duplicate copies in `Launcher/` deleted. Release asset `SouthernSpearLauncher-0.1.1-win-x64.zip` is build output on GitHub (git-ignored).
+
+### RISKS
+
+- No new risk id. R-09 and R-106 remain open. The hard-wired backend is the local test backend (`http://127.0.0.1:8788`): it only works on a machine running `Backend/`; the production backend is still not deployed (no PostgreSQL adapter, no `wrangler.jsonc`, no Cloudflare account used). One constant in `LauncherConfig.cs` changes it.
+
+### DEFECTS FOUND
+
+- `fp_reload.py` invented a `MAG58_NoMag` -> `MAG58` fallback that the C++ does not have; removed.
+- `fp_reload.py` never parsed scalar `GripPalmTiltDeg` rows (`("A88",30.0)`); fixed.
+- `FREEBUFF_STATUS.md` earlier reported "Config as it is today" MAG58 gaps of 47.0 mm (palm) and 45.7-75.4 mm (pads) from a run with `SS_FP_GAME` unset (pack Idle hand, hold off); the Task 25 numbers are 76.3 mm and 83.5-112.9 mm. Corrected in both places.
+- The launcher carried a 1.68 MB copy of the site logo, plus copies of the emblem, hero and fonts; replaced by project links. Backend and manifest addresses were editable settings; now constants.
+
+### NEXT ACTION
+
+Build the game installer (Inno Setup) and publish the first game build with `publish_release.py` so the launcher's install/update path runs on a real build; deploy the backend (PostgreSQL adapter + Cloudflare Worker) and set `LauncherConfig.BackendUrl`; import `Build/fp24` MAG 58 and `Build/fp21` arms in Unreal and look at the left hand in first person.

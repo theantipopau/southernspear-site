@@ -16383,3 +16383,63 @@ Close the edge of Bluestone Quarry with one ground mesh that follows the rim, wi
 ### NEXT ACTION
 
 Play one full match on each of the three maps in the packaged client and fix what a tester would notice first in gunplay, grenades, revive and bot skill, starting with `Build/handoff/live/BOT_REVIEW.md` when Buffy has written it.
+
+---
+
+## Session 164 (2026-12-29): playtest faults: floating bodies, a revive you can find, one kill per soldier, and no more Lyra damage arcs
+
+The producer played Lockyer Cross and Red Gum and reported floating bodies, no revive key, bots that did not revive, Lyra's damage arcs, and a MAG 58 that did not fire. Later: finishing a downed soldier counted as a kill and threw the body into the air.
+
+### COMPLETED
+
+- **Finished bodies stay down (E5).** A body in the downed pose kept the speed of the last pose change when it went limp, and flew upward at 18 m/s. The ragdoll now starts at once with no speed. A finished soldier also gets no push from the shot.
+- **Downed bodies lie along the slope (E5, E6).** The mesh tilts to the ground under it.
+- **One kill per soldier (E5).** The kill counts when the soldier goes down, and finishing them adds nothing. It still counts if a mate later revives them.
+- **Revive is easier to find and do (E5).** "HOLD T · REVIVE" shows as soon as a downed mate is within 2.5 m, at any speed. Holding T stops the player, and no exact facing is needed. T no longer bandages the player when a downed mate is in reach.
+- **Bots revive in more cases (E5).** A bot ignores a remembered enemy who is dead, down or out of sight, and looks for casualties to 35 m instead of 20 m.
+- **One body after a round reset (E5).** The round restart gave a soldier a new body before Lyra's own respawn ran, and the first body stayed standing. The restart now waits four seconds outside Section Assault.
+- **Lyra's damage arcs are gone (E5).** Our own hit direction remains.
+- **"WEAPON SAFE · LEAVE THE BASE TO FIRE" (E5)** shows in the base zone, where firing is blocked.
+
+### FILES CHANGED
+
+- Bridge: `SSCharacter.cpp`, `SSCasualtyBodyComponent.{h,cpp}`, `SSKillFeedSubsystem.{h,cpp}`, `SSHudStateSubsystem.cpp`
+- `SSCasualtyComponent.cpp` (Casualty), `SSLocalHudState.h` (Core), `SSObjectiveAssaultDirector.cpp` (Objectives), `SSPlayerHudWidget.cpp` (UI)
+- New checks: `Tools/Unreal/pie_downed_play_check.py`, `Tools/Unreal/pie_second_respawn_check.py`; `Tools/Unreal/pie_revive_check.py` stops when there is no body
+- `Tools/Installer/` (written by the second agent, reviewed here): Inno Setup script, build command, tester notes, file list test
+- `Docs/evidence/s164/`
+
+### TESTING
+
+- `Build.bat SouthernSpearEditor Win64 Development`: `Result: Succeeded` (E3).
+- `validate_architecture.py`, `check_unity_names.py`, `test_architecture_guard.py`: exit 0.
+- Automation suite: exit 0, 135 passed, 0 failed (E4).
+- `pie_downed_play_check.py` on Red Gum: exit 0, six checks. Highest bone of a finished body 48.9 cm, falling to 14.4 cm; before the fix 401, 667, 944 cm and rising (E5).
+- `pie_second_respawn_check.py mag58`: exit 0 over two real round resets; the MAG 58 fired with the real mouse button before and after (E5).
+- `pie_revive_check.py`: exit 0 on Red Gum. Revived to 25 health by a teammate and 50 by a medic, an enemy could not be revived, the 45 second clock killed (E5). Two earlier runs were void: the shell rewrote the map path and the check played an empty map, once with exit 0. It now stops with an error when there is no player body.
+- Slope of 17 degrees: pelvis 2 cm, head 34 cm, feet 9 cm above the ground (E5), picture reviewed (E6, `Build/play1`, local).
+- Damage arcs: Lyra's effect spawned by hand was there in the same frame and gone a second later; none after a hit (E5).
+- `package_client.cmd`: `BUILD SUCCESSFUL`, exit 0. Packaged client on Red Gum with 12 bots, 2,400 frames, 1920 x 1080, High: exit 0, no crash, bodies went limp in the fight (E5). Mean frame 16.9 ms with ray-traced shadows off (16.3 ms in Session 163) and 19.1 ms with them on.
+- `python Tools/Installer/test_filelist.py`: PASS, 151 files, 8032.4 MB, on the earlier package.
+- NOT RUN: the installer build (Inno Setup is not installed), a second player over a network, the MAG 58 on Lockyer Cross, Dry River and Saltbush.
+
+### ASSETS
+
+- None added or changed.
+
+### RISKS
+
+- No new risk id. R-09 and R-106 remain open: nothing here was tried with a separate client.
+
+### DEFECTS FOUND
+
+- Finished bodies flew upward. Found by the producer, reproduced by the new check. Fixed.
+- A second body was left standing after a round reset. Found from the producer's log and reproduced. Fixed.
+- **The MAG 58 fault is not fully explained.** It fired in every case tried. The producer's log shows firing blocked in the base for five seconds with nothing on screen to say so. The note now says it. Open until the producer tries it again.
+- Ray-traced shadows were on in the packaged game's saved settings and cost about 2.2 ms on Red Gum. Found by comparing frame times. Left as the player set it.
+- Game thread time on Red Gum is 8.9 ms against 6.2 ms in Session 163, with the same number of ticking objects. It does not limit the frame. Cause not known. Open.
+- The MAG 58 has no box in first person, the left hand looks wrong, and its texture is dark. Found by the producer. Open: Task 24 for the second agent.
+
+### NEXT ACTION
+
+Import the MAG 58 box, left hand pose and new first-person arms when Task 24 is delivered, and look at them in first person on Red Gum.

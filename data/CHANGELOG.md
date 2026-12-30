@@ -16758,3 +16758,50 @@ The producer asked to continue the ranked backend follow-up list with item 4: a 
 ### NEXT ACTION
 
 Build follow-up item 6: run a restore drill on the D1 database (Cloudflare Time Travel or an export/import into a scratch database or local D1) and record the Workers Free / D1 Free usage figures from the Cloudflare dashboard; then item 7 (producer rate ceilings and match-length bounds, R-115), item 8 (game-side account UI), item 9 (store de-dupe) and item 10 (EOS/Steam).
+
+## Session 171 (2026-12-30): D1 restore drill passed (remote export -> fresh local D1 and scratch remote D1, counts/schema/triggers match); Workers Free / D1 Free usage figures recorded
+
+The producer asked to continue the ranked backend follow-up list with item 6: run a restore drill on the D1 database and record the Workers Free / D1 Free usage figures from the Cloudflare dashboard. Buffy captured the production baseline (19 user tables, 64 rows, 30 schema objects, schema 5, 0 foreign-key violations), read the Time Travel bookmark, exported the database with `wrangler d1 export --remote`, restored it into a fresh local D1 and a scratch remote D1, verified both and deleted the scratch database, then read the usage figures from Cloudflare's analytics API with the Wrangler login. Operational verification only: no schema, code, config, deploy or production-data change.
+
+### COMPLETED
+
+- **Production baseline and Time Travel (E5; `Docs/evidence/s171/restore-drill.txt`).** Schema 5, 19 user tables (plus D1's internal `_cf_KV`), 3 indexes, 8 triggers, 64 rows (accounts 8, admin_audit 12, d1_migrations 3, enrolment_tokens 3, identities 8, leases 3, match_participants 2, rank_ledger 2, rate_limits 4, result_batches 1, schema_meta 1, server_credentials 6, servers 3, sessions 6, stats 2), `PRAGMA foreign_key_check` 0 rows. Remote D1 refuses `PRAGMA integrity_check` (`not authorized: SQLITE_AUTH`). `wrangler d1 time-travel info southern-spear-authority --json` returned bookmark `00000007-00000000-00005151-a02ac81e0052b530751694d1129c5e2c`; an in-place Time Travel restore was not run (it would change the live database and needs the producer's approval).
+- **Export (E5).** `npx wrangler d1 export southern-spear-authority --remote --skip-confirmation` exit 0 in 5 s: 23,634 bytes, 282 lines, SHA-256 `335dbbc92b20ceba06dc334bd582092a039db0263c68d59bef1b19e1e861f4c1`; 19 `CREATE TABLE`, 3 `CREATE INDEX`, 8 `CREATE TRIGGER`, 71 `INSERT` lines; `_cf_KV` absent, `d1_migrations` present. The dump stays in git-ignored `Build/s171/`; its data and the one-hour pre-signed download URL Wrangler prints are not quoted in evidence.
+- **Local restore (E5).** Fresh `Build/s171/d1-restore-local`; `wrangler d1 execute ... --local --persist-to ... --file ...` exit 0 in 2 s (99 commands). Restored SQLite file: `PRAGMA integrity_check` ok, `PRAGMA foreign_key_check` 0 rows, `schema_meta` 5, objects 30/30 equal to production, counts 19/19 MATCH (64 rows). `UPDATE`/`DELETE` on `rank_ledger` refused with `rank_ledger is append-only`; ledger rows stayed 2. `wrangler dev --local` on 127.0.0.1:8796 over the restored D1 passed 4/4 smoke checks (`/healthz` 200 schema 5 / found 5; `/v1/servers` 200 with 0 live servers - the 3 restored servers are revoked; public profile of a restored account 200 "Smoke Test" rank 2 xp 0; wrong recovery code 401 `unauthorised`) and the local `rate_limits` table went from 4 to 6 rows; the dev server was stopped (`Docs/evidence/s171/local-restored-smoke.txt`).
+- **Scratch remote restore (E5).** `wrangler d1 create southern-spear-restore-drill --location oc` (id `27c8539b-041c-44d6-b1ad-f3810737ab41`, 2 s; the binding prompt was answered no and `wrangler.jsonc` stayed unchanged), then `wrangler d1 execute southern-spear-restore-drill --remote --file ...` exit 0 in 4 s (99 queries, 96 rows read, 232 rows written, bookmark `00000000-0000000c-00005151-177439612896debbb7deead5a9a000bb`). Counts 19/19 MATCH, objects 30/30, `schema_meta` 5, `foreign_key_check` 0 rows, ledger `UPDATE`/`DELETE` refused `rank_ledger is append-only: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)`; `PRAGMA integrity_check` refused on remote D1 as on production. `wrangler d1 delete southern-spear-restore-drill -y` exit 0 in 3 s; `wrangler d1 list` showed only `southern-spear-authority`. Production re-counted after the drill: 19/19 MATCH, 64 rows.
+- **Usage figures from Cloudflare's analytics API, the data behind the dashboard (E5; `Docs/evidence/s171/usage-figures.txt`).** Read-only GraphQL (`workersInvocationsAdaptive`, `d1AnalyticsAdaptiveGroups`, `d1StorageAdaptiveGroups`) with the operator's Wrangler OAuth login; no browser was opened. Today 2026-12-30 UTC before the drill: our Worker script `southern-spear-authority` 83 requests, 0 errors, 0 subrequests, 205,451 us CPU (~2.5 ms per request), 4.831 s wall time; the shared account's 5 scripts 213 requests (iptv-4u 102, southern-spear-authority 83, nbncompare-worker 26, rigmateau 1, brightbound-api 1). Our D1 database: 182 read queries, 145 write queries, 592 rows read, 323 rows written, 133,729 response bytes; `wrangler d1 info` 205 kB, 19 tables, same 24 h counts. Yesterday 2026-12-29: no rows for our script or database (both created 2026-12-30T03:42Z). Against the ceilings recorded in ADR-049/ADR-057 (Workers Free 100,000 requests/day and 10 ms CPU/request; D1 Free 500 MB and 100,000 rows written/day; not re-read this session): 0.08 % of requests, 0.32 % of rows written, 0.04 % of storage. After the drill (05:18 UTC): our D1 readQueries 197, rowsRead 1009 (the +15 queries / +417 rows are the drill's verification reads); Workers unchanged at 83 requests; the scratch database's 232 rows written did not appear in the account graph captured 1 minute after its deletion.
+- **Documentation.** `Backend/README.md` (backup/restore/usage section, Known limits, test-double scope), `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` (status, section 1, section 8 backups and sizing, 13.9 items 7 and 9 evidence pointers), `Docs/CURRENT_STATE.md` (accounts row, R-113/R-114 paragraph), `Docs/evidence/s171/` (README, usage-figures.txt, restore-drill.txt, local-restored-smoke.txt), this entry. No ADR: no design change.
+
+### FILES CHANGED
+
+- `Backend/README.md`, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md`, `Docs/CURRENT_STATE.md`, `Docs/CHANGELOG.md`
+- `Docs/evidence/s171/README.md`, `Docs/evidence/s171/usage-figures.txt`, `Docs/evidence/s171/restore-drill.txt`, `Docs/evidence/s171/local-restored-smoke.txt`
+- Local only (git-ignored `Build/s171/`): scripts `d1_query.mjs`, `cmpcounts.mjs`, `local_check.mjs`, `local_smoke.mjs`, `cf_usage.mjs`, `cf_probe.mjs`; snapshots; the export dump; the restored local D1; logs.
+- No code, schema, `Backend/wrangler.jsonc` or asset change.
+
+### TESTING
+
+- Restore drill: export 5 s; local import 2 s; local checks 19/19 counts, 30/30 objects, integrity ok, foreign keys 0, trigger refused; local workerd smoke 4/4 PASS (`Docs/evidence/s171/local-restored-smoke.txt`); scratch create 2 s, import 4 s, verify 19/19 + 30/30, trigger refused, delete 3 s; production counts unchanged (19/19).
+- Usage: analytics snapshots before/after and `wrangler d1 info` before/after agree for the 24 h window (`Docs/evidence/s171/usage-figures.txt`).
+- `python Tools/validate_project_docs.py`: PASS.
+- `git diff --check`: clean.
+- NOT RUN: in-place Time Travel restore; `PRAGMA integrity_check` on remote D1 (refused by Cloudflare; passed on the restored local SQLite file); a revocation drill; monitoring; vendor plan limit pages (web access unavailable); the account plan read; producer rate ceilings and match-length bounds (item 7, R-115); any packaged game server or game client (ranked play NOT RUN); follow-up items 7-10.
+
+### ASSETS
+
+- None. No Unreal asset, config, Content or Art file changed; no Unreal editor was opened. New files are Markdown, text evidence and local git-ignored scripts only.
+
+### RISKS
+
+- No new risk id. R-113/R-114 stay OPEN: one restore drill passed and one day of usage figures is recorded, but there is still no monitoring, no on-call rota, no revocation drill, no re-read of vendor limits and no read of the account plan; the figures are smoke-scale and one day only. `PRAGMA integrity_check` cannot run on remote D1, so remote restores are checked by counts, schema objects and `PRAGMA foreign_key_check`. An in-place Time Travel restore has not been tried and needs a decision on who runs it. R-115 stays open (local test ceilings; match-length bounds unset).
+
+### DEFECTS FOUND
+
+- D1 rejects a 19-way `UNION ALL` count query with `too many terms in compound SELECT: SQLITE_ERROR [code: 7500]`; the drill counted each table with its own query.
+- Remote D1 refuses `PRAGMA integrity_check` with `not authorized: SQLITE_AUTH` (production and scratch); the restored local SQLite file answered ok.
+- The export log prints a pre-signed R2 download URL valid for one hour: not copied into any tracked file.
+- Unchanged known gaps: no producer numbers, no account admin command, no game-side client use, no revocation drill, monitoring or on-call, EOS/Steam not implemented.
+
+### NEXT ACTION
+
+Build follow-up item 7: producer rate ceilings and match-length bounds (R-115) - get the producer's per-account XP ceiling per hour and per day, per-server batch rate and match-length bounds (or confirmation of the local test values), record them in `Backend/wrangler.jsonc` and the docs, and keep the fail-closed `not_configured` refusal until they are set; then item 8 (game-side account UI), item 9 (store de-dupe) and item 10 (EOS/Steam).

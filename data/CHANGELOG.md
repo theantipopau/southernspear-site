@@ -16805,3 +16805,49 @@ The producer asked to continue the ranked backend follow-up list with item 6: ru
 ### NEXT ACTION
 
 Build follow-up item 7: producer rate ceilings and match-length bounds (R-115) - get the producer's per-account XP ceiling per hour and per day, per-server batch rate and match-length bounds (or confirmation of the local test values), record them in `Backend/wrangler.jsonc` and the docs, and keep the fail-closed `not_configured` refusal until they are set; then item 8 (game-side account UI), item 9 (store de-dupe) and item 10 (EOS/Steam).
+
+## Session 172 (2026-12-30): R-115 producer ceilings confirmed (50000 XP/account/hour, 100000 XP/account/day, 500 batches/server/hour); match-length bounds stay off until measured; fail-closed refusal kept
+
+The producer asked to continue the ranked backend follow-up list with item 7: get the producer's rate ceilings and match-length bounds (R-115), or confirm the local test values, record them in `Backend/wrangler.jsonc` and the docs, and keep the fail-closed `not_configured` refusal until they are set. Buffy asked the producer two questions; the producer confirmed the local test ceilings as the production values and kept the match-length bounds at 0 (off) until a real match is measured. Recorded in ADR-060, `Backend/wrangler.jsonc` (comments only; values unchanged), `Backend/README.md`, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md`, `Docs/PROJECT_AUDIT.md` (R-115 status), `Docs/CURRENT_STATE.md`, `Docs/evidence/s172/` and this entry. No code, schema, value or deploy change: the deployed Worker already carries these values from Session 169.
+
+### COMPLETED
+
+- **Producer decision recorded (E8 for the decision; ADR-060; `Docs/evidence/s172/producer-decision.txt`).** Asked in the Session 172 chat: (1) rate ceilings - "Confirm the local test values": `SS_RATE_ACCOUNT_XP_HOUR=50000`, `SS_RATE_ACCOUNT_XP_DAY=100000`, `SS_RATE_SERVER_BATCHES_HOUR=500`; (2) match-length bounds - "Keep off (0/0) until measured": `SS_MIN_MATCH_SECONDS=0`, `SS_MAX_MATCH_SECONDS=0`. Scale given to the producer: a maxed batch is 2,425 XP, so the ceilings allow about 20 maxed batches per account per hour and 41 per day (top of the ladder, 371,414 XP, in about 4 days); a strong real match is about 925 XP.
+- **Configuration (`Backend/wrangler.jsonc`; E1).** Values unchanged (50000 / 100000 / 500; 0 / 0); the comments now record the producer confirmation (2026-12-30, Session 172, ADR-060), that an unset or non-positive ceiling fails closed with `503 not_configured`, and that the match bounds are 0 until a real match is timed. No redeploy: the deployed Worker carries these values from Session 169 (`Docs/evidence/s169/README.md`).
+- **Fail-closed refusal kept (E4).** `Backend/src/app.ts` is unchanged: all three ceilings must be positive, otherwise every ranked result is refused `503 not_configured`; a result over a ceiling is `429 rate_limited`. `cd Backend && npm test`: 114 tests, 114 pass, 0 fail, including "HTTP (memory)" and "HTTP (sqlite): rate ceilings fail closed and enforce account and server limits" and the Worker invalid-setting test (`Docs/evidence/s172/backend-tests.txt`).
+- **Docs and decision record.** New ADR-060 (index row; ADR-058 decision 6 marked amended by ADR-060); `Backend/README.md` (header, `wrangler.jsonc` row, deploy step 5, Configuration, Known limits); `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` (status, Last updated, section 1, section 13 intro, 13.8 rule 11, 13.9 item 11); `Docs/PROJECT_AUDIT.md` R-115 status (MITIGATED, OPEN until a real match sets the match-length bounds); `Docs/CURRENT_STATE.md` (accounts row, R-113/R-114 paragraph); `Docs/evidence/s172/` (`README.md`, `producer-decision.txt`, `backend-tests.txt`, `live-worker-vars.txt`); this entry.
+- **Read-only live check (E5 for health only; `Docs/evidence/s172/live-worker-vars.txt`).** `GET /healthz` on the deployed Worker: HTTP 200, `schema: 5`, `found_schema: 5`, backend `local test backend`. The Workers script settings API refused the local analytics OAuth token (HTTP 401), so the live `SS_*` vars were not re-read; the values are cited from the Session 169 deploy record.
+
+### FILES CHANGED
+
+- `Backend/wrangler.jsonc`, `Backend/README.md`
+- `Docs/DECISION_LOG.md`, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md`, `Docs/PROJECT_AUDIT.md`, `Docs/CURRENT_STATE.md`, `Docs/CHANGELOG.md`
+- `Docs/evidence/s172/README.md`, `Docs/evidence/s172/producer-decision.txt`, `Docs/evidence/s172/backend-tests.txt`, `Docs/evidence/s172/live-worker-vars.txt`
+- Local only (git-ignored `Build/s172/`): `read_live_vars.mjs`, `live-worker-vars.txt`, `changelog_entry.md`.
+- No code, schema, deployed value or asset change.
+
+### TESTING
+
+- `cd Backend && npm test`: 114 tests, 114 pass, 0 fail (exit 0); the rate-ceiling fail-closed and enforcement test passes on memory and SQLite and the Worker invalid-setting test passes (`Docs/evidence/s172/backend-tests.txt`).
+- `python Tools/validate_project_docs.py`: PASS (5 notes, exit 0).
+- `git diff --check`: clean (exit 0).
+- Live `GET /healthz`: HTTP 200 schema 5 / found 5. Live Worker settings read: HTTP 401 (token refused). NOT RUN: `wrangler deploy` (no value changed); a live `rate_limited` response (no game server; ranked play NOT RUN); any packaged game server or game client.
+- NOT RUN: a match-length plausibility test on a real match (bounds off by producer decision); follow-up items 8-10.
+
+### ASSETS
+
+- None. No Unreal asset, config, Content or Art file changed; no Unreal editor was opened.
+
+### RISKS
+
+- No new risk id. R-115 is **MITIGATED** from Session 172 (the producer-confirmed ceilings are enforced on ranked results and the fail-closed `not_configured` refusal is kept) but stays **OPEN** until a real match sets the match-length bounds: the bounds are 0/0 (off) so `implausible` is unused, the API carries a match-duration bound only (no round-count bound), the confirmed ceilings are the former test values and generous against honest play (about 20 maxed batches an hour and 41 a day per account), and ranked play is NOT RUN. R-113/R-114 unchanged.
+
+### DEFECTS FOUND
+
+- The Cloudflare Workers script settings API refused the local Wrangler analytics OAuth token (HTTP 401 `Authentication error`), so the deployed `SS_*` variables could not be re-read this session; no value changed, so there is no configuration impact. Recorded as a limit of the live check.
+- Design/doc gap, not changed: `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` section 5 item 6 names match duration and round count as plausibility bounds, but the v1 `Bounds` type in section 13.3 and the API carry match duration only; no round-count bound exists. Recorded in `Backend/README.md` Known limits.
+- Unchanged known gaps: no account admin command, no game-side client use, no revocation drill, monitoring or on-call, EOS/Steam not implemented.
+
+### NEXT ACTION
+
+Build follow-up item 8: the game-side account UI - surface the account flow against the existing account API in the game (create an account with a recovery code, sign in, service record/rank, export, delete; playing never blocks on a login), per the screen rules in `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` section 3.1; then item 9 (store de-dupe), item 10 (EOS/Steam), and set the R-115 match-length bounds once a real match has been timed.

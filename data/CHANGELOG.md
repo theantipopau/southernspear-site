@@ -17100,3 +17100,53 @@ The producer asked: "Add an admin command to delete a throwaway test account and
 ### NEXT ACTION
 
 Publish the first real build and update it with the launcher: the producer creates an R2 API token (Account ID, Access Key ID, Secret Access Key with R2 read/write on `southern-spear-builds`) and sets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` in the shell only; run `python Tools/Release/publish_build.py --version <v> --notes-file <file>` (348 objects, 8.22 GB, then `channel/closed-alpha.json`); grant a real tester (`node Backend/src/admin.ts --d1 tester grant <account-id> --by <name>`); run the launcher signed in on Windows to install, Verify, delete a file, Repair and capture real-build screenshots (E5/E6 in a new evidence folder); purge the throwaway test accounts afterwards with `node Backend/src/admin.ts --d1 account delete <account-id> --by <name>`; then publish a second build with `--base-manifest` for the diff report and decide on step 2 chunking. Follow with item 9 (store de-dupe), item 10 (EOS/Steam) and R-137 (account flows in PIE).
+## Session 178 (2026-12-31): bot rescue cadence, unstick timing and approach lanes; colour-safe hit marker, KIA card, objective markers and class selection (UI review F13)
+
+The producer asked to work through the in-game improvements from the 30 December list, with the changes documented.
+
+### COMPLETED
+
+- **Bot rescue cadence (E2).** `USSCasualtyBodyComponent::UpdateBotRescue` (bridge) now looks for a downed mate every 0.25 s, four times a second (was 0.5 s; `BOT_REVIEW.md` item 2). The "no way through" stall limit rises from 6 to 12 consecutive waits so the rule still takes about 3 s; the 35 m rescue range from Session 164 is unchanged.
+- **Bot unstick timing (E2).** `FSSBotStuckWatch` (Objectives) steps a stuck bot aside after 3 s (was 5), jumps after 8 s (was 11) and sets it down on clear ground after 14 s (was 19; `BOT_REVIEW.md` item 4). The `SouthernSpear.Objectives.Bots.StuckWatch` test samples move with it: 2 s none, 4 s sidestep, 9 s jump, 15 s place; the 5 s gap rule is unchanged.
+- **Wider bot approach lanes (E2).** `ASSObjectiveAssaultDirector::SteerIdleBots` puts the side waypoint 25-60 m off the straight line (was 15-45 m) and accepts a route up to 1.6 x the direct path (was 1.45 x; `BOT_REVIEW.md` item 3). The 35-65 % along-route range and the 150 cm height limit are unchanged.
+- **Hit marker by shape, not colour alone (F13; E2, E4).** `SSHitFeedback.h` adds `MarkerScale(EMarker)` (body 1, head 1.4, kill 1.4, none 0) and `MarkerHasStar(EMarker)` (kill only), with six new checks in `SSHitFeedbackRuleChecks.h` (51 -> 57 checks). `USSCrosshairWidget` uses both and draws four cardinal ticks on a kill: an eight-point star joins the four diagonals, so a head hit and a kill differ by shape as well as colour.
+- **KIA card killer tag (F13; E2).** The killer name on the death card goes through the kill feed's `TaggedName`, so a killer on the other side reads `MAF  <NAME>` as the kill feed does; the side colour stays.
+- **Objective ownership without colour (F13; E2).** Objective chips (`USSObjectiveStatusWidget`), minimap markers (`USSMinimapWidget`) and compass markers (`USSCompassWidget`) now follow one rule: the active objective is gold (as before); an objective held by the viewer's side is a solid fill with a dark letter; one held by the other side is a dark fill with a bright letter (and a coloured chip outline); an unowned one is dark with a dim letter. Before, inactive ownership was shown by hue only. Compass markers are no longer dimmed to 0.7 when inactive, so the opposing bright letter keeps full strength, and the opposing dark fill is the same 0.9 on chips, minimap and compass.
+- **Class selection in words (F13; E2).** `USSClassSelectWidget`: the chosen class card shows `SELECTED` beside its name on the same line (no extra row height; the edge colour and opacity stay), and the chosen variant button label appends `· SELECTED` beside the existing opacity cue.
+- **Left alone on purpose:** the uncommitted `ss.BotAim` default-on edit in the working tree (another worker's files `SSBotAimSubsystem.*` and `Docs/LYRA_ADOPTION.md`) was not touched, staged or committed; `BOT_REVIEW.md` items 5-10 (first-sight delay, bursts, reload, drop far targets, bot grenades, cover), UI findings F10 and F11, and every FSR/FG and performance item were not done (see NOT RUN).
+
+### FILES CHANGED
+
+- Core: `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Public/SSHitFeedback.h`, `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Private/Tests/SSHitFeedbackRuleChecks.h`.
+- Bridge: `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSCasualtyBodyComponent.cpp`.
+- Objectives: `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Public/SSBotStuckWatch.h`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/Tests/SSBotStuckWatchTests.cpp`.
+- Objectives UI: `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSObjectiveStatusWidget.cpp`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSMinimapWidget.cpp`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSCompassWidget.cpp`.
+- UI: `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSCrosshairWidget.h`, `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSClassSelectWidget.h`, `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSCrosshairWidget.cpp`, `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSKillFeedWidget.cpp`, `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSClassSelectWidget.cpp`.
+- Docs: `Docs/CHANGELOG.md`, `Docs/evidence/s178/README.md`, `Docs/evidence/s178/hit-feedback-rules.txt`, `Docs/evidence/s178/guards.txt`, `Docs/evidence/s178/build.txt`, `Docs/evidence/s178/automation-tests.txt`, `Docs/evidence/s178/validate-project-docs.txt`. Corrected in the same session: `Docs/CURRENT_STATE.md` (editor build, full suite, 57 rules checks, hit-feedback and AI rows) and `Docs/COMBAT_FEEL_REVIEW.md` (57 checks, `Updated` line).
+- Git-ignored: `Build/s178/plan.md`, `Build/s178/append_changelog.py`, `Build/s178/entry.md`, `Build/build_editor.log`, `Build/automation_suite.log`.
+
+### TESTING
+
+- `python Tools/UI/check_hit_feedback_rules.py` -> 57 checks, 0 failure(s), exit 0 (was 51; 6 new checks; `Docs/evidence/s178/hit-feedback-rules.txt`).
+- `python Tools/validate_architecture.py`, `python Tools/check_unity_names.py`, `python Tools/test_architecture_guard.py` -> exit 0 each (`Docs/evidence/s178/guards.txt`).
+- `cmd //c "Tools\Validation\build_editor.cmd"` -> `Result: Succeeded`, exit 0 (E3; 12.23 s incremental rebuild after a full 73.32 s build; `Docs/evidence/s178/build.txt`).
+- `cmd //c "Tools\Validation\run_automation_suite.cmd"` -> exit 0; 141 of 141 `Result={Success}`, 0 fail (E4; both touched tests pass: `SouthernSpear.Objectives.Bots.StuckWatch`, `SouthernSpear.Core.HitFeedback.Rules`; `Docs/evidence/s178/automation-tests.txt`).
+- `python Tools/validate_project_docs.py` -> PASS, exit 0 (`Docs/evidence/s178/validate-project-docs.txt`); `git diff --check` clean.
+- Register counts: `CHANGELOG.md` 17102 lines / 186 `## Session` entries before; 17152 lines / 187 entries after.
+- **NOT RUN:** no PIE, editor-play or packaged-client run; none of the HUD changes were seen on screen (E6 not reached), and the new bot timings were not observed in a live match (E5 not reached; the numbers are the source constants and the unit test only). No FSR / frame-generation packaged test, no performance trace, no full match, no F10/F11 layout change.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. Bot rescue scans four times a second instead of twice (idle bots only); the stall limit keeps the no-way-through rule at about 3 s. The wider lanes stay capped at 1.6 x the direct path. HUD changes are E2/E3/E4 only and not visually reviewed; the class-select `SELECTED` text sits on the existing name line, so no row height was added.
+
+### DEFECTS FOUND
+
+- Reading the rescue code found the stall limit was tied to the old 0.5 s interval: halving the interval alone would have cut the "no way through" timeout from about 3 s to about 1.75 s. The limit was raised from 6 to 12 in the same change. No defect in existing code was found by the tests. Documentation drift found in review: `Docs/CURRENT_STATE.md` and `Docs/COMBAT_FEEL_REVIEW.md` still gave 51 rules checks; both now say 57 and record the Session 178 state.
+
+### NEXT ACTION
+
+Look at the changed HUD cues in PIE or a packaged client on Red Gum (kill star vs head marker, opposing KIA killer tag, inactive objective chips, minimap and compass markers, class-select SELECTED labels) and time the new bot rescue and unstick cadence in one full bot match; record what needs fixing.

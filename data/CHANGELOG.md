@@ -17150,3 +17150,54 @@ The producer asked to work through the in-game improvements from the 30 December
 ### NEXT ACTION
 
 Look at the changed HUD cues in PIE or a packaged client on Red Gum (kill star vs head marker, opposing KIA killer tag, inactive objective chips, minimap and compass markers, class-select SELECTED labels) and time the new bot rescue and unstick cadence in one full bot match; record what needs fixing.
+## Session 179 (2026-12-31): PIE look at the Session 178 HUD cues and bot cadence on Red Gum (observation; two HUD defects found)
+
+The producer asked to run PIE or a packaged client on Red Gum to look at the new HUD cues (kill star vs head marker, MAF killer tag on the KIA card, objective markers on chips, minimap and compass, SELECTED labels) and time the new bot rescue and unstick cadence in one match, capture evidence and report anything that looks wrong.
+
+### COMPLETED
+
+- **HUD cues seen in PIE on `L_RedGum_01` (E6).** Editor MCP run, God on: class select shows `SELECTED` on the chosen card's name line and `· SELECTED` on the chosen Machine Gunner variant only (F89, then MAG 58, then F89 again); objective chips show opposing-held A (dark fill, bright letter, footer `FRIENDLY 0 — 1 OPPOSING`), friendly-held A after the player capped it (blue fill, dark letter, banner `OBJECTIVE A SECURED / NEXT: B HOMESTEAD`), active B gold and unowned C grey; the KIA card of a real death (round 4, t=1185.97, killer Bobby, SVD, left leg) shows `MAF  BOBBY` in clay with the kill feed row `MAF Bobby SVD Dingo 2-1`; hit markers show white diagonal ticks for the body, 1.4x longer brass ticks without a star for the head, and clay ticks with four cardinal ticks plus `HEADSHOT / BOBBY` for a kill (`Docs/evidence/s179/pie-hud-cues.txt`, `result.json`; pictures local).
+- **Defect found, not fixed: hit markers do not show for real hits (pre-existing since Session 104).** `SSCharacter.cpp` L734 (GameplayCue handler) runs `Cast<APawn>(Parameters.Instigator.Get())` before it sets `LastDealtTime` / `LastDealtRegion`; that Instigator is empty for the damage cue (the effect context instigator is the shooter's PlayerState, `EffectCauser` is the shooter pawn). Committed proof: `result.json` `markers.kill` (real kill entry lk=true t=1120.37, watch dealt 1120.66 = the DebugDealt call) and `kia.real.watch` (t=1185.97, dealt still 1120.66); body, head and kill markers were therefore captured with `ss.HUD.DebugDealt` (synthetic dealt cue, flagged in the JSON). Fix idea: use `Parameters.EffectCauser` or the effect context instigator's PlayerState, compared with the local player's pawn.
+- **Defect found, not fixed: minimap and compass pinned markers overlap.** At Team One deployment (t=121.01) all objectives are beyond the minimap half-width (60 m): the minimap draws A top-left and C top-right with the active B under C (the compass there shows B `135m` with C beside it). At objective A (t=330.22) the compass shows only `C  125m` - that is B's distance (B 125 m from the pawn; the A-to-B centre distance is 121 m, C is ~220 m away): B's chip is drawn under C's. C also covers the minimap `E` label. `SSMinimapWidget::NativeTick` and `SSCompassWidget` clamp off-range markers to the same edge point and draw in index order. Fix idea: draw the active marker last or stack markers pinned to the same point.
+- **Bot rescue timed; one-match set in run 4 (E5).** Sampler (Slate post-tick) plus the new log lines: down to pause 0.14-0.32 s (one 0.25 s scan tick); pause to mate standing 7.19 s in run 4 (medic: 5 s stabilisation, 50 hp, 5.2 m walk), 10.06 s in run 3 (non-medic: 8 s, 25 hp, 5.2 m) and 8.50 s in run 5 (medic, 12.37 m: about 3.5 s walk + 5 s); helper resumes 0.15 s after the mate is up; 25 s timeout measured 25.03 s in run 4 (natural 25.01-25.18 s, five cases); stall give-up `waits=13` at 3.95 s from pause in run 4 (helper hold 0.92 s after the pause; repeats 3.96-3.97 s; natural 3.87-6.53 s); a hit on the helper ended a rescue after 1.54 s. Natural bot-to-bot spans in the same log (spans only, no sampler): 6.75-14.63 s long, 0.30-5.49 s short. Details in `Docs/evidence/s179/bot-cadence.txt`; raw `cadence_run3.json`, `cadence_run4.json`, `cadence_result.json`; log lines in `pie-timing-log.txt`.
+- **Bot unstick timed (E5).** A moving, steered bot pinned on its spot: sidestep at 4.05-4.26 s still, jump at 8.17-8.53 s, place at 14.23-14.91 s (run 4 in the one-match set: 4.26 / 8.53 / 14.91 s; three clean runs in runs 2, 4 and 5; steer passes 2.01-2.15 s apart, thresholds 3 / 8 / 14 s checked per pass: the first pass at or after the threshold). Place set the bot down on clear ground 271-460 cm away (log `was wedged ...; set down ...`); sampler saw the jump and the release at the same world times. New log line `Bot ... unstick <step> after X s still (t=...)` matches the sampler in every run.
+- **Observation logging only (E2).** `FSSBotStuckWatch::StillSeconds` const accessor, one `UE_LOG` per unstick step in `SSObjectiveAssaultDirector::UnstickBot`, and `SSRescue start / stall give-up / end` lines in `SSCasualtyBodyComponent::UpdateBotRescue` / `EndBotRescue`. No threshold, condition or behaviour change.
+- **PIE drivers (new).** `Tools/Unreal/pie_hud_cues_s179.py` (class select, HUD, markers, KIA) and `Tools/Unreal/pie_bot_cadence_s179.py` (rescue trials, stall, pin), with the in-editor samplers `Tools/Unreal/ss_s179_watch.py` and `Tools/Unreal/ss_s179_cadence.py` (the drivers load them from `Tools/Unreal`). `aim_at` was fixed to define `w` / `pc` inside the wrapped function (it raised a silent NameError, which is why real shots missed in the first marker attempt) and now accepts the capsule centre as an aim point. Editor globals cleaned after every PIE; no map or content saved.
+- **Left alone on purpose:** the two HUD defects above (observation session, report only); the uncommitted files of other workers (`SSBotAimSubsystem.*`, `Docs/LYRA_ADOPTION.md`, four weapon audio `.uasset`, `Tools/Media/showcase/make_shots.py`, `Tools/Unreal/inventory_map_assets.py`, `.agents/`, `.claude/skills/*`) were not touched or staged. The editor build includes the working tree's `ss.BotAim` default-on change.
+
+### FILES CHANGED
+
+- Objectives: `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Public/SSBotStuckWatch.h`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectives/Private/SSObjectiveAssaultDirector.cpp`.
+- Bridge: `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSCasualtyBodyComponent.cpp`.
+- Tools: `Tools/Unreal/pie_hud_cues_s179.py`, `Tools/Unreal/pie_bot_cadence_s179.py`, `Tools/Unreal/ss_s179_watch.py`, `Tools/Unreal/ss_s179_cadence.py`.
+- Docs: `Docs/CHANGELOG.md`, `Docs/evidence/s179/README.md`, `Docs/evidence/s179/pie-hud-cues.txt`, `Docs/evidence/s179/bot-cadence.txt`, `Docs/evidence/s179/pie-timing-log.txt`, `Docs/evidence/s179/checks.txt`, `Docs/evidence/s179/result.json`, `Docs/evidence/s179/cadence_run3.json`, `Docs/evidence/s179/cadence_run4.json`, `Docs/evidence/s179/cadence_result.json`.
+- Git-ignored: `Docs/evidence/s179/*.png|jpg` (local pictures), `Build/s179/*` (drivers' scratch, logs), `Saved/Logs/SS_s179_editor.log`.
+
+### TESTING
+
+- `cmd //c "Tools\Validation\build_editor.cmd"` -> `Result: Succeeded`, exit 0, 37.84 s (`Build/s179/build.log`; E3).
+- `cmd //c "Tools\Validation\run_automation_suite.cmd"` -> exit 0; 141 of 141 `Result={Success}`, 0 fail (`Build/s179/suite.log`; E4).
+- `python Tools/validate_architecture.py`, `python Tools/check_unity_names.py`, `python Tools/test_architecture_guard.py` -> exit 0 each (`Docs/evidence/s179/checks.txt`).
+- `python Tools/UI/check_hit_feedback_rules.py` -> 57 checks, 0 failure(s), exit 0.
+- `python Tools/validate_project_docs.py` -> PASS, exit 0; `git diff --check` clean; `python -m py_compile` on the two drivers and two samplers OK.
+- PIE (E5/E6): seven PIE starts on `L_RedGum_01` (the 22:09 HUD session, a 22:34 class-select re-run, five bot-cadence starts 22:37-23:06); every PIE stopped, editor globals cleaned, no dirty map or content package.
+- Register counts: `CHANGELOG.md` 17152 lines / 187 `## Session` entries before; after this entry see `checks.txt`.
+- **NOT RUN:** packaged client; no `-game`; no draw/performance trace; no play on maps other than Red Gum; no fix for the two HUD defects; no live-gunfire timing of the rescue (trial downs use console `DamageTarget 500` on a frozen bot; natural bot-to-bot rescue spans from the same log are quoted beside them, spans only).
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. The added log lines write one line per unstick step (only when a bot is stuck) and per rescue start / give-up / end; no behaviour change. The HUD defects are recorded, not fixed: real hits still show no hit marker until the instigator fix is made.
+
+### DEFECTS FOUND
+
+- Hit markers dead for real hits: `Parameters.Instigator` is empty in the damage GameplayCue (see COMPLETED; pre-existing since Session 104, not from Session 178).
+- Minimap and compass pinned markers overlap: the active objective B is hidden under C and B's distance is shown under C's letter (see COMPLETED).
+- Minor evidence notes: `hud_inactive_unowned.png` was captured in the opposing-held state (same as `hud_inactive_opposing.png`), so no unowned-only picture exists, and objective C was never seen in a friendly- or opposing-held state in its own capture; an unverified square outline icon sits left of `OBJ B HOMESTEAD`. For the trials: a downed bot frozen on its spot is steered as an idle bot and the director's Place step teleports it after ~14.5 s (run 4 trial 2 ended in the 25 s timeout because of it), and a movement disable issued in the same tick as the rescue pause does not stick.
+
+### NEXT ACTION
+
+Fix the hit-marker instigator (`Parameters.EffectCauser` / effect context PlayerState vs the local player) and the minimap/compass pinned-marker overlap (draw the active marker last or offset stacked pins), then re-check both in PIE on Red Gum with real gunfire hit markers.

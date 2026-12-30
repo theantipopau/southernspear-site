@@ -16852,6 +16852,50 @@ The producer asked to continue the ranked backend follow-up list with item 7: ge
 
 Build follow-up item 8: the game-side account UI - surface the account flow against the existing account API in the game (create an account with a recovery code, sign in, service record/rank, export, delete; playing never blocks on a login), per the screen rules in `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` section 3.1; then item 9 (store de-dupe), item 10 (EOS/Steam), and set the R-115 match-length bounds once a real match has been timed.
 
+## Session 174 (2026-12-30): launcher file-level update plan recorded as follow-up item 11 (E0): private Cloudflare R2 storage, tester allow-list, no .pdb in the shipped package; scoped only, nothing built
+
+The producer asked whether the existing launcher can update the game file by file from privately hosted files instead of downloading a whole new installer, and to scope that without exposing game code publicly. The producer then directed: record the plan in a doc under `Docs/` with a tester allow-list, private Cloudflare R2 storage and no `.pdb` in the shipped package, and add it as a scoped follow-up. Wrote `Docs/LAUNCHER_FILE_UPDATES_PLAN.md` (PROPOSED, E0), added risk R-138, linked the plan from the release, authority and current-state docs, and recorded follow-up item 11 after item 10. Documentation only: no code, config, schema, bucket, deploy or asset change.
+
+### COMPLETED
+
+- **Plan recorded (E0; `Docs/LAUNCHER_FILE_UPDATES_PLAN.md`).** Producer decisions: file-level updates in the existing WPF launcher (no new application); a tester allow-list; a private Cloudflare R2 bucket (no public address; the Worker streams files through its R2 binding, `Range` supported); no `.pdb` in the shipped package; source code never shipped. The plan covers: the current state (the launcher reads schema 1 and downloads one installer; `channel/stable.json` has `game: null`; the package measured 8.7 GB in 438 files, `pakchunk0-Windows.ucas` 6.6 GB, `SouthernSpear.pdb` 462 MB); why private GitHub raw files and the public releases repo do not work; the allow-list gate and the two new build routes; manifest schema 2; the planned `Tools/Release/publish_build.py` (skips `.pdb`, content-addressed `sha256/<hex>` objects, `--dry-run` diff report); the launcher updater (installed state file, staging, verify, rollback, stale-file removal, running-game guard, schema 1 kept during the switch); step 2 chunking of large files only if the diff report justifies it; scope in and out, acceptance checks, risks and six open decisions.
+- **Follow-up item 11 and risk R-138.** The ranked follow-up list continues with item 11 after item 9 (store de-dupe) and item 10 (EOS/Steam). New **R-138** (OPEN): no private way exists today to give testers a pre-alpha build or update it by changed files.
+- **Rule conflict recorded, not hidden.** ADR-057 decision 4, ADR-049 d7, `Backend/README.md` and `BACKEND_DEPLOY.md` section 5 say free products only and no R2. The plan requires a new ADR that amends ADR-057 d4 and records the R2 limits and price read at that time before any bucket is created. No bucket was created, no Cloudflare product was enabled, nothing was deployed.
+- **Cross references.** `Docs/RELEASE_AND_PACKAGING_PLAN.md` section 5 (patching now points to the plan; rollback and build withdrawal still not designed); `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` section 12 ("Does not exist" adds the launcher build-download route); `Docs/CURRENT_STATE.md` (packaging row: measured package figure corrected from 7.9 GB to 8.7 GB in 438 files, missing update route noted; section 10 read-next line); `Docs/DECISION_LOG.md` (header; ADR-050 implementation status notes item 11); `Docs/PROJECT_AUDIT.md` (header, R-138 row); `Build/handoff/live/{BACKEND_DEPLOY,CLAUDE_STATUS,FREEBUFF_STATUS}.md` (local handoff notes).
+
+### FILES CHANGED
+
+- New: `Docs/LAUNCHER_FILE_UPDATES_PLAN.md`, `Docs/evidence/s174/README.md`, `Docs/evidence/s174/validate-project-docs.txt`.
+- Edited: `Docs/CHANGELOG.md`, `Docs/DECISION_LOG.md`, `Docs/PROJECT_AUDIT.md`, `Docs/CURRENT_STATE.md`, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md`, `Docs/RELEASE_AND_PACKAGING_PLAN.md`.
+- Git-ignored: `Build/s174/session_plan.md`, `Build/s174/backups/`, `Build/handoff/live/{BACKEND_DEPLOY,CLAUDE_STATUS,FREEBUFF_STATUS}.md`.
+- No code, config, schema, migration, Worker, R2, launcher or asset change.
+
+### TESTING
+
+- `python Tools/validate_project_docs.py`: PASS (exit 0) (`Docs/evidence/s174/validate-project-docs.txt`).
+- `git diff --check`: clean (exit 0).
+- Register counts (R-26), before -> after: `Docs/CHANGELOG.md` 16903 -> 16947 lines, Session entries 182 -> 183; `Docs/DECISION_LOG.md` 2153 -> 2153 lines (two existing lines extended), ADRs 60 -> 60; `Docs/PROJECT_AUDIT.md` 718 -> 719 lines, risk rows 126 -> 127.
+- NOT RUN: no build, no automation test, no backend test, no `wrangler` command, no R2 bucket, no launcher run, no deploy. E0 only: the plan is written down, not authorised or built.
+
+### ASSETS
+
+- None. No Unreal asset, config, Content or Art file changed; no Unreal editor was opened.
+
+### RISKS
+
+- New **R-138** (OPEN): there is no private way to give testers a pre-alpha build or update it by changed files (public releases repo only, `game: null`, no installer, 8.7 GB package over GitHub's 2 GB asset limit, no R2, no allow-list, no file-level update). Scoped as follow-up item 11 in `Docs/LAUNCHER_FILE_UPDATES_PLAN.md` (E0). R-137 unchanged; R-113, R-114 and R-115 unchanged.
+
+### DEFECTS FOUND
+
+- **Recorded rule conflict:** the backend decisions (ADR-057 d4, ADR-049 d7) and `BACKEND_DEPLOY.md` section 5 exclude R2, while the producer directed R2 for launcher files. The plan makes a new ADR the first step; nothing was enabled.
+- **Stale package figure in `Docs/CURRENT_STATE.md`:** the packaging row said 7.9 GB; `Build/Package/Windows` measured 8.7 GB in 438 files on 2026-12-30 (found by `du` and `find` inspection). Corrected with both figures.
+- **One large file limits file-level savings:** `pakchunk0-Windows.ucas` is 6.6 GB of 8.7 GB, so a content change still downloads it whole under file-level updates; recorded as step 2 (chunking) with a diff-report trigger.
+- Known gaps unchanged: no game installer, `channel/stable.json` `game: null`, no R2, no allow-list, no launcher file-level update.
+
+### NEXT ACTION
+
+Build follow-up item 9: store de-dupe (the duplicated backend store code); then item 10 (EOS/Steam). Follow-up item 11 (file-level launcher updates) is scoped in `Docs/LAUNCHER_FILE_UPDATES_PLAN.md` (E0) and needs a new ADR for R2 and the producer's go-ahead; start it earlier only if the closed alpha needs a private test build. In the same pass as item 9, clear R-137: run the account flows in PIE against the deployed local test backend and view the screens at 1920x1080 and 2560x1440.
+
 ## Session 173 (2026-12-30): game-side account client and screens against the account API (ADR-050, authority document section 3.1) - service record screen, Settings row, end-of-match offer; compiled and rules-tested, not viewed, no live call from the game
 
 The producer asked to continue the ranked backend follow-up list with item 8: build the game-side account UI against the existing account API, following the screen rules in `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` section 3.1. Built the account client in `Plugins/SouthernSpearProgression` (`USSAccountSubsystem`, `FSSAccountRules`, `USSAccountSettings`) and the account screens in `Plugins/SouthernSpearUI` (the service record screen rewritten with the state header, the account record and five dialogs; the Settings Interface-tab row; the pause-menu state label; the end-of-match offer). The editor builds and the full automation suite is 141 of 141. No screen was viewed, no request was sent from the game, and ranked play is NOT RUN.

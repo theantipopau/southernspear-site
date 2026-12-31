@@ -17497,3 +17497,48 @@ The producer asked to fix the stale A417 line in `Docs/CURRENT_STATE.md` section
 ### NEXT ACTION
 
 Run the same two-client check on a packaged listen-server host and a packaged client on a second PC (or two processes with `Net PktLag=120`), and record the hit marker and the minimap edge letters next to a pinned objective across processes, to restate R-09 and R-106 with what is seen there.
+
+## Session 186 (2026-12-31): plan for the next ADFRC weapon additions in the recommended order (optics on the A25 and A417; carbine variants; F89 Maximi; Carl Gustav)
+
+The producer asked for a short plan in Docs for the next ADFRC weapon additions in the order recommended in Session 185: optics on the A25 and A417 first, then the EF88C, HK416 14.5 in and M4A5 short variants, then the F89 Maximi, then the Carl Gustav. Each step lists the assets, the stat row it shares or needs, the kit line and the work. Plan only: nothing was built, imported, configured or run.
+
+### COMPLETED
+
+- **Plan written: `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md` (E0 proposal; E1 file and code inspection).** Sections: order at a glance; the chain every addition needs (build script, `weapon_import_chain.sh`, damage model, config rows, code tables, icon, reload spec and hold, checks, ADR-004 / ADR-035 rules); steps 1-4; not-planned list; five producer decisions.
+- **Step 1, optics on the A25 and A417.** The code shows both already carry a magnified scope (A25: TA648 6x; A417: TA31 4x32, whose lens row was added in Session 144 and never photographed in PIE), so the plan says that and defines step 1 as the A417 marksman with the pack's own HK417 DMR optic (TA648 + RMR, 6x; `ADFRC_acog_ta648_rds`) and an A25 4x option (Elcan SpecterDR, already on the A88). Each is a variant: copy of the base stat row with a measured `SightHeightCm`, new scope table row and magnification rule, copied reload clip, new variant kit and class-screen button. The Swarovski optic is deferred (no config text, no reticle sheet).
+- **Step 2, carbines.** EF88C (`ADFRC_EF88C_MLOD.blend`, 406 mm barrel), HK416 14.5 in (`adfrc_HK416_145_MLOD.blend`; the A416 is the 11.5 in carbine), M4A5 11.5 in Combo (`adfrc_m4A5_c_105_MLOD.blend`, 292.1 mm). Each shares its base row (cosmetic) or gets its own row with a published muzzle speed; kits on the standard Rifleman, SF Rifleman and SF Medic / Grenadier cards.
+- **Step 3, F89 Maximi.** `ADFRC_F89_Maximi_MLOD.blend` and the 100-round box; own row copied from MAG58 (7.62x51, 100 rounds); new Machine Gunner variant; the opposing-view swap must be extended or it will show the R1 (AKM); the MAG 58's reload is still the shared M4-style clip with no feed-cover handling (Session 168), so a box-fed Maximi needs its own motion.
+- **Step 4, Carl Gustav 84 mm.** 3 launcher meshes (M4 `ADFRC_CGM4`, M3 `carlgustav` and `carlgustav_empty`) and 17 round meshes (9 round types; 8 with a `_fly` projectile pair); a new weapon class, not a rifle row (projectile, blast, reload), a new role card or kit, no MAF launcher model in the pack, and no armoured target while vehicles are cosmetic props. Design and ADR first.
+- **Checked against the files (Session 186):** source blends for every candidate under `Art/ADFRC_BLEND/` (`Art/ADFRC_MLOD/` holds the MLOD `.p3d` set); the nine weapon stats rows and 13 kits in `Config/DefaultGame.ini`; the scope table and magnification rules (A417 gets 4x through the `A4` prefix); `ESSKitRole`, `NumKits = 7` and the two hard-wired variant buttons; `SwapHeldWeapon`; ShooterCore has Rifle, Pistol and Shotgun (no launcher base).
+
+### FILES CHANGED
+
+- `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md` (new).
+- `Docs/CHANGELOG.md` (this entry).
+- Git-ignored scratch: `Build/s186/*`.
+
+### TESTING
+
+- `python Tools/validate_project_docs.py` -> PASS (exit 0). `git diff --check` -> clean.
+- Register counts: `Docs/CHANGELOG.md` 17,499 lines / 194 `## Session` entries before this entry; after: 17,544 lines / 195 entries.
+- No code, config or asset changed: no build, no automation suite, no PIE.
+- **NOT RUN:** any build, import, asset edit, config edit, PIE or multiplayer check. Every asset, path and code fact was read from files (E1); nothing was measured on a mesh (lens positions, sight heights, seating offsets).
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched. All candidates are cleared by L-0021 / ADR-035; a bolt-action sniper (not planned) would need a new source and licence row.
+
+### RISKS
+
+- No new risk id. R-09, R-106 and R-138 are unchanged. Pre-existing limits the plan records: R-101 (A88 reload), R-104, R-105 (A89 feed box).
+
+### DEFECTS FOUND
+
+- **Session 185 recommendation corrected:** it listed optics on the A25 and A417 as missing scoped looks; in fact both already have a magnified scope (Session 141; A417 scope row Session 144). The plan states this and keeps step 1 as optional alternative optics.
+- The A417's 4x lens has no PIE picture yet (its scope row was added in Session 144 without one); step 1 includes that check.
+- `SwapHeldWeapon` matches by mesh name prefix, so any new `SM_A...` mesh gets the R1 (AKM) on the opposing side unless its prefix is added to the PKM or SVD branch; the plan records this for the Maximi (and the A25 and A417 variants inherit it correctly: `SM_A25...` -> SVD, `SM_A417...` -> R1).
+- First draft of this entry and the plan called the MAG 58 belt colour and left-hand look defects open, and put the Carl Gustav pack at 16 mesh files; the belt colour and the hold were fixed in Sessions 167-168, and the pack holds 20 files (3 launchers, 17 round meshes). Corrected in this session after the audit.
+
+### NEXT ACTION
+
+Producer review of the five decisions in `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md`, then start step 1a (A417 marksman, TA648 + RMR 6x): build, import, scope row and magnification rule, kit line, PIE check on Selat Canal.

@@ -2184,3 +2184,103 @@ body[data-nav-open="true"] { overflow: hidden; }
   .gallery--items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery--captures .gallery__meta--capture { flex-wrap: wrap; }
 }
+
+/* Session 182: the home page rebuilt around one idea per section, with the
+   launcher and anti-cheat sections and compact arsenal and map grids. */
+.hero__tbc {
+  display: inline-block; margin-left: 4px; padding: 3px 7px;
+  border: 1px solid rgba(7, 16, 11, 0.5); border-radius: 2px;
+  font: 600 var(--fs-floor)/1 var(--font-mono); letter-spacing: 0.12em;
+}
+
+/* Where the game is now: three menu screens in one row. */
+.gallery--screens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gallery--screens .gallery__btn img { aspect-ratio: 1920 / 1044; object-fit: cover; }
+@media (max-width: 900px) { .gallery--screens { grid-template-columns: 1fr; } }
+
+/* Launcher: the four facts as one strip, then four window snapshots in a
+   2 x 2 grid at full width so the interface text stays legible. */
+.launcher { display: grid; gap: 28px; }
+.launcher__facts { list-style: none; margin: 0; padding: 0; counter-reset: launcher-fact; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 28px; }
+.launcher__facts li { counter-increment: launcher-fact; position: relative; padding: 16px 0 18px 42px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+.launcher__facts li::before {
+  content: counter(launcher-fact, decimal-leading-zero);
+  position: absolute; left: 0; top: 18px;
+  font: 600 var(--fs-floor)/1 var(--font-mono); letter-spacing: 0.14em; color: var(--brass-500);
+}
+.launcher__facts h3 { margin: 0 0 6px; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sand-100); }
+.launcher__facts p { margin: 0; color: var(--sage-200); font-size: 0.9rem; }
+.launcher__shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.launcher__shots .gallery__btn img { aspect-ratio: 1100 / 663; object-fit: cover; }
+.launcher__shots .gallery__meta { align-items: flex-start; padding: 12px 14px; }
+.launcher__shots .gallery__meta-title { font-size: 0.95rem; }
+@media (max-width: 1080px) { .launcher__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .launcher__facts, .launcher__shots { grid-template-columns: 1fr; } }
+
+/* Anti-cheat: four checked controls, then the honest note on what is missing. */
+.check-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.check-card {
+  position: relative; padding: 24px 24px 22px;
+  border: 1px solid var(--line-soft); border-top: 2px solid var(--hairline); border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(34, 48, 39, 0.55), rgba(22, 33, 27, 0.55)), var(--topo) repeat;
+  background-size: auto, 420px 420px;
+}
+.check-card__index { margin: 0 0 12px; font: 600 var(--fs-floor)/1 var(--font-mono); letter-spacing: 0.18em; color: var(--brass-500); }
+.check-card__title { margin: 0 0 8px; font-size: 1.22rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.check-card p:last-child { margin: 0; color: var(--sage-200); font-size: 0.95rem; }
+.check-card code {
+  background: var(--ink-950); border: 1px solid var(--line-soft); border-radius: 2px; padding: 1px 3px;
+  font: 500 max(var(--fs-floor), 0.86em)/1.5 var(--font-mono); color: var(--brass-300);
+}
+.anticheat__note { margin-top: 28px; max-width: 92ch; }
+
+/* Updates: four session cards read from the changelog, then three links. */
+.home-updates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.home-updates > .loading-note, .home-updates > .error-note { grid-column: 1 / -1; }
+/* The card quotes changelog text, which can hold long paths without spaces;
+   `anywhere` keeps a phone from pushing the grid column wider than the screen. */
+.update-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 24px 24px 22px; border: 1px solid var(--line-soft); border-top: 2px solid var(--hairline); border-radius: var(--radius); background: var(--ink-850); }
+.update-card__title, .update-card__points { overflow-wrap: anywhere; }
+.update-card__meta { display: flex; flex-wrap: wrap; align-items: center; margin: 0; font: 600 var(--fs-floor)/1.3 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass-500); }
+.update-card__meta span + span { color: var(--sage-400); }
+.update-card__meta span + span::before { content: "\00b7"; margin: 0 8px; color: var(--line-quiet); }
+.update-card__title { margin: 0; font-size: 1.3rem; line-height: 1.22; }
+.update-card__points { margin: 4px 0 0; padding-left: 1.1em; display: grid; gap: 6px; color: var(--sage-200); font-size: 0.93rem; }
+.update-card__points li::marker { color: var(--brass-500); }
+.update-card__link { margin-top: auto; padding-top: 10px; font: 600 var(--fs-floor)/1.3 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; color: var(--brass-300); }
+.update-card__link:hover { color: var(--sand-100); }
+.updates__more { margin-top: 28px; }
+.updates__more .btn { align-self: flex-start; margin-top: auto; }
+@media (max-width: 760px) { .home-updates { grid-template-columns: 1fr; } }
+
+/* Four design pillars as one row of cards. */
+.pillars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.pillar-card { display: flex; flex-direction: column; padding: 24px 24px 22px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--ink-850); }
+.pillar-card__index { margin-bottom: 14px; font: 600 var(--fs-floor)/1 var(--font-mono); letter-spacing: 0.18em; color: var(--brass-500); }
+.pillar-card h3 { margin-bottom: 8px; font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.pillar-card > p { margin-bottom: 12px; color: var(--sage-200); font-size: 0.95rem; }
+.pillar-card ul { margin: 0; padding-left: 1.05em; display: grid; gap: 6px; color: var(--sage-200); font-size: 0.9rem; }
+.pillar-card li::marker { color: var(--brass-500); }
+
+/* Compact arsenal and map cards: the same cards, with tighter body text. */
+.loadout--compact { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.loadout--compact .weapon__body { padding: 6px 18px 18px; }
+.loadout--compact .weapon__name { font-size: 1.08rem; margin-bottom: 4px; }
+.loadout--compact .weapon__role { font-size: 0.9rem; }
+.loadout--compact .kv { margin-top: 12px; gap: 6px; }
+.loadout--compact .kv > div { grid-template-columns: 108px minmax(0, 1fr); gap: 8px; padding-top: 7px; }
+.loadout--compact .kv dt { font-size: var(--fs-floor); }
+.loadout--compact .kv dd { font-size: 0.86rem; }
+.map-card--compact { padding: 22px 22px 20px; }
+.map-card--compact .map-card__name { font-size: 1.22rem; }
+.map-card--compact p { font-size: 0.9rem; }
+.map-card--compact .map-card__meta > div { grid-template-columns: 72px minmax(0, 1fr); }
+.map-card--compact .map-card__meta dd { font-size: 0.82rem; }
+
+/* Download band: the to-be-confirmed store card, the closed alpha and Discord. */
+.section--download { border-top: 1px solid var(--hairline); background: linear-gradient(180deg, var(--ink-850), var(--ink-950)); }
+.download__cards { margin-top: 0; }
+.download__cards .card__badge { margin: 0 0 12px; }
+.download__cards .card--action .download__text { margin-top: 0; padding-top: 0; margin-bottom: 16px; }
+.download__cards .btn { align-self: flex-start; margin-top: auto; }
+.section__note--center { margin-inline: auto; text-align: center; }

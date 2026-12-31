@@ -102,15 +102,13 @@
 
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
       <ul class="primary-nav__list">
-        <li><a href="#now">Now</a></li>
-        <li><a href="#overview">Overview</a></li>
-        <li><a href="#loadout">Arsenal</a></li>
-        <li><a href="#maps">Maps</a></li>
-        <li><a href="status.html">Status</a></li>
-        <li><a href="devlog.html">Devlog</a></li>
+        <li><a href="index.html" aria-current="page">Home</a></li>
         <li><a href="how-it-plays.html">How it plays</a></li>
         <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="status.html">Status</a></li>
+        <li><a href="devlog.html">Devlog</a></li>
         <li><a href="roadmap.html">Roadmap</a></li>
+        <li><a href="changelog.html">Changelog</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
       <div class="primary-nav__aside">
@@ -164,8 +162,6 @@
 
     <div class="shell hero__inner">
       <div class="hero__copy">
-        <!-- The approved lockup, rendered as its own element rather than
-             composited into the background image. -->
         <picture>
           <source type="image/avif" srcset="assets/brand/southern-spear-logo-stacked-256.avif 256w, assets/brand/southern-spear-logo-stacked-420.avif 420w, assets/brand/southern-spear-logo-stacked-864.avif 864w" sizes="(max-width: 600px) 90px, 128px">
           <source type="image/webp" srcset="assets/brand/southern-spear-logo-stacked-256.webp 256w, assets/brand/southern-spear-logo-stacked-420.webp 420w, assets/brand/southern-spear-logo-stacked-864.webp 864w" sizes="(max-width: 600px) 90px, 128px">
@@ -184,21 +180,16 @@
         <p class="hero__lede">
           Grounded, realistic infantry combat built on teamwork and objectives. Free to play, never pay to win, and no flashy cosmetics.
         </p>
-        <a class="hero__peek" href="#now">
-          <img src="assets/now/hud-redgum-720.webp" width="720" height="392" decoding="async"
-               alt="Gameplay from the build: first person on Red Gum with the EF88 rifle and the game&rsquo;s HUD.">
-          <span>In the build now, December 2026 &rarr;</span>
-        </a>
         <div class="hero__actions">
-          <a class="btn btn--brass btn--lg" href="#now">See the game now</a>
+          <a class="btn btn--brass btn--lg" href="#download">Download <span class="hero__tbc">TBC</span></a>
           <a class="btn btn--outline btn--lg" href="#film">Watch the film</a>
-          <a class="btn btn--quiet btn--lg" href="https://github.com/theantipopau/southernspear-site" rel="noopener">
-            GitHub <span class="u-visually-hidden">repository for this website</span>
+          <a class="btn btn--quiet btn--lg" href="https://discord.gg/GHNCFQrDND" rel="noopener">
+            Join the Discord <span class="u-visually-hidden">server</span>
           </a>
         </div>
         <dl class="hero__stats" aria-label="Project at a glance">
           <div><dt>Maps in development</dt><dd>9</dd></div>
-          <div><dt>Weapons shown</dt><dd>11</dd></div>
+          <div><dt>Weapons in the build</dt><dd>11</dd></div>
           <div><dt>Engine</dt><dd>UE&nbsp;5.8</dd></div>
           <div><dt>Public build</dt><dd>None yet</dd></div>
         </dl>
@@ -211,8 +202,6 @@
     </a>
   </section>
 
-  <!-- TRAILER -->
-
   <!-- ==================== WHERE THE GAME IS NOW ==================== -->
   <section class="section section--band" id="now" aria-labelledby="now-title">
     <div class="shell">
@@ -224,69 +213,30 @@
           development build. Nothing has been released, and no picture is a promise of final quality.
         </p>
       </header>
-      <ul class="gallery gallery--captures" role="list">
-        <li class="gallery__item gallery__item--wide">
-          <button class="gallery__btn gallery__btn--natural" type="button"
-                  data-lightbox-src="assets/now/hud-redgum.webp"
-                  data-lightbox-alt="First-person view across red earth towards gum trees, an EF88 rifle held at the bottom right, with minimap, compass, objective panel, health and ammunition on screen."
-                  data-lightbox-caption="Red Gum, first person with the HUD. EF88, minimap, compass, objective panel, ammunition. 29 Dec 2026.">
-            <img src="assets/now/hud-redgum.webp" width="1920" height="1044" loading="lazy" decoding="async" alt="First-person view across red earth towards gum trees, an EF88 rifle held at the bottom right, with minimap, compass, objective panel, health and ammunition on screen.">
-            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">Red Gum, first person with the HUD</span><span class="gallery__meta-where">EF88, minimap, compass, objective panel, ammunition. 29 Dec 2026.</span></span></span>
-          </button>
-        </li>
+
+      <ul class="gallery gallery--screens" role="list">
         <li class="gallery__item">
           <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/screenshots/shot-optic-a88-sight-1920.jpg"
-                  data-lightbox-alt="Looking through the EF88 optic: a magnified rock on red earth under black crosshairs with range marks below, the unmagnified landscape around the scope."
-                  data-lightbox-caption="Real 3D scopes. The EF88 optic shows a live magnified picture on its own lens. 29 Dec 2026.">
-            <img src="assets/screenshots/shot-optic-a88-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the EF88 optic: a magnified rock on red earth under black crosshairs with range marks below, the unmagnified landscape around the scope.">
-            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">Real 3D scopes</span><span class="gallery__meta-where">The EF88 optic shows a live magnified picture on its own lens. 29 Dec 2026.</span></span></span>
-          </button>
-        </li>
-        <li class="gallery__item">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/now/reload-a88.webp"
-                  data-lightbox-alt="First-person view of an EF88 rifle tilted for a reload on red earth, the gloved left hand coming up under the rifle."
-                  data-lightbox-caption="EF88 reload. Its own tactical and empty reload clips. Still being refined.">
-            <img src="assets/now/reload-a88.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="First-person view of an EF88 rifle tilted for a reload on red earth, the gloved left hand coming up under the rifle.">
-            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">EF88 reload</span><span class="gallery__meta-where">Its own tactical and empty reload clips. Still being refined.</span></span></span>
-          </button>
-        </li>
-        <li class="gallery__item">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/screenshots/shot-map-dryriver-creek-1920.jpg"
-                  data-lightbox-alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond."
-                  data-lightbox-caption="Dry River, rebuilt around its creek. New banks, pools, fallen timber and firing positions. 29 Dec 2026.">
-            <img src="assets/screenshots/shot-map-dryriver-creek-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond.">
-            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">Dry River, rebuilt around its creek</span><span class="gallery__meta-where">New banks, pools, fallen timber and firing positions. 29 Dec 2026.</span></span></span>
-          </button>
-        </li>
-        <li class="gallery__item">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/screenshots/shot-map-redgum-station-1920.jpg"
-                  data-lightbox-alt="A track of red earth running past fence posts, boulders and grass trees towards a weathered timber shack under big gum trees."
-                  data-lightbox-caption="Red Gum Station, the shack in the gums &mdash; in-engine, 29 Dec 2026. HUD hidden; a presentation view, not gameplay.">
-            <img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A track of red earth running past fence posts, boulders and grass trees towards a weathered timber shack under big gum trees.">
-            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">Red Gum Station</span><span class="gallery__meta-where">The shack under the gums. HUD hidden.</span></span></span>
-          </button>
-        </li>
-        <li class="gallery__item">
-          <button class="gallery__btn gallery__btn--natural" type="button"
                   data-lightbox-src="assets/now/menu-operations.webp"
                   data-lightbox-alt="Southern Spear main menu with a full-screen picture of Red Gum Station, seven map cards along the bottom and a panel to choose bots and rules, deploy, host or join."
                   data-lightbox-caption="Main menu. Seven operations, bots, rules, host or join by address. 29 Dec 2026.">
             <img src="assets/now/menu-operations.webp" width="1920" height="1044" loading="lazy" decoding="async" alt="Southern Spear main menu with a full-screen picture of Red Gum Station, seven map cards along the bottom and a panel to choose bots and rules, deploy, host or join.">
             <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">Main menu</span><span class="gallery__meta-where">Seven operations, bots, rules, host or join by address. 29 Dec 2026.</span></span></span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Main menu</span><span class="gallery__meta-where">Seven operations, bots, rules, host or join by address.</span></span></span>
           </button>
         </li>
         <li class="gallery__item">
-          <button class="gallery__btn gallery__btn--natural" type="button"
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/now/class-select.webp"
+                  data-lightbox-alt="Select Class screen listing Rifleman, Medic, Machine Gunner, Sniper and Grenadier beside a picture of a 3 ACR rifleman in front of a tank."
+                  data-lightbox-caption="Class select. Five roles, each with its weapon, shown on the soldier.">
+            <img src="assets/now/class-select.webp" width="1920" height="1044" loading="lazy" decoding="async" alt="Select Class screen listing Rifleman, Medic, Machine Gunner, Sniper and Grenadier beside a picture of a 3 ACR rifleman in front of a tank.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Class select</span><span class="gallery__meta-where">Five roles, each with its weapon, shown on the soldier.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
                   data-lightbox-src="assets/now/match-results.webp"
                   data-lightbox-alt="Match results screen for a drawn test match, listing 3 ACR and MAF players with rank, score, captures, kills, deaths and assists."
                   data-lightbox-caption="Match results. Both sides, bots included, with XP. From a short test match.">
@@ -313,7 +263,7 @@
           <ul class="now__list">
             <li>No public build, download or release date.</li>
             <li>Two separate PCs have not yet played a match together.</li>
-            <li>No dedicated server, server browser or accounts. Nothing is hosted.</li>
+            <li>No dedicated server. Nothing is hosted: the launcher&rsquo;s server browser is empty.</li>
             <li>No map and no animation has been signed off.</li>
             <li>No bot medics. Bots do not throw grenades. Reviving a teammate is not yet tested between two PCs.</li>
             <li>Bullet drop is switched off, and 60 frames a second with 8 bots is not yet met.</li>
@@ -324,8 +274,94 @@
     </div>
   </section>
 
+  <!-- ========================= IN THE GAME ========================= -->
+  <section class="section" id="ingame" aria-labelledby="ingame-title">
+    <div class="shell">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="eyebrow">In-engine captures</p>
+          <h2 id="ingame-title" class="section__title">Straight from the build</h2>
+          <p class="section__lede">
+            Soldiers, maps and the HUD, captured in the pre-alpha build in December&nbsp;2026. Every
+            picture opens full size, and the <a href="gallery.html">gallery</a> holds them all with
+            filters for map and type.
+          </p>
+        </div>
+        <a class="btn btn--outline" href="gallery.html">Open the gallery</a>
+      </header>
+      <ul class="gallery gallery--captures" role="list">
+        <li class="gallery__item gallery__item--wide">
+          <button class="gallery__btn gallery__btn--natural" type="button"
+                  data-lightbox-src="assets/now/hud-redgum.webp"
+                  data-lightbox-alt="First-person view across red earth towards gum trees, an EF88 rifle held at the bottom right, with minimap, compass, objective panel, health and ammunition on screen."
+                  data-lightbox-caption="Red Gum, first person with the HUD. EF88, minimap, compass, objective panel, ammunition. 29 Dec 2026.">
+            <img src="assets/now/hud-redgum.webp" width="1920" height="1044" loading="lazy" decoding="async" alt="First-person view across red earth towards gum trees, an EF88 rifle held at the bottom right, with minimap, compass, objective panel, health and ammunition on screen.">
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Red Gum, first person with the HUD</span><span class="gallery__meta-where">EF88, minimap, compass, objective panel, ammunition. 29 Dec 2026.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/screenshots/shot-soldiers-3acr-rocks-1920.jpg"
+                  data-lightbox-alt="Four 3 ACR soldiers in camouflage running across dry ground with rifles and a machine gun up, long shadows behind them and boulders beside the track."
+                  data-lightbox-caption="A 3 ACR section moving through the rocks &mdash; Saltbush, in-engine, 29 Dec 2026. The game&rsquo;s own bots, placed for the picture; pre-alpha.">
+            <picture>
+              <source type="image/avif" srcset="assets/screenshots/shot-soldiers-3acr-rocks-960.avif 960w, assets/screenshots/shot-soldiers-3acr-rocks-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <source type="image/webp" srcset="assets/screenshots/shot-soldiers-3acr-rocks-960.webp 960w, assets/screenshots/shot-soldiers-3acr-rocks-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <img src="assets/screenshots/shot-soldiers-3acr-rocks-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Four 3 ACR soldiers in camouflage running across dry ground with rifles and a machine gun up, long shadows behind them and boulders beside the track.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">A 3 ACR section moving through the rocks</span><span class="gallery__meta-where">Saltbush &middot; 29 Dec 2026</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/screenshots/shot-soldiers-3acr-redgum-1920.jpg"
+                  data-lightbox-alt="Five 3 ACR soldiers running towards the camera across bright red earth, with gum trees and spinifex behind them."
+                  data-lightbox-caption="A 3 ACR section on Red Gum &mdash; in-engine, 29 Dec 2026. The game&rsquo;s own bots, placed for the picture; pre-alpha.">
+            <picture>
+              <source type="image/avif" srcset="assets/screenshots/shot-soldiers-3acr-redgum-960.avif 960w, assets/screenshots/shot-soldiers-3acr-redgum-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <source type="image/webp" srcset="assets/screenshots/shot-soldiers-3acr-redgum-960.webp 960w, assets/screenshots/shot-soldiers-3acr-redgum-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <img src="assets/screenshots/shot-soldiers-3acr-redgum-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Five 3 ACR soldiers running towards the camera across bright red earth, with gum trees and spinifex behind them.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">A 3 ACR section on Red Gum</span><span class="gallery__meta-where">Red Gum &middot; 29 Dec 2026</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/screenshots/shot-map-dryriver-creek-1920.jpg"
+                  data-lightbox-alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond."
+                  data-lightbox-caption="Dry River, the creek &mdash; in-engine capture, 29 Dec 2026. A presentation view with the HUD hidden, not gameplay.">
+            <picture>
+              <source type="image/avif" srcset="assets/screenshots/shot-map-dryriver-creek-960.avif 960w, assets/screenshots/shot-map-dryriver-creek-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <source type="image/webp" srcset="assets/screenshots/shot-map-dryriver-creek-960.webp 960w, assets/screenshots/shot-map-dryriver-creek-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <img src="assets/screenshots/shot-map-dryriver-creek-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Dry River, the creek</span><span class="gallery__meta-where">Dry River &middot; 29 Dec 2026</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/screenshots/shot-map-selat-canal-1920.jpg"
+                  data-lightbox-alt="A narrow stone canal at night between timber buildings with curved roofs, blue lanterns lighting the walls."
+                  data-lightbox-caption="Selat Canal at night &mdash; in-engine capture, 29 Dec 2026. A presentation view with the HUD hidden, not gameplay.">
+            <picture>
+              <source type="image/avif" srcset="assets/screenshots/shot-map-selat-canal-960.avif 960w, assets/screenshots/shot-map-selat-canal-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <source type="image/webp" srcset="assets/screenshots/shot-map-selat-canal-960.webp 960w, assets/screenshots/shot-map-selat-canal-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 600px">
+              <img src="assets/screenshots/shot-map-selat-canal-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A narrow stone canal at night between timber buildings with curved roofs, blue lanterns lighting the walls.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Selat Canal at night</span><span class="gallery__meta-where">Selat Canal &middot; 29 Dec 2026</span></span></span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <!-- ========================= SHOWCASE FILM ========================= -->
-  <section class="section" id="film" aria-labelledby="film-title">
+  <section class="section section--band" id="film" aria-labelledby="film-title">
     <div class="shell">
       <header class="section__head">
         <p class="eyebrow">Showcase film</p>
@@ -367,174 +403,218 @@
     </div>
   </section>
 
-  <!-- ========================= VISUAL REEL ========================= -->
-  <section class="section" id="visuals" aria-labelledby="visuals-title">
+  <!-- =========================== LAUNCHER =========================== -->
+  <section class="section" id="launcher" aria-labelledby="launcher-title">
     <div class="shell">
-      <header class="section__head section__head--split">
-        <div>
-          <p class="eyebrow">Visual dossier</p>
-          <h2 id="visuals-title" class="section__title">In&#8209;engine, and in the imagination</h2>
-          <p class="section__lede">
-            A sideways look at the project: current captures from the build beside concept art that shows
-            the intended look. Every card is labelled, and every image opens full size.
-          </p>
-        </div>
-        <div class="reel__controls" role="group" aria-label="Visual reel controls">
-          <button class="reel__btn" type="button" data-reel-step="-1" aria-controls="visual-reel" aria-label="Previous images"><span aria-hidden="true">&larr;</span></button>
-          <button class="reel__btn" type="button" data-reel-step="1" aria-controls="visual-reel" aria-label="Next images"><span aria-hidden="true">&rarr;</span></button>
-        </div>
+      <header class="section__head">
+        <p class="eyebrow">Closed alpha &middot; testers only</p>
+        <h2 id="launcher-title" class="section__title">One place to install, update and verify</h2>
+        <p class="section__lede">
+          The Southern Spear launcher is the front door to the closed alpha. It is built and tested
+          against the project&rsquo;s own update service. The download on this page will open when the
+          first build is ready.
+        </p>
       </header>
-      <div class="reel" id="visual-reel" tabindex="0" role="region" aria-label="Visual reel: in-engine captures and concept art">
-        <ul class="reel__track" role="list">
-          <li class="reel__item">
-            <article class="reel__card">
-              <button class="reel__frame" type="button"
-                      data-lightbox-src="assets/screenshots/shot-soldiers-3acr-rocks-1920.jpg"
-                      data-lightbox-alt="Four 3 ACR soldiers in camouflage running across dry ground with rifles and a machine gun up, long shadows behind them and boulders beside the track."
-                      data-lightbox-caption="Saltbush, a 3 ACR section moving &mdash; in-engine, 29 Dec 2026. The game&rsquo;s own bot soldiers, placed for the picture; pre-alpha.">
-                <picture>
-                  <source type="image/avif" srcset="assets/screenshots/shot-soldiers-3acr-rocks-960.avif">
-                  <source type="image/webp" srcset="assets/screenshots/shot-soldiers-3acr-rocks-960.webp">
-                  <img src="assets/screenshots/shot-soldiers-3acr-rocks-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Four 3 ACR soldiers in camouflage running across dry ground with rifles and a machine gun up, long shadows behind them and boulders beside the track.">
-                </picture>
-                <span class="showcase__zoom" aria-hidden="true">View larger</span>
-              </button>
-              <div class="reel__meta">
-                <p class="reel__tag"><span class="badge badge--capture">In-engine</span> Saltbush &middot; 29 Dec 2026</p>
-                <h3 class="reel__title">3 ACR moving through the rocks</h3>
-              </div>
-            </article>
+
+      <div class="launcher">
+        <ul class="launcher__facts" role="list">
+          <li>
+            <h3>Install and update, file by file</h3>
+            <p>The launcher reads the private pre-alpha channel and downloads only the files that changed, each checked by size and SHA&#8209;256. No administrator rights are needed.</p>
           </li>
-          <li class="reel__item">
-            <article class="reel__card">
-              <button class="reel__frame" type="button"
-                      data-lightbox-src="assets/screenshots/shot-map-dryriver-creek-1920.jpg"
-                      data-lightbox-alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond."
-                      data-lightbox-caption="Dry River, the creek &mdash; in-engine capture, 29 Dec 2026. A presentation view from the pre-alpha build, not gameplay.">
-                <picture>
-                  <source type="image/avif" srcset="assets/screenshots/shot-map-dryriver-creek-960.avif">
-                  <source type="image/webp" srcset="assets/screenshots/shot-map-dryriver-creek-960.webp">
-                  <img src="assets/screenshots/shot-map-dryriver-creek-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond.">
-                </picture>
-                <span class="showcase__zoom" aria-hidden="true">View larger</span>
-              </button>
-              <div class="reel__meta">
-                <p class="reel__tag"><span class="badge badge--capture">In-engine</span> Dry River &middot; 29 Dec 2026</p>
-                <h3 class="reel__title">The creek</h3>
-              </div>
-            </article>
+          <li>
+            <h3>Verify and repair</h3>
+            <p>It hashes every installed file, names the missing or changed ones, and downloads only those again.</p>
           </li>
-          <li class="reel__item">
-            <article class="reel__card">
-              <button class="reel__frame" type="button"
-                      data-lightbox-src="assets/concepts/redgum-creekbed-contact.jpg"
-                      data-lightbox-alt="Concept art at golden hour: two Australian soldiers in multicam firing from behind red boulders across a dry creek bed, two camouflaged Bushmaster vehicles among white-trunked gum trees, a farm shed with sandbags, a windmill and water tank, a small timber bridge, and three opposing soldiers in steel-grey helmets and olive uniforms returning fire from rocks on the right, with red ranges in the distance."
-                      data-lightbox-caption="Concept art &mdash; contact across a dry creek bed, made with an AI image tool to set the mood. Not captured gameplay.">
-                <picture>
-                  <source type="image/avif" srcset="assets/concepts/redgum-creekbed-contact.avif">
-                  <source type="image/webp" srcset="assets/concepts/redgum-creekbed-contact.webp">
-                  <img src="assets/concepts/redgum-creekbed-contact.jpg" width="1916" height="821" loading="lazy" decoding="async" alt="Concept art: two Australian soldiers firing across a dry creek bed towards opposing soldiers, with Bushmasters, a farm shed and gum trees behind.">
-                </picture>
-                <span class="showcase__zoom" aria-hidden="true">View larger</span>
-              </button>
-              <div class="reel__meta">
-                <p class="reel__tag"><span class="badge badge--concept">Concept &middot; AI</span> Mood art</p>
-                <h3 class="reel__title">Contact at the creek bed</h3>
-              </div>
-            </article>
+          <li>
+            <h3>Sign in with a recovery code</h3>
+            <p>No email and no password: one recovery code is the key, and the backend stores only a hash of it.</p>
           </li>
-          <li class="reel__item">
-            <article class="reel__card">
-              <button class="reel__frame" type="button"
-                      data-lightbox-src="assets/screenshots/shot-soldiers-maf-rocks-1920.jpg"
-                      data-lightbox-alt="Five Musorian Armed Forces soldiers in red-brown camouflage running in file across dry ground with rifles up, boulders behind them."
-                      data-lightbox-caption="Saltbush, MAF moving up &mdash; in-engine, 29 Dec 2026. The game&rsquo;s own bot soldiers, placed for the picture; pre-alpha.">
-                <picture>
-                  <source type="image/avif" srcset="assets/screenshots/shot-soldiers-maf-rocks-960.avif">
-                  <source type="image/webp" srcset="assets/screenshots/shot-soldiers-maf-rocks-960.webp">
-                  <img src="assets/screenshots/shot-soldiers-maf-rocks-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Five Musorian Armed Forces soldiers in red-brown camouflage running in file across dry ground with rifles up, boulders behind them.">
-                </picture>
-                <span class="showcase__zoom" aria-hidden="true">View larger</span>
-              </button>
-              <div class="reel__meta">
-                <p class="reel__tag"><span class="badge badge--capture">In-engine</span> Saltbush &middot; 29 Dec 2026</p>
-                <h3 class="reel__title">MAF moving up</h3>
-              </div>
-            </article>
-          </li>
-          <li class="reel__item">
-            <article class="reel__card">
-              <button class="reel__frame" type="button"
-                      data-lightbox-src="assets/concepts/redgum-dawn-patrol.jpg"
-                      data-lightbox-alt="Concept art at sunrise on a Red Gum style station: a section of soldiers in Australian camouflage crouching in dry grass beside two camouflaged Bushmaster vehicles, a timber homestead, a windmill and a water tank across red earth behind a fence line, long golden light through white-trunked gum trees."
-                      data-lightbox-caption="Concept art &mdash; a section at first light on Red Gum, made with an AI image tool to set the mood. Not captured gameplay.">
-                <picture>
-                  <source type="image/avif" srcset="assets/concepts/redgum-dawn-patrol.avif">
-                  <source type="image/webp" srcset="assets/concepts/redgum-dawn-patrol.webp">
-                  <img src="assets/concepts/redgum-dawn-patrol.jpg" width="1920" height="819" loading="lazy" decoding="async" alt="Concept art: a section of soldiers crouching in dry grass beside two Bushmasters at sunrise, with a timber homestead and windmill across red earth.">
-                </picture>
-                <span class="showcase__zoom" aria-hidden="true">View larger</span>
-              </button>
-              <div class="reel__meta">
-                <p class="reel__tag"><span class="badge badge--concept">Concept &middot; AI</span> Mood art</p>
-                <h3 class="reel__title">First light on Red Gum</h3>
-              </div>
-            </article>
-          </li>
-          <li class="reel__item">
-            <article class="reel__card">
-              <button class="reel__frame" type="button"
-                      data-lightbox-src="assets/concepts/concept-art-02.jpg"
-                      data-lightbox-alt="Environment concept art in a wide cinematic format: a low horizon beneath a large pale sky, layered ridgelines receding into haze, and dark silhouetted ground in the foreground."
-                      data-lightbox-caption="Environment concept &mdash; intended art direction for long sightlines. Not captured gameplay.">
-                <picture>
-                  <source type="image/avif" srcset="assets/concepts/concept-art-02.avif">
-                  <source type="image/webp" srcset="assets/concepts/concept-art-02.webp">
-                  <img src="assets/concepts/concept-art-02.jpg" width="1672" height="941" loading="lazy" decoding="async" alt="Environment concept: layered ridgelines receding into haze beneath a large pale sky above dark foreground ground.">
-                </picture>
-                <span class="showcase__zoom" aria-hidden="true">View larger</span>
-              </button>
-              <div class="reel__meta">
-                <p class="reel__tag"><span class="badge badge--concept">Concept</span> Long sightlines</p>
-                <h3 class="reel__title">Ridgelines into haze</h3>
-              </div>
-            </article>
+          <li>
+            <h3>Server browser</h3>
+            <p>Lists servers as they enrol on the backend. It is empty today, because nothing is hosted yet.</p>
           </li>
         </ul>
+
+        <ul class="gallery launcher__shots" role="list">
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/launcher/launcher-play-signed-out-1100.webp"
+                  data-lightbox-alt="Southern Spear launcher Play page, signed out, with the message no game build published yet, a disabled PLAY button and a not installed panel."
+                  data-lightbox-caption="The launcher as the public sees it today: signed out, nothing published, nothing installed.">
+            <picture>
+              <source type="image/avif" srcset="assets/launcher/launcher-play-signed-out-1100.avif">
+              <source type="image/webp" srcset="assets/launcher/launcher-play-signed-out-1100.webp">
+              <img src="assets/launcher/launcher-play-signed-out-1100.jpg" width="1100" height="663" loading="lazy" decoding="async" alt="Southern Spear launcher Play page, signed out, with the message no game build published yet, a disabled PLAY button and a not installed panel.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">Launcher</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Play &mdash; no build published yet</span><span class="gallery__meta-where">Signed out: no game entry, nothing installed.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/launcher/launcher-play-install-1100.webp"
+                  data-lightbox-alt="Southern Spear launcher Play page with an INSTALL button for v0.11.0 from a closed-alpha test channel, a not installed panel and an update feed."
+                  data-lightbox-caption="A test channel: the install button, the update feed and a three-file test build. Not a game build.">
+            <picture>
+              <source type="image/avif" srcset="assets/launcher/launcher-play-install-1100.avif">
+              <source type="image/webp" srcset="assets/launcher/launcher-play-install-1100.webp">
+              <img src="assets/launcher/launcher-play-install-1100.jpg" width="1100" height="663" loading="lazy" decoding="async" alt="Southern Spear launcher Play page with an INSTALL button for v0.11.0 from a closed-alpha test channel, a not installed panel and an update feed.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">Launcher</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Play &mdash; install from a test channel</span><span class="gallery__meta-where">The install button and update feed, with a three-file test build.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/launcher/launcher-settings-1100.webp"
+                  data-lightbox-alt="Launcher Settings page showing the fixed backend and update channel addresses, an optional game executable field and an open launcher folder button."
+                  data-lightbox-caption="Settings: the fixed backend and update channel addresses, and an optional game location.">
+            <picture>
+              <source type="image/avif" srcset="assets/launcher/launcher-settings-1100.avif">
+              <source type="image/webp" srcset="assets/launcher/launcher-settings-1100.webp">
+              <img src="assets/launcher/launcher-settings-1100.jpg" width="1100" height="663" loading="lazy" decoding="async" alt="Launcher Settings page showing the fixed backend and update channel addresses, an optional game executable field and an open launcher folder button.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">Launcher</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Settings</span><span class="gallery__meta-where">Backend, update channel and game location.</span></span></span>
+          </button>
+        </li>
+        <li class="gallery__item">
+          <button class="gallery__btn" type="button"
+                  data-lightbox-src="assets/launcher/launcher-servers-1100.webp"
+                  data-lightbox-alt="Launcher Server browser page with a filter field, favourites checkboxes and an empty list that says no servers are listed."
+                  data-lightbox-caption="The server browser&rsquo;s empty state. No servers are listed until one enrols.">
+            <picture>
+              <source type="image/avif" srcset="assets/launcher/launcher-servers-1100.avif">
+              <source type="image/webp" srcset="assets/launcher/launcher-servers-1100.webp">
+              <img src="assets/launcher/launcher-servers-1100.jpg" width="1100" height="663" loading="lazy" decoding="async" alt="Launcher Server browser page with a filter field, favourites checkboxes and an empty list that says no servers are listed.">
+            </picture>
+            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">Launcher</span>
+              <span class="gallery__meta-text"><span class="gallery__meta-title">Server browser</span><span class="gallery__meta-where">Empty until a server enrols.</span></span></span>
+          </button>
+        </li>
+        </ul>
       </div>
+
       <p class="section__note">
-        <strong>In-engine</strong> cards are captured in the pre&#8209;alpha build on the date shown.
-        <strong>Concept</strong> cards are artwork made outside the game; the two mood pieces were made with an
-        AI image tool and are labelled accordingly. <a href="gallery.html">See every capture and concept</a>.
+        Snapshots of launcher 0.1.1, from the Session 176 run of the launcher window against the
+        project&rsquo;s update service. The window title bar is cropped from each picture. The build named
+        in the install snapshot is a three-file test fixture, not a game build.
       </p>
     </div>
   </section>
 
-  <!-- ========================= OVERVIEW ========================= -->
-  <section class="section" id="overview" aria-labelledby="overview-title">
+  <!-- ========================== ANTI-CHEAT ========================== -->
+  <section class="section section--band" id="anticheat" aria-labelledby="anticheat-title">
     <div class="shell">
       <header class="section__head">
-        <p class="eyebrow">Overview</p>
-        <h2 id="overview-title" class="section__title">A tactical shooter built in the open</h2>
+        <p class="eyebrow">Fair play</p>
+        <h2 id="anticheat-title" class="section__title">The server decides</h2>
         <p class="section__lede">
-          Southern Spear is a first-person tactical shooter in the tradition of classic team&#8209;based
-          military shooters: realistic pacing, small teams, clear roles, and objectives that only fall
-          to coordinated play. It is set in a fictional world inspired by Australia.
-        </p>
-        <p class="lede">
-          Its design philosophy is inspired by the classic <strong>America&rsquo;s Army</strong> games &mdash;
-          deliberate infantry combat, low time&#8209;to&#8209;kill, a deliberately limited HUD, strong
-          communication and role discipline, and mandatory training before a specialised role opens up.
+          Southern Spear is server-authoritative by design: the game you run asks, and the server on
+          the other side checks and decides. Four controls are below.
         </p>
       </header>
 
+      <ol class="check-grid" role="list">
+        <li class="check-card">
+          <p class="check-card__index">01</p>
+          <h3 class="check-card__title">Every hit is checked again</h3>
+          <p>Your game asks the server to accept a shot. The server re-checks where it came from, where it pointed, how far it could reach, the fire rate, the target&rsquo;s team and the line of sight before any damage is done.</p>
+        </li>
+        <li class="check-card">
+          <p class="check-card__index">02</p>
+          <h3 class="check-card__title">Reject mode by default</h3>
+          <p>The check runs in reject mode in the current build (<code>ss.HitValidation 2</code>): a shot that fails it does nothing. Log-only mode exists for diagnosis.</p>
+        </li>
+        <li class="check-card">
+          <p class="check-card__index">03</p>
+          <h3 class="check-card__title">Tested with forged shots</h3>
+          <p>A packaged client sent shots with a false origin, direction, range, target position, contents and fire rate. The packaged host refused every one, and the honest shot did damage. With the check set to log only, the same shots did damage, so the test can fail.</p>
+        </li>
+        <li class="check-card">
+          <p class="check-card__index">04</p>
+          <h3 class="check-card__title">Lag compensation, capped at 250&nbsp;ms</h3>
+          <p>The shooter is favoured, with a rewind limit of 250&nbsp;ms. Two clients on a listen server passed at about 150&nbsp;ms, and again with 5% packet loss.</p>
+        </li>
+      </ol>
+
+      <p class="notice notice--muted anticheat__note">
+        <strong>What is not here yet.</strong> There is no third-party anti-cheat, and no driver that
+        runs with the operating system. The integration assessment (OH&#8209;07) is on the roadmap. The
+        closed alpha runs on listen servers, and there is no public ranked play. Accounts have no email
+        and no password: one recovery code is the key, the backend stores only a hash, and service XP
+        and ranks are awarded by the server in an append-only ledger.
+      </p>
+      <p class="section__note">
+        Sources: the game design document section&nbsp;4.2, decision record ADR&#8209;044, sessions 109,
+        116, 123 and 148 of the <a href="changelog.html">changelog</a>, and the
+        <a href="status.html">build status</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================== UPDATES =========================== -->
+  <section class="section" id="updates" aria-labelledby="updates-title">
+    <div class="shell">
+      <header class="section__head section__head--split">
+        <div>
+          <p class="eyebrow">Updates</p>
+          <h2 id="updates-title" class="section__title">Recent work, in the open</h2>
+          <p class="section__lede">
+            Every working session is recorded in the changelog, with what changed and how it was
+            tested. These are the latest four, read straight from the project&rsquo;s own log.
+          </p>
+        </div>
+        <a class="btn btn--outline" href="changelog.html">Open the changelog</a>
+      </header>
+
+      <div id="home-updates" class="home-updates" aria-busy="true">
+        <p class="loading-note">Loading recent updates&hellip;</p>
+        <noscript><p class="loading-note">The recent updates need JavaScript to load. Every session is in <a href="data/CHANGELOG.md">the changelog document</a> and on the <a href="changelog.html">changelog page</a>.</p></noscript>
+      </div>
+
+      <div class="card-grid card-grid--3 updates__more">
+        <article class="card card--action">
+          <h3 class="card__title">Devlog</h3>
+          <p>Short player-facing updates since Session 116.</p>
+          <a class="btn btn--outline btn--sm" href="devlog.html">Read the devlog</a>
+        </article>
+        <article class="card card--action">
+          <h3 class="card__title">Roadmap</h3>
+          <p>Where the project is, the seven phases, and the latest session in full.</p>
+          <a class="btn btn--outline btn--sm" href="roadmap.html">See the roadmap</a>
+        </article>
+        <article class="card card--action">
+          <h3 class="card__title">RSS feed</h3>
+          <p>The devlog in any feed reader.</p>
+          <a class="btn btn--outline btn--sm" href="feed.xml">Open the feed</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== OVERVIEW =========================== -->
+  <section class="section section--band" id="overview" aria-labelledby="overview-title">
+    <div class="shell">
       <div class="overview">
-        <div class="overview__text">
+        <div>
+          <p class="eyebrow">Overview</p>
+          <h2 id="overview-title" class="section__title">A tactical shooter built in the open</h2>
           <p class="lead">
-            You fight across outback stations, dry creek lines and red&#8209;earth country as a soldier of
-            the fictional <strong>3rd Battalion, Australian Commonwealth Regiment (3 ACR)</strong>. Matches
-            are <strong>Objective Assault</strong>: two teams fight over a chain of objectives that fall in
-            order, round after round.
+            Southern Spear is a first-person tactical shooter in the tradition of classic team&#8209;based
+            military shooters: realistic pacing, small teams, clear roles, and objectives that only fall
+            to coordinated play. It is set in a fictional world inspired by Australia.
+          </p>
+          <p>
+            Its design philosophy is inspired by the classic America&rsquo;s Army games &mdash; deliberate
+            infantry combat, low time&#8209;to&#8209;kill, a deliberately limited HUD, strong communication and
+            role discipline, and mandatory training before a specialised role opens up.
+          </p>
+          <p>
+            You fight across outback stations, dry creek lines and red&#8209;earth country as a soldier of the
+            fictional 3rd Battalion, Australian Commonwealth Regiment (3 ACR). Matches are
+            Objective Assault: two teams fight over a chain of objectives that fall in order, round after round.
           </p>
           <p>
             There are no loot boxes, no pay&#8209;to&#8209;win and no hero classes. Every weapon and every
@@ -543,53 +623,22 @@
           </p>
 
           <dl class="fact-grid">
-            <div class="fact">
-              <dt>Status</dt>
-              <dd>Pre&#8209;alpha &mdash; in active development</dd>
-            </div>
-            <div class="fact">
-              <dt>Engine</dt>
-              <dd>Unreal Engine 5.8</dd>
-            </div>
-            <div class="fact">
-              <dt>Foundation</dt>
-              <dd>Lyra Starter Game</dd>
-            </div>
-            <div class="fact">
-              <dt>Platform</dt>
-              <dd>Coming to Steam</dd>
-            </div>
-            <div class="fact">
-              <dt>Mode</dt>
-              <dd>Objective Assault</dd>
-            </div>
-            <div class="fact">
-              <dt>Price</dt>
-              <dd>Free</dd>
-            </div>
-            <div class="fact">
-              <dt>Public build</dt>
-              <dd>None yet</dd>
-            </div>
-            <div class="fact">
-              <dt>Inspiration</dt>
-              <dd>Classic <span class="nowrap">America&rsquo;s Army</span> design philosophy</dd>
-            </div>
+            <div class="fact"><dt>Status</dt><dd>Pre&#8209;alpha &mdash; in active development</dd></div>
+            <div class="fact"><dt>Engine</dt><dd>Unreal Engine 5.8</dd></div>
+            <div class="fact"><dt>Foundation</dt><dd>Lyra Starter Game</dd></div>
+            <div class="fact"><dt>Platform</dt><dd>Coming to Steam</dd></div>
+            <div class="fact"><dt>Mode</dt><dd>Objective Assault</dd></div>
+            <div class="fact"><dt>Price</dt><dd>Free</dd></div>
+            <div class="fact"><dt>Public build</dt><dd>None yet</dd></div>
+            <div class="fact"><dt>Release date</dt><dd>Not announced</dd></div>
+            <div class="fact"><dt>Inspiration</dt><dd>Classic <span class="nowrap">America&rsquo;s Army</span> design philosophy</dd></div>
           </dl>
 
           <p class="callout callout--inspiration">
             <strong>Inspired by, not affiliated with.</strong> Southern Spear takes its design philosophy
-            from the classic America&rsquo;s Army games. It is an entirely original work: no source code,
-            map layout, mission name, interface, audio, dialogue or artwork is copied or reused. It is not
-            affiliated with, endorsed by, sponsored by or approved by America&rsquo;s Army or the United
-            States Army, and it borrows none of their marks, names or insignia.
-          </p>
-
-          <p class="callout callout--fiction">
-            <strong>A fictional entertainment project.</strong> Southern Spear is not endorsed, sponsored,
-            developed or approved by the Australian Government, the Department of Defence, the Australian
-            Defence Force or the Australian Army. All organisations, units and forces are 
-            fictional, and no map reproduces a real base, installation or operationally useful site.
+            from the classic America&rsquo;s Army games and nothing else. It is an original work of fiction,
+            not endorsed by any government or defence organisation. The <a href="#faq">FAQ</a> has the full
+            answer.
           </p>
         </div>
 
@@ -611,94 +660,72 @@
     </div>
   </section>
 
-  <!-- ========================= FEATURES ========================= -->
-  <section class="section section--band" id="features" aria-labelledby="features-title">
+  <!-- =========================== FEATURES =========================== -->
+  <section class="section" id="features" aria-labelledby="features-title">
     <div class="shell">
       <header class="section__head">
-        <p class="eyebrow">Systems</p>
+        <p class="eyebrow">Design</p>
         <h2 id="features-title" class="section__title">Four pillars of the design</h2>
         <p class="section__lede">
-          These are the intended systems from the project's design documents. They are what the roadmap
-          is building towards, not features that exist in a playable build today.
+          These are the intended systems from the project&rsquo;s design documents: what the roadmap is
+          building towards, not features that exist in a playable build today.
         </p>
       </header>
 
-      <div class="pillar-list">
-        <article class="pillar">
-          <div class="pillar__index" aria-hidden="true">01</div>
-          <div class="pillar__body">
-            <h3 class="pillar__title">Train</h3>
-            <p class="pillar__text">
-              Training is a core progression system, not a tutorial. It is replayable, stores your best
-              results, and unlocks multiplayer roles.
-            </p>
-            <ul class="pillar__points">
-              <li>Five graded modules, from Induction to Leadership</li>
-              <li>Scored weapons and support&#8209;weapon qualifications</li>
-              <li>Field skills, including medic and identification training</li>
-              <li>Leadership strictly gated behind prerequisites</li>
-            </ul>
-            <p class="pillar__link"><a href="how-it-plays.html#training">See the training framework<span class="u-visually-hidden"> in detail</span></a> &middot; <a href="#loadout">See the weapons<span class="u-visually-hidden"> these qualifications use</span></a></p>
-          </div>
-        </article>
+      <ol class="pillars" role="list">
+        <li class="pillar-card">
+          <span class="pillar-card__index" aria-hidden="true">01</span>
+          <h3>Train</h3>
+          <p>Training is a core progression system, not a tutorial. It is replayable, stores your best results, and unlocks multiplayer roles.</p>
+          <ul>
+            <li>Five graded modules, from Induction to Leadership</li>
+            <li>Scored weapons and support&#8209;weapon qualifications</li>
+            <li>Field skills, including medic and identification training</li>
+            <li>Leadership strictly gated behind prerequisites</li>
+          </ul>
+        </li>
+        <li class="pillar-card">
+          <span class="pillar-card__index" aria-hidden="true">02</span>
+          <h3>Operate</h3>
+          <p>Objectives are taken by holding the ring. Opposing soldiers inside contest it, so the fight comes to you.</p>
+          <ul>
+            <li>Objective Assault &mdash; sequential objectives, round lifecycle</li>
+            <li>Secure and Hold &mdash; capture and hold, ticket scoring</li>
+            <li>Role&#8209;based sections with data&#8209;driven limits</li>
+            <li>Radio procedure and tactical communication as first&#8209;class systems</li>
+          </ul>
+        </li>
+        <li class="pillar-card">
+          <span class="pillar-card__index" aria-hidden="true">03</span>
+          <h3>Progress</h3>
+          <p>Six separate concepts, kept apart on purpose. That separation is what stops progression collapsing into a kill counter.</p>
+          <ul>
+            <li>Service record and a displayed service rank</li>
+            <li>Role and per&#8209;weapon qualifications as binary unlocks</li>
+            <li>Named commendations for specific achievements</li>
+            <li>Rewards for objectives, teamwork, revives and conduct &mdash; not for kill ratio</li>
+          </ul>
+        </li>
+        <li class="pillar-card">
+          <span class="pillar-card__index" aria-hidden="true">04</span>
+          <h3>Adapt</h3>
+          <p>Every map ships as data, not code. A layer bundles mode, time of day, weather, objectives, deployment, roles, respawn model and ticket allocation.</p>
+          <ul>
+            <li>Nine original maps, at different stages, each measured against its own design rules</li>
+            <li>Objective Assault and Section Assault built; Secure and Hold still in design</li>
+            <li>Configurable modes without recompiling</li>
+            <li>Accessibility and settings available throughout</li>
+          </ul>
+        </li>
+      </ol>
 
-        <article class="pillar">
-          <div class="pillar__index" aria-hidden="true">02</div>
-          <div class="pillar__body">
-            <h3 class="pillar__title">Operate</h3>
-            <p class="pillar__text">
-              Objectives are taken by holding the ring. Opposing soldiers inside contest it, so the
-              fight comes to you.
-            </p>
-            <ul class="pillar__points">
-              <li>Objective Assault &mdash; sequential objectives, round lifecycle</li>
-              <li>Secure and Hold &mdash; capture and hold, ticket scoring</li>
-              <li>Radio procedure and tactical communication as first-class systems</li>
-              <li>Role&#8209;based sections with data&#8209;driven limits</li>
-            </ul>
-            <p class="pillar__link"><a href="how-it-plays.html#operations">See the operations model<span class="u-visually-hidden"> in detail</span></a></p>
-          </div>
-        </article>
-
-        <article class="pillar">
-          <div class="pillar__index" aria-hidden="true">03</div>
-          <div class="pillar__body">
-            <h3 class="pillar__title">Progress</h3>
-            <p class="pillar__text">
-              Six separate concepts, kept apart on purpose. That separation is what stops progression
-              collapsing into a kill counter.
-            </p>
-            <ul class="pillar__points">
-              <li>Service record and a displayed service rank</li>
-              <li>Role and per&#8209;weapon qualifications as binary unlocks</li>
-              <li>Named commendations for specific achievements</li>
-              <li>Rewards for objectives, teamwork, revives and conduct &mdash; not for kill ratio</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="pillar">
-          <div class="pillar__index" aria-hidden="true">04</div>
-          <div class="pillar__body">
-            <h3 class="pillar__title">Adapt</h3>
-            <p class="pillar__text">
-              Every map ships as data, not code. A layer bundles mode, time of day, weather, objectives,
-              deployment, roles, respawn model and ticket allocation.
-            </p>
-            <ul class="pillar__points">
-              <li>Nine original maps, at different stages, each measured against its own design rules</li>
-              <li>Objective Assault and Section Assault built; Secure and Hold still in design</li>
-              <li>Configurable modes without recompiling</li>
-              <li>Accessibility and settings available throughout</li>
-            </ul>
-            <p class="pillar__link"><a href="#maps">See the maps<span class="u-visually-hidden"> in detail</span></a></p>
-          </div>
-        </article>
-      </div>
+      <p class="section__note">
+        More on <a href="how-it-plays.html">how a match plays</a>, the training and the roles.
+      </p>
     </div>
   </section>
 
-  <!-- ========================== LOADOUT ========================== -->
+  <!-- =========================== ARSENAL =========================== -->
   <section class="section section--band" id="loadout" aria-labelledby="loadout-title">
     <div class="shell">
       <header class="section__head">
@@ -712,21 +739,15 @@
         </p>
       </header>
 
-      <div class="filter-bar" data-filter-group="loadout" role="group" aria-label="Filter weapons by faction">
-        <button class="filter-chip" type="button" data-filter="all" aria-pressed="true">All <span class="filter-chip__count">11</span></button>
-        <button class="filter-chip" type="button" data-filter="3acr" aria-pressed="false">3 ACR <span class="filter-chip__count">8</span></button>
-        <button class="filter-chip" type="button" data-filter="maf" aria-pressed="false">MAF <span class="filter-chip__count">3</span></button>
-      </div>
-
-      <ul class="loadout" role="list" data-filter-target="loadout">
-        <li class="weapon" data-faction="3acr">
+      <ul class="loadout loadout--compact" role="list">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a88-1920.jpg"
                   data-lightbox-alt="An olive EF88 bullpup rifle with a magnified optic, folding sights and a tan magazine, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="EF88 Standard Service Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a88-960.avif 960w, assets/screenshots/shot-weapon-a88-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a88-960.webp 960w, assets/screenshots/shot-weapon-a88-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a88-960.avif 960w, assets/screenshots/shot-weapon-a88-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a88-960.webp 960w, assets/screenshots/shot-weapon-a88-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-a88-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="An olive EF88 bullpup rifle with a magnified optic, folding sights and a tan magazine, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -737,14 +758,14 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Automatic Rifleman, Marksman</dd></div><div><dt>Muzzle speed</dt><dd>930 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon" data-faction="3acr">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a88g-1920.jpg"
                   data-lightbox-alt="An olive EF88 GL bullpup rifle with an under-barrel grenade launcher, magnified optic and folding sights, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="EF88 GL Grenadier Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a88g-960.avif 960w, assets/screenshots/shot-weapon-a88g-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a88g-960.webp 960w, assets/screenshots/shot-weapon-a88g-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a88g-960.avif 960w, assets/screenshots/shot-weapon-a88g-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a88g-960.webp 960w, assets/screenshots/shot-weapon-a88g-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-a88g-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="An olive EF88 GL bullpup rifle with an under-barrel grenade launcher, magnified optic and folding sights, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -755,14 +776,14 @@
             <dl class="kv"><div><dt>Role</dt><dd>Grenadier</dd></div><div><dt>Muzzle speed</dt><dd>930 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon" data-faction="3acr">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a89-1920.jpg"
                   data-lightbox-alt="A black F89 light support weapon with a bipod, optic, carry handle and green ammunition box, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="F89 Light Support Weapon &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a89-960.avif 960w, assets/screenshots/shot-weapon-a89-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a89-960.webp 960w, assets/screenshots/shot-weapon-a89-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a89-960.avif 960w, assets/screenshots/shot-weapon-a89-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a89-960.webp 960w, assets/screenshots/shot-weapon-a89-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-a89-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="A black F89 light support weapon with a bipod, optic, carry handle and green ammunition box, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -773,14 +794,14 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Section Support Gunner</dd></div><div><dt>Handling</dt><dd>Bipod deployment</dd></div><div><dt>Muzzle speed</dt><dd>915 m/s</dd></div></dl>
           </div>
         </li>
-        <li class="weapon" data-faction="3acr">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-mag58-1920.jpg"
                   data-lightbox-alt="A black MAG58 machine gun with a bipod, carry handle and a hanging belt of ammunition, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="MAG 58 light support gun &mdash; in-engine first-person capture from the pre-alpha build, 29 Dec 2026.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-mag58-960.avif 960w, assets/screenshots/shot-weapon-mag58-1920.avif 1213w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-mag58-960.webp 960w, assets/screenshots/shot-weapon-mag58-1920.webp 1213w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-mag58-960.avif 960w, assets/screenshots/shot-weapon-mag58-1920.avif 1213w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-mag58-960.webp 960w, assets/screenshots/shot-weapon-mag58-1920.webp 1213w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-mag58-960.jpg" width="1213" height="682" loading="lazy" decoding="async" alt="A black MAG58 machine gun with a bipod, carry handle and a hanging belt of ammunition, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -791,14 +812,14 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Machine Gunner (choice on the class screen)</dd></div><div><dt>Handling</dt><dd>Bipod; ironsights only</dd></div><div><dt>Muzzle speed</dt><dd>840 m/s (provisional)</dd></div></dl>
           </div>
         </li>
-        <li class="weapon" data-faction="3acr">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a4-1920.jpg"
                   data-lightbox-alt="A black M4A1 carbine with an ACOG-style optic, rail handguard, adjustable stock and a 30-round magazine, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="M4A1 Carbine &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a4-960.avif 960w, assets/screenshots/shot-weapon-a4-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a4-960.webp 960w, assets/screenshots/shot-weapon-a4-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a4-960.avif 960w, assets/screenshots/shot-weapon-a4-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a4-960.webp 960w, assets/screenshots/shot-weapon-a4-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-a4-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="A black M4A1 carbine with an ACOG-style optic, rail handguard, adjustable stock and a 30-round magazine, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -809,14 +830,14 @@
             <dl class="kv"><div><dt>Family</dt><dd>Rifleman</dd></div><div><dt>Muzzle speed</dt><dd>880 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon" data-faction="3acr">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a416-1920.jpg"
                   data-lightbox-alt="A black HK416 rifle with an ACOG-style optic, long rail, adjustable stock and a 30-round magazine, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="HK416 Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a416-960.avif 960w, assets/screenshots/shot-weapon-a416-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a416-960.webp 960w, assets/screenshots/shot-weapon-a416-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a416-960.avif 960w, assets/screenshots/shot-weapon-a416-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a416-960.webp 960w, assets/screenshots/shot-weapon-a416-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-a416-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="A black HK416 rifle with an ACOG-style optic, long rail, adjustable stock and a 30-round magazine, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -827,14 +848,14 @@
             <dl class="kv"><div><dt>Family</dt><dd>Rifleman</dd></div><div><dt>Muzzle speed</dt><dd>790 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon" data-faction="3acr">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a25-1920.jpg"
                   data-lightbox-alt="A tan SR-25 marksman rifle with a large scope, rail handguard and fixed stock, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="SR-25 Marksman Rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a25-960.avif 960w, assets/screenshots/shot-weapon-a25-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a25-960.webp 960w, assets/screenshots/shot-weapon-a25-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a25-960.avif 960w, assets/screenshots/shot-weapon-a25-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a25-960.webp 960w, assets/screenshots/shot-weapon-a25-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-a25-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="A tan SR-25 marksman rifle with a large scope, rail handguard and fixed stock, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -845,14 +866,14 @@
             <dl class="kv"><div><dt>Unlocks</dt><dd>Marksman</dd></div><div><dt>Muzzle speed</dt><dd>790 m/s</dd></div><div><dt>Zero</dt><dd>300 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon" data-faction="3acr">
+<li class="weapon">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-a9-1920.jpg"
                   data-lightbox-alt="A dark grey semi-automatic Glock 19 pistol with a red front sight, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="Glock 19 Pistol &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a9-960.avif 960w, assets/screenshots/shot-weapon-a9-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a9-960.webp 960w, assets/screenshots/shot-weapon-a9-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-a9-960.avif 960w, assets/screenshots/shot-weapon-a9-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-a9-960.webp 960w, assets/screenshots/shot-weapon-a9-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-a9-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="A dark grey semi-automatic Glock 19 pistol with a red front sight, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -863,14 +884,14 @@
             <dl class="kv"><div><dt>Slot</dt><dd>Sidearm</dd></div><div><dt>Muzzle speed</dt><dd>360 m/s</dd></div><div><dt>Zero</dt><dd>25 m</dd></div></dl>
           </div>
         </li>
-        <li class="weapon weapon--maf" data-faction="maf">
+<li class="weapon weapon--maf">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-maf-r1-1920.jpg"
                   data-lightbox-alt="An AK-pattern rifle with red-brown wooden furniture and a curved magazine, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="MAF assault rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-maf-r1-960.avif 960w, assets/screenshots/shot-weapon-maf-r1-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-maf-r1-960.webp 960w, assets/screenshots/shot-weapon-maf-r1-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-maf-r1-960.avif 960w, assets/screenshots/shot-weapon-maf-r1-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-maf-r1-960.webp 960w, assets/screenshots/shot-weapon-maf-r1-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-maf-r1-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="An AK-pattern rifle with red-brown wooden furniture and a curved magazine, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -881,14 +902,14 @@
             <dl class="kv"><div><dt>Faction</dt><dd>Musorian Armed Forces (fictional)</dd></div></dl>
           </div>
         </li>
-        <li class="weapon weapon--maf" data-faction="maf">
+<li class="weapon weapon--maf">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-maf-svd-1920.jpg"
                   data-lightbox-alt="An SVD marksman rifle with wooden furniture and a four-times optic, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="MAF marksman rifle &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-maf-svd-960.avif 960w, assets/screenshots/shot-weapon-maf-svd-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-maf-svd-960.webp 960w, assets/screenshots/shot-weapon-maf-svd-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-maf-svd-960.avif 960w, assets/screenshots/shot-weapon-maf-svd-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-maf-svd-960.webp 960w, assets/screenshots/shot-weapon-maf-svd-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-maf-svd-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="An SVD marksman rifle with wooden furniture and a four-times optic, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -899,14 +920,14 @@
             <dl class="kv"><div><dt>Faction</dt><dd>Musorian Armed Forces (fictional)</dd></div></dl>
           </div>
         </li>
-        <li class="weapon weapon--maf" data-faction="maf">
+<li class="weapon weapon--maf">
           <button class="weapon__frame" type="button"
                   data-lightbox-src="assets/screenshots/shot-weapon-maf-pkm-1920.jpg"
                   data-lightbox-alt="A PKM machine gun with wooden furniture, a bipod and an olive ammunition box, seen in profile against soft-focus dry hills."
                   data-lightbox-caption="MAF machine gun &mdash; in-engine model view from the pre-alpha build. A presentation view, not gameplay.">
             <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-weapon-maf-pkm-960.avif 960w, assets/screenshots/shot-weapon-maf-pkm-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 560px">
-              <source type="image/webp" srcset="assets/screenshots/shot-weapon-maf-pkm-960.webp 960w, assets/screenshots/shot-weapon-maf-pkm-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 560px">
+              <source type="image/avif" srcset="assets/screenshots/shot-weapon-maf-pkm-960.avif 960w, assets/screenshots/shot-weapon-maf-pkm-1920.avif 1920w" sizes="(max-width: 700px) 92vw, 400px">
+              <source type="image/webp" srcset="assets/screenshots/shot-weapon-maf-pkm-960.webp 960w, assets/screenshots/shot-weapon-maf-pkm-1920.webp 1920w" sizes="(max-width: 700px) 92vw, 400px">
               <img src="assets/screenshots/shot-weapon-maf-pkm-960.jpg" width="1920" height="1080" loading="lazy" decoding="async" alt="A PKM machine gun with wooden furniture, a bipod and an olive ammunition box, seen in profile against soft-focus dry hills.">
             </picture>
             <span class="showcase__zoom" aria-hidden="true">View larger</span>
@@ -919,85 +940,15 @@
         </li>
       </ul>
 
-      <h3 class="subhead">Hands on the weapon</h3>
-      <p class="section__lede">First-person reloads are being rebuilt weapon by weapon. The EF88 has its own tactical and empty clips. None is signed off.</p>
-      <ul class="gallery gallery--captures" role="list">
-        <li class="gallery__item">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/now/reload-a88.webp"
-                  data-lightbox-alt="First-person view of an EF88 rifle tilted for a reload on red earth, the gloved left hand coming up under the rifle."
-                  data-lightbox-caption="EF88 reload. Its own tactical and empty reload clips. Still being refined.">
-            <img src="assets/now/reload-a88.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="First-person view of an EF88 rifle tilted for a reload on red earth, the gloved left hand coming up under the rifle.">
-            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">EF88 reload</span><span class="gallery__meta-where">Its own tactical and empty reload clips. Still being refined.</span></span></span>
-          </button>
-        </li>
-        <li class="gallery__item">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/now/reload-a25.webp"
-                  data-lightbox-alt="First-person view of the tan SR-25 marksman rifle tilted for a reload, the gloved left hand reaching for the magazine."
-                  data-lightbox-caption="SR-25 reload. First-person reload motion, work in progress.">
-            <img src="assets/now/reload-a25.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="First-person view of the tan SR-25 marksman rifle tilted for a reload, the gloved left hand reaching for the magazine.">
-            <span class="gallery__meta gallery__meta--capture"><span class="badge badge--capture">In-engine</span>
-              <span class="gallery__meta-text"><span class="gallery__meta-title">SR-25 reload</span><span class="gallery__meta-where">First-person reload motion, work in progress.</span></span></span>
-          </button>
-        </li>
-      </ul>
-
-      <h3 class="subhead">Through the sights</h3>
-      <p class="section__lede">The magnified optics on the EF88, F89, SR-25, HK416 and M4A1 render a live picture on their own rear lens, with their own reticle.</p>
-      <ul class="gallery gallery--captures" role="list">
-        <li class="gallery__item">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/screenshots/shot-optic-a88-sight-1920.jpg"
-                  data-lightbox-alt="Looking through the EF88 optic: a magnified rock on red earth under black crosshairs with range marks below, the unmagnified landscape around the scope."
-                  data-lightbox-caption="EF88 sight picture &mdash; in-engine capture from the pre-alpha build, 29 Dec 2026. A presentation view, not gameplay.">
-            <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-optic-a88-sight-960.avif 960w, assets/screenshots/shot-optic-a88-sight-1920.avif 1920w" sizes="(max-width: 700px) 100vw, 600px">
-              <source type="image/webp" srcset="assets/screenshots/shot-optic-a88-sight-960.webp 960w, assets/screenshots/shot-optic-a88-sight-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 600px">
-              <img src="assets/screenshots/shot-optic-a88-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the EF88 optic: a magnified rock on red earth under black crosshairs with range marks below, the unmagnified landscape around the scope.">
-            </picture>
-            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> EF88 sight picture</span>
-          </button>
-        </li>
-        <li class="gallery__item">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/screenshots/shot-optic-a25-sight-1920.jpg"
-                  data-lightbox-alt="Looking through the SR-25 marksman scope: a magnified rock on red earth with a red centre mark and graduated reticle."
-                  data-lightbox-caption="SR-25 sight picture &mdash; in-engine capture from the pre-alpha build, 29 Dec 2026. A presentation view, not gameplay.">
-            <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-optic-a25-sight-960.avif 960w, assets/screenshots/shot-optic-a25-sight-1920.avif 1920w" sizes="(max-width: 700px) 100vw, 600px">
-              <source type="image/webp" srcset="assets/screenshots/shot-optic-a25-sight-960.webp 960w, assets/screenshots/shot-optic-a25-sight-1920.webp 1920w" sizes="(max-width: 700px) 100vw, 600px">
-              <img src="assets/screenshots/shot-optic-a25-sight-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Looking through the SR-25 marksman scope: a magnified rock on red earth with a red centre mark and graduated reticle.">
-            </picture>
-            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> SR-25 sight picture</span>
-          </button>
-        </li>
-        <li class="gallery__item gallery__item--wide">
-          <button class="gallery__btn" type="button"
-                  data-lightbox-src="assets/screenshots/shot-optic-a88-hip-1920.jpg"
-                  data-lightbox-alt="First-person view of the EF88 rifle and its optic held at the hip, facing a red earth rise lined with gum trees."
-                  data-lightbox-caption="EF88 and its optic, held at the hip &mdash; in-engine, 29 Dec 2026.">
-            <picture>
-              <source type="image/avif" srcset="assets/screenshots/shot-optic-a88-hip-960.avif 960w, assets/screenshots/shot-optic-a88-hip-1920.avif 1920w" sizes="(max-width: 1240px) 100vw, 1240px">
-              <source type="image/webp" srcset="assets/screenshots/shot-optic-a88-hip-960.webp 960w, assets/screenshots/shot-optic-a88-hip-1920.webp 1920w" sizes="(max-width: 1240px) 100vw, 1240px">
-              <img src="assets/screenshots/shot-optic-a88-hip-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="First-person view of the EF88 rifle and its optic held at the hip, facing a red earth rise lined with gum trees.">
-            </picture>
-            <span class="gallery__meta"><span class="badge badge--capture">In-engine</span> SR-25 and its scope, held at the hip</span>
-          </button>
-        </li>
-      </ul>
-
       <p class="section__note">
         These are presentation views of the pre&#8209;alpha models, not gameplay captures, and final art
         may differ. The MAF weapons belong to the fictional Musorian Armed Forces. See the
-        <a href="roadmap.html">development status</a> for where the work actually is, and the
         <a href="how-it-plays.html#training">training framework</a> for what each weapon unlocks.
       </p>
     </div>
   </section>
 
-  <!-- =========================== MAPS =========================== -->
+  <!-- ============================ MAPS ============================ -->
   <section class="section" id="maps" aria-labelledby="maps-title">
     <div class="shell">
       <header class="section__head">
@@ -1005,384 +956,112 @@
         <h2 id="maps-title" class="section__title">Nine maps, one fictional country</h2>
         <p class="section__lede">
           Nine original environments at different stages: three are finalising with the producer&rsquo;s
-          focus, and five remain work in progress. None is signed off yet. Layouts are designed from the
-          gameplay brief &mdash; sightlines, cover rhythm, rotation distances &mdash; not surveyed from any
-          real location. Every place is invented, and none reproduces a real training area or installation.
+          focus, and five remain work in progress. None is signed off yet. Every place is invented, and
+          none reproduces a real training area or installation. Pictures of the maps are in the
+          <a href="gallery.html">gallery</a>.
         </p>
       </header>
 
-      <figure class="atlas" aria-labelledby="atlas-title">
-        <div class="atlas__grid">
-          <svg class="atlas__canvas" viewBox="0 0 760 430" role="img" aria-labelledby="atlas-svg-title atlas-svg-desc">
-            <title id="atlas-svg-title">Illustrative survey atlas of the fictional Southern Spear country</title>
-            <desc id="atlas-svg-desc">A stylised fictional landmass with nine clickable markers: Red Gum Station, Dry River and Saltbush are finalising; Wandarra, Selat Canal, Ravenshoe Crossing, Bluestone, Lockyer Cross and Marringa Point are work in progress. Positions are illustrative and provisional.</desc>
-            <g class="atlas__gridline" aria-hidden="true">
-              <path d="M60 20V410M140 20V410M220 20V410M300 20V410M380 20V410M460 20V410M540 20V410M620 20V410M700 20V410M20 60H740M20 130H740M20 200H740M20 270H740M20 340H740M20 400H740"/>
-            </g>
-            <path class="atlas__field" d="M110 180 C120 100 210 55 315 62 C390 42 500 64 570 106 C630 140 664 208 640 276 C615 348 512 386 420 376 C322 400 198 376 142 314 C104 274 92 222 110 180 Z"/>
-            <g class="atlas__contour" aria-hidden="true">
-              <path d="M150 185 C160 128 228 88 318 92 C388 74 478 94 536 128 C586 156 614 210 596 264 C574 322 492 350 418 342 C330 364 226 346 178 298 C148 266 140 224 150 185 Z"/>
-              <path d="M196 196 C206 154 252 124 320 126 C372 112 440 128 482 152 C520 174 542 214 528 252 C512 294 452 314 394 308 C326 326 254 312 220 280 C198 256 190 226 196 196 Z"/>
-              <path d="M250 214 C260 188 292 170 330 172 C366 162 408 174 434 190 C458 206 470 228 462 250 C450 274 414 286 378 282 C336 294 292 284 270 264 C256 250 248 232 250 214 Z"/>
-            </g>
-            <g class="atlas__river" aria-hidden="true">
-              <path d="M420 80 C380 130 450 170 405 215 C360 260 420 300 380 368"/>
-              <path d="M566 142 C520 180 500 220 520 270"/>
-            </g>
-            <text class="atlas__caption" x="28" y="30">Illustrative atlas &mdash; provisional positions, not canonical geography</text>
-            <a href="#map-red-gum" class="atlas__marker" aria-label="Red Gum Station &mdash; finalising"><title>Red Gum Station &mdash; finalising</title><circle cx="238" cy="196" r="7"/><text x="128" y="179">RED GUM</text></a>
-            <a href="#map-wandarra" class="atlas__marker atlas__marker--wip" aria-label="Wandarra &mdash; work in progress"><title>Wandarra &mdash; work in progress</title><circle cx="322" cy="128" r="7"/><text x="336" y="124">WANDARRA</text></a>
-            <a href="#map-saltbush" class="atlas__marker" aria-label="Saltbush &mdash; finalising"><title>Saltbush &mdash; finalising</title><circle cx="340" cy="252" r="7"/><text x="354" y="257">SALTBUSH</text></a>
-            <a href="#map-dry-river" class="atlas__marker" aria-label="Dry River &mdash; finalising"><title>Dry River &mdash; finalising</title><circle cx="184" cy="274" r="7"/><text x="114" y="294">DRY RIVER</text></a>
-            <a href="#map-selat-canal" class="atlas__marker atlas__marker--wip" aria-label="Selat Canal &mdash; work in progress"><title>Selat Canal &mdash; work in progress</title><circle cx="522" cy="176" r="7"/><text x="536" y="172">SELAT CANAL</text></a>
-            <a href="#map-ravenshoe" class="atlas__marker atlas__marker--wip" aria-label="Ravenshoe Crossing &mdash; work in progress"><title>Ravenshoe Crossing &mdash; work in progress</title><circle cx="566" cy="248" r="7"/><text x="462" y="230">RAVENSHOE</text></a>
-            <a href="#map-bluestone" class="atlas__marker atlas__marker--wip" aria-label="Bluestone &mdash; work in progress"><title>Bluestone &mdash; work in progress</title><circle cx="286" cy="330" r="7"/><text x="190" y="354">BLUESTONE</text></a>
-            <a href="#map-lockyer-cross" class="atlas__marker atlas__marker--wip" aria-label="Lockyer Cross &mdash; work in progress"><title>Lockyer Cross &mdash; work in progress</title><circle cx="452" cy="118" r="7"/><text x="466" y="114">LOCKYER CROSS</text></a>
-            <a href="#map-marringa-point" class="atlas__marker atlas__marker--wip" aria-label="Marringa Point &mdash; work in progress"><title>Marringa Point &mdash; work in progress</title><circle cx="500" cy="334" r="7"/><text x="406" y="364">MARRINGA POINT</text></a>
-          </svg>
-          <div>
-            <p class="atlas__legend-title" id="atlas-title">Survey atlas, illustrative only</p>
-            <p class="atlas__legend-note">
-              An original sketch map of the fictional country, not a real place and not to scale. Marker
-              positions are provisional and do not define canon geography. Select a name to jump to its map card.
-            </p>
-            <ul class="atlas__legend" role="list">
-              <li class="is-finalising"><a href="#map-red-gum">Red Gum Station <small>Finalising</small></a></li>
-              <li><a href="#map-wandarra">Wandarra <small>WIP</small></a></li>
-              <li class="is-finalising"><a href="#map-saltbush">Saltbush <small>Finalising</small></a></li>
-              <li class="is-finalising"><a href="#map-dry-river">Dry River <small>Finalising</small></a></li>
-              <li><a href="#map-selat-canal">Selat Canal <small>WIP</small></a></li>
-              <li><a href="#map-ravenshoe">Ravenshoe Crossing <small>WIP</small></a></li>
-              <li><a href="#map-bluestone">Bluestone <small>WIP</small></a></li>
-              <li><a href="#map-lockyer-cross">Lockyer Cross <small>WIP</small></a></li>
-              <li><a href="#map-marringa-point">Marringa Point <small>WIP</small></a></li>
-            </ul>
-          </div>
-        </div>
-        <figcaption>Original illustration for this site. It is not a game asset, a real map or a final layout.</figcaption>
-      </figure>
-
-      <figure class="maphero">
-        <ul class="maphero__grid" role="list">
-          <li>
-            <button class="maphero__frame" type="button"
-                    data-lightbox-src="assets/screenshots/shot-map-redgum-station-1920.jpg"
-                    data-lightbox-alt="A track of red earth running past fence posts, boulders and grass trees towards a weathered timber shack under big gum trees."
-                    data-lightbox-caption="Red Gum Station, the shack in the gums &mdash; in-engine, 29 Dec 2026. HUD hidden; a presentation view, not gameplay.">
-              <picture>
-                <source type="image/avif" srcset="assets/screenshots/shot-map-redgum-station-960.avif 960w, assets/screenshots/shot-map-redgum-station-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 545px">
-                <source type="image/webp" srcset="assets/screenshots/shot-map-redgum-station-960.webp 960w, assets/screenshots/shot-map-redgum-station-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 545px">
-                <img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="1920" height="1080" loading="lazy" decoding="async"
-                     alt="A track of red earth running past fence posts, boulders and grass trees towards a weathered timber shack under big gum trees.">
-              </picture>
-              <span class="showcase__zoom" aria-hidden="true">View larger</span>
-            </button>
-            <p class="maphero__label"><strong>Red Gum Station</strong> &mdash; the shack under the gums.</p>
-          </li>
-          <li>
-            <button class="maphero__frame" type="button"
-                    data-lightbox-src="assets/screenshots/shot-map-dryriver-creek-1920.jpg"
-                    data-lightbox-alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond."
-                    data-lightbox-caption="Dry River, the creek &mdash; in-engine capture from the pre-alpha build, 29 Dec 2026. A presentation view, not gameplay.">
-              <picture>
-                <source type="image/avif" srcset="assets/screenshots/shot-map-dryriver-creek-960.avif 960w, assets/screenshots/shot-map-dryriver-creek-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 545px">
-                <source type="image/webp" srcset="assets/screenshots/shot-map-dryriver-creek-960.webp 960w, assets/screenshots/shot-map-dryriver-creek-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 545px">
-                <img src="assets/screenshots/shot-map-dryriver-creek-960.jpg" width="1920" height="1080" loading="lazy" decoding="async"
-                     alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond.">
-              </picture>
-              <span class="showcase__zoom" aria-hidden="true">View larger</span>
-            </button>
-            <p class="maphero__label"><strong>Dry River</strong> &mdash; the creek, windmill and water tank.</p>
-          </li>
-          <li>
-            <button class="maphero__frame" type="button"
-                    data-lightbox-src="assets/screenshots/shot-map-saltbush-homestead-1920.jpg"
-                    data-lightbox-alt="A bore windmill, timber yard rails and a red tractor among large orange boulders and saltbush, with the sun low over dry hills."
-                    data-lightbox-caption="Saltbush, the bore and the yard &mdash; in-engine, 29 Dec 2026. A presentation view, not gameplay.">
-              <picture>
-                <source type="image/avif" srcset="assets/screenshots/shot-map-saltbush-homestead-960.avif 960w, assets/screenshots/shot-map-saltbush-homestead-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 405px">
-                <source type="image/webp" srcset="assets/screenshots/shot-map-saltbush-homestead-960.webp 960w, assets/screenshots/shot-map-saltbush-homestead-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 405px">
-                <img src="assets/screenshots/shot-map-saltbush-homestead-960.jpg" width="1920" height="1080" loading="lazy" decoding="async"
-                     alt="A bore windmill, timber yard rails and a red tractor among large orange boulders and saltbush, with the sun low over dry hills.">
-              </picture>
-              <span class="showcase__zoom" aria-hidden="true">View larger</span>
-            </button>
-            <p class="maphero__label"><strong>Saltbush</strong> &mdash; the homestead and its bore windmill.</p>
-          </li>
-        </ul>
-        <figcaption>
-          Three of the nine maps, straight from the engine: Red Gum Station, Dry River and Saltbush.
-          Captured October to December&nbsp;2026 with the HUD hidden. Presentation views, not gameplay captures;
-          the other maps follow on the <a href="gallery.html">gallery</a>.
-        </figcaption>
-      </figure>
-
       <ul class="map-grid">
-        <li class="map-card" id="map-red-gum">
+        <li class="map-card map-card--compact" id="map-red-gum">
           <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Red Gum Station</h3>
           <p class="map-card__terrain">Large outback station, 1 km</p>
-          <p>A 1 km landscape of open paddocks, gum&#8209;tree lines, fences and a homestead. It is the
-          long approach and the open ground between cover &mdash; the case the smaller maps cannot test. A
-          drop&#8209;off camp at each end carries parked patrol vehicles, with a second shack, a roadside
-          checkpoint and a soundscape of its own.</p>
+          <p>A 1 km landscape of open paddocks, gum&#8209;tree lines, fences and a homestead: the long approach and the open ground between cover.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Long approach, open ground between cover</dd></div>
-            <div><dt>State</dt><dd><strong>Finalising.</strong> 6 rules pass, 2 fail (open crossing p90 30 m,
-            cover density 0.2). Navmesh covers 40% of walkable ground. Tracked bot round: 58 of 61 left
-            the start, 10 reached an objective, 0 stalls.</dd></div>
+            <div><dt>Style</dt><dd>Long approach, open ground between cover</dd></div>
+            <div><dt>Audit</dt><dd><strong>Finalising.</strong> 6 rules pass, 2 fail (open crossing p90 30 m, cover density 0.2). Navmesh covers 40% of walkable ground. Tracked bot round: 58 of 61 left the start, 10 reached an objective, 0 stalls.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-dry-river">
+        <li class="map-card map-card--compact" id="map-dry-river">
           <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Dry River</h3>
           <p class="map-card__terrain">Rural Australian training area</p>
-          <p>The vertical&#8209;slice test bed: a creek bed, scrub and farm structures, built to prove two
-          teams, faction presentation, an objective sequence, the round lifecycle and a dedicated
-          server. Now 340 &times; 240 m and dressed from cleared asset packs rather than blocks, and in
-          December 2026 rebuilt around its creek &mdash; shelters, corrugated iron, sandbag sangars, barns, a windmill, wells.</p>
+          <p>The vertical&#8209;slice test bed, 340 &times; 240 m: a creek bed, scrub and farm structures, rebuilt around its creek in December&nbsp;2026.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Rotations, concealed approach</dd></div>
-            <div><dt>State</dt><dd><strong>Finalising.</strong> Last audit, before the creek rebuild: fails open crossing (p90 24 m), max sightline
-            (363 m) and spawn exposure (9 of 64). Cover density passes; hard:soft is 0.87. Built and
-            dressed; navigation and balance remain open.</dd></div>
+            <div><dt>Style</dt><dd>Rotations, concealed approach</dd></div>
+            <div><dt>Audit</dt><dd><strong>Finalising.</strong> Last audit, before the creek rebuild: fails open crossing (p90 24 m), max sightline (363 m) and spawn exposure (9 of 64). Cover density passes. Navigation and balance remain open.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-selat-canal">
+        <li class="map-card map-card--compact" id="map-selat-canal">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Selat Canal</h3>
           <p class="map-card__terrain">Urban canal district</p>
-          <p>The only map set in a built environment rather than open terrain, and the only Special
-          Forces map. It tests close&#8209;quarters and interior fighting at ranges Dry River deliberately
-          rules out.</p>
+          <p>The only map set in a built environment, and the only Special Forces map: close&#8209;quarters and interior fighting at ranges Dry River rules out.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Close quarters, interiors</dd></div>
-            <div><dt>State</dt><dd><strong>WIP.</strong> Navmesh 97% and cover density pass; spawn exposure
-            11 of 64 and walk parity 60.7 / 14.2 / 43.5% fail. Phase starts proposed, dry run only.</dd></div>
+            <div><dt>Style</dt><dd>Close quarters, interiors</dd></div>
+            <div><dt>Audit</dt><dd><strong>WIP.</strong> Navmesh 97% and cover density pass; spawn exposure 11 of 64 and walk parity 60.7 / 14.2 / 43.5% fail. Phase starts proposed, dry run only.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-saltbush">
+        <li class="map-card map-card--compact" id="map-saltbush">
           <p class="map-card__state"><span class="badge badge--live">Finalising</span> <span class="map-card__phase">Producer focus</span></p>
           <h3 class="map-card__name">Saltbush</h3>
           <p class="map-card__terrain">Open semi&#8209;arid range</p>
-          <p>Exists to answer one question: whether the project&rsquo;s engagement ranges still work past
-          200 m. It is the long&#8209;sightline case, an outback station with a rocky dam, timber stock yards, a homestead and bore windmills.</p>
+          <p>The long&#8209;sightline case: an outback station with a rocky dam, timber stock yards, a homestead and bore windmills, built to test ranges past 200 m.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Long&#8209;range open ground, ridges and basin</dd></div>
-            <div><dt>State</dt><dd><strong>Finalising.</strong> Rebuilt 27&nbsp;December&nbsp;2026: 8 rules pass, 1 fails (max sightline 354 m). Median walks to each objective are within 10% between teams. A bot round captured all three objectives. No human round yet.</dd></div>
+            <div><dt>Style</dt><dd>Long&#8209;range open ground, ridges and basin</dd></div>
+            <div><dt>Audit</dt><dd><strong>Finalising.</strong> Rebuilt 27 December 2026: 8 rules pass, 1 fails (max sightline 354 m). Median walks to each objective are within 10% between teams. A bot round captured all three objectives. No human round yet.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-bluestone">
+        <li class="map-card map-card--compact" id="map-bluestone">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Bluestone</h3>
           <p class="map-card__terrain">Slate quarry</p>
-          <p>A flooded slate pit converted from a studio diorama into a playable outdoor level: the
-          showroom and its light bars stripped out, open&#8209;day lighting and fog instead, complex
-          collision, a rim at each side&rsquo;s measured edge, and a loading bay, a cutting face and spoil
-          heaps as objectives.</p>
+          <p>A flooded slate pit converted from a studio diorama into a playable outdoor level: a loading bay, a cutting face and spoil heaps as objectives.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Confined pit, elevation changes</dd></div>
-            <div><dt>State</dt><dd><strong>WIP.</strong> 3&ndash;4 rules pass, 5 fail (spawn exposure 64 of 64,
-            parity 62 / 65% at A / C, cover density 0.06). The 3% navmesh figure is stale pending a bake.
-            Phase starts applied.</dd></div>
+            <div><dt>Style</dt><dd>Confined pit, elevation changes</dd></div>
+            <div><dt>Audit</dt><dd><strong>WIP.</strong> 3&ndash;4 rules pass, 5 fail (spawn exposure 64 of 64, parity 62 / 65% at A / C, cover density 0.06). The 3% navmesh figure is stale pending a bake. Phase starts applied.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-wandarra">
+        <li class="map-card map-card--compact" id="map-wandarra">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Wandarra</h3>
           <p class="map-card__terrain">Country township, urban training</p>
-          <p>An invented township laid out for close&#8209;quarters clearing and doorway work: two streets
-          crossing at the centre, a church square, a fenced depot compound and a park, dressed with Australian
-          gums, grass, a windmill and water tower, kangaroos, fallen timber, sandbag nests, concrete barricades
-          and a wooden watchtower.</p>
+          <p>An invented township for close&#8209;quarters clearing and doorway work: two crossing streets, a church square, a depot compound and a park.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Street fighting, building clearing, mid&#8209;range along the streets</dd></div>
-            <div><dt>State</dt><dd><strong>WIP.</strong> 7 rules pass, 2 fail (open crossing p90 30 m,
-            max sightline 310 m). Navmesh 100%. Tracked bot round: 72 of 76 left the start, 14 reached an
-            objective, 0 stalls.</dd></div>
+            <div><dt>Style</dt><dd>Street fighting, building clearing</dd></div>
+            <div><dt>Audit</dt><dd><strong>WIP.</strong> 7 rules pass, 2 fail (open crossing p90 30 m, max sightline 310 m). Navmesh 100%. Tracked bot round: 72 of 76 left the start, 14 reached an objective, 0 stalls.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-ravenshoe">
+        <li class="map-card map-card--compact" id="map-ravenshoe">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Ravenshoe Crossing</h3>
           <p class="map-card__terrain">Fictional high&#8209;country crossing</p>
-          <p>A gorge crossed by a 68 m iron lattice&#8209;girder road bridge, with a stone gatehouse on the
-          far abutment and a playable creek bed beneath giving a second lane. The bridge, the gatehouse
-          and the gorge are original geometry; cleared asset packs dress them.</p>
+          <p>A gorge crossed by a 68 m iron lattice&#8209;girder road bridge, with a stone gatehouse and a playable creek bed beneath giving a second lane.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Chokepoint control across a crossing</dd></div>
-            <div><dt>State</dt><dd><strong>WIP.</strong> Spawn exposure 64 of 64 across the gorge, Objective B
-            parity 69% and max sightline 336 m; cover density passes. Phase plan written, dry run only.</dd></div>
+            <div><dt>Style</dt><dd>Chokepoint control across a crossing</dd></div>
+            <div><dt>Audit</dt><dd><strong>WIP.</strong> Spawn exposure 64 of 64 across the gorge, Objective B parity 69% and max sightline 336 m; cover density passes. Phase plan written, dry run only.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-lockyer-cross">
+        <li class="map-card map-card--compact" id="map-lockyer-cross">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Lockyer Cross</h3>
           <p class="map-card__terrain">Green farming valley at daybreak</p>
-          <p>The first green map: a fictional farm around Ironbark Station, a Queenslander homestead on
-          stumps, with machinery sheds, hay bales and rail fences across long grass.</p>
+          <p>The first green map: a fictional farm around Ironbark Station, with a homestead on stumps, machinery sheds, hay bales and rail fences.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Farm buildings and open paddock, two objectives</dd></div>
-            <div><dt>State</dt><dd><strong>WIP.</strong> New in December 2026. All 80 test walks reach both
-            objectives and no start is exposed; open crossing, cover density and the longest sightline
-            (354 m) still fail. A full bot match has not been measured.</dd></div>
+            <div><dt>Style</dt><dd>Farm buildings and open paddock</dd></div>
+            <div><dt>Audit</dt><dd><strong>WIP.</strong> New in December 2026. All 80 test walks reach both objectives and no start is exposed; open crossing, cover density and the longest sightline (354 m) still fail. A full bot match has not been measured.</dd></div>
           </dl>
         </li>
-
-        <li class="map-card" id="map-marringa-point">
+        <li class="map-card map-card--compact" id="map-marringa-point">
           <p class="map-card__state"><span class="badge badge--wip">WIP</span></p>
           <h3 class="map-card__name">Marringa Point</h3>
-          <p class="map-card__terrain">Coastal shelf, headland and dunes &middot; names provisional</p>
-          <p>A fictional coastal shelf with a beach&#8209;edge boundary, a headland and a dune camp. It
-          began as a cleared coastal showcase and is now a Phase 1 blockout with three sequential
-          objectives, dressed with ghost gums, cover and grass.</p>
+          <p class="map-card__terrain">Coastal shelf, headland and dunes</p>
+          <p>A fictional coastal shelf with a headland and a dune camp: a Phase 1 blockout with three sequential objectives, dressed with ghost gums and cover.</p>
           <dl class="map-card__meta">
-            <div><dt>Engagement</dt><dd>Open coastal approach, three objectives</dd></div>
-            <div><dt>State</dt><dd><strong>WIP.</strong> After nav-block fixes, 44 of 48 test routes resolve
-            and 4 are partial; the navmesh was rebuilt in memory and still needs a confirmed save. Bot round:
-            66 of 78 left deployment, 47 reached an objective, 0 stalls. Cover density 0.24; parity
-            59&ndash;83% (not re-measured since 26 Oct).</dd></div>
+            <div><dt>Style</dt><dd>Open coastal approach, three objectives</dd></div>
+            <div><dt>Audit</dt><dd><strong>WIP.</strong> After nav&#8209;block fixes, 44 of 48 test routes resolve and 4 are partial; the navmesh was rebuilt in memory and still needs a confirmed save. Bot round: 66 of 78 left deployment, 47 reached an objective, 0 stalls.</dd></div>
           </dl>
         </li>
       </ul>
 
-      <div class="card maps__audit">
-        <h3 class="maps__audit-title">Where the nine maps stand</h3>
-        <p>
-          Readiness is recorded honestly. The producer&rsquo;s direction (26&nbsp;October&nbsp;2026) split
-          the maps into <strong>finalising</strong> and <strong>work in progress</strong>. Finalising maps
-          are the focus until each passes its audit, a tracked bot round and the producer&rsquo;s look; the
-          others are measured and still open. <strong>None is producer-accepted yet</strong>, and no map is
-          signed off.
-        </p>
-        <dl class="kv">
-          <div>
-            <dt>Finalising</dt>
-            <dd><strong>Red Gum Station, Dry River, Saltbush.</strong> Dry River and Saltbush were rebuilt in
-            December 2026; audit gaps remain in crossing distance, sightlines or cover mix.</dd>
-          </div>
-          <div>
-            <dt>Work in progress</dt>
-            <dd><strong>Wandarra, Selat Canal, Ravenshoe Crossing, Bluestone, Lockyer Cross, Marringa Point.</strong>
-            Latest audit figures are from Sessions 119&ndash;120; several have known navigation or spawn
-            issues to close.</dd>
-          </div>
-          <div>
-            <dt>How it is measured</dt>
-            <dd>A read-only in-editor audit and tracked PIE bot rounds measure cover, crossing distance,
-            sightlines, spawn exposure and walk parity. They do not measure whether a map is <em>fun</em>,
-            and navigation bakes are still attended editor work.</dd>
-          </div>
-        </dl>
-        <p class="section__note">
-          Figures come from <code>Docs/CURRENT_STATE.md</code> &sect;4.3 and
-          <code>Docs/MAPS_PLAYABILITY_AUDIT.md</code>; they are pre-alpha measurements and will change.
-          Every map is an original, fictional location. For a compact view of the measured gates, see the
-          <a href="status.html#maps">build status page</a>.
-        </p>
-      </div>
+      <p class="section__note">
+        The <a href="status.html">build status board</a> keeps the full audit table for each map.
+      </p>
     </div>
   </section>
 
-  <!-- ====================== OFFICIAL IDENTITY ====================== -->
-  <section class="section section--band identity" id="identity" aria-labelledby="identity-title">
-    <div class="shell identity__inner">
-      <div class="identity__copy">
-        <p class="eyebrow">Official identity</p>
-        <h2 id="identity-title" class="section__title">The Southern Spear mark</h2>
-        <p class="section__lede">
-          The official mark pairs a spear with the Australian continent and the Southern Cross, framed
-          on topographic contours. The emblem, stacked lockup and horizontal banner are approved brand
-          assets: use them unaltered, and never recolour or redraw them.
-        </p>
-        <ul class="identity__list" role="list">
-          <li><strong>Emblem</strong> &mdash; spear, continent and Southern Cross, cropped from the approved badge</li>
-          <li><strong>Stacked lockup</strong> &mdash; emblem and wordmark on the brass-framed plate</li>
-          <li><strong>Horizontal banner</strong> &mdash; the wide header mark for articles, streams and covers</li>
-        </ul>
-        <p class="identity__actions">
-          <a class="btn btn--brass" href="presskit.html#brand">Open the brand kit</a>
-          <a class="btn btn--outline" href="gallery.html#brand">See the marks</a>
-        </p>
-      </div>
-      <figure class="identity__figure">
-        <picture>
-          <source type="image/avif" srcset="assets/brand/southern-spear-banner-960.avif 960w, assets/brand/southern-spear-banner-1920.avif 1920w" sizes="(max-width: 900px) 92vw, 680px">
-          <source type="image/webp" srcset="assets/brand/southern-spear-banner-960.webp 960w, assets/brand/southern-spear-banner-1920.webp 1920w" sizes="(max-width: 900px) 92vw, 680px">
-          <img src="assets/brand/southern-spear-banner-1280.jpg" width="1280" height="320" loading="lazy" decoding="async" alt="Official Southern Spear horizontal banner with the emblem and the project wordmark.">
-        </picture>
-        <figcaption>Official horizontal banner &middot; one of the approved marks in the brand kit.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <!-- ====================== GO DEEPER ====================== -->
-  <section class="section" id="explore" aria-labelledby="explore-title">
-    <div class="shell">
-      <header class="section__head">
-        <p class="eyebrow">Go deeper</p>
-        <h2 id="explore-title" class="section__title">The rest of the project, on its own pages</h2>
-        <p class="section__lede">
-          This page is the short version. Training, the match model, every capture, the roadmap and the full
-          session log each have a page of their own.
-        </p>
-      </header>
-      <ul class="explore" role="list">
-        <li class="explore__item reveal">
-          <a class="explore__card" href="how-it-plays.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-map-lockyer-house-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A dark timber Queenslander homestead with wide verandahs on a green paddock at daybreak, round hay bales and a parked van in golden light."></span>
-            <span class="explore__body"><span class="explore__kicker">Training and operations</span><strong class="explore__title">How a match plays</strong>
-              <span class="explore__text">Qualification, roles, the objective, and one match seen from two sides.</span><span class="explore__go" aria-hidden="true">Read more &rarr;</span></span>
-          </a>
-        </li>
-        <li class="explore__item reveal">
-          <a class="explore__card" href="gallery.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-map-saltbush-homestead-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A bore windmill, timber yard rails and a red tractor among large orange boulders and saltbush, with the sun low over dry hills."></span>
-            <span class="explore__body"><span class="explore__kicker">Captures and concept art</span><strong class="explore__title">The gallery</strong>
-              <span class="explore__text">Every in-engine capture, dated, plus the concept board, each one labelled.</span><span class="explore__go" aria-hidden="true">Open the gallery &rarr;</span></span>
-          </a>
-        </li>
-        <li class="explore__item reveal">
-          <a class="explore__card" href="status.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A track of red earth running past fence posts, boulders and grass trees towards a weathered timber shack under big gum trees."></span>
-            <span class="explore__body"><span class="explore__kicker">Honest build board</span><strong class="explore__title">Build status</strong>
-              <span class="explore__text">What is built, what is partial, what is still design only and what is blocked.</span><span class="explore__go" aria-hidden="true">See what is built &rarr;</span></span>
-          </a>
-        </li>
-        <li class="explore__item reveal">
-          <a class="explore__card" href="devlog.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-soldiers-3acr-rocks-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="Four 3 ACR soldiers in camouflage running across dry ground with rifles and a machine gun up, long shadows behind them and boulders beside the track."></span>
-            <span class="explore__body"><span class="explore__kicker">Short open updates</span><strong class="explore__title">Devlog</strong>
-              <span class="explore__text">The recent work in short player updates, with an RSS feed and links to the full log.</span><span class="explore__go" aria-hidden="true">Read the updates &rarr;</span></span>
-          </a>
-        </li>
-        <li class="explore__item reveal">
-          <a class="explore__card" href="roadmap.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-map-redgum-station-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A track of red earth running past fence posts, boulders and grass trees towards a weathered timber shack under big gum trees."></span>
-            <span class="explore__body"><span class="explore__kicker">Status and route forward</span><strong class="explore__title">The roadmap</strong>
-              <span class="explore__text">Where the project is, seven phases, and the order of work from here.</span><span class="explore__go" aria-hidden="true">See the plan &rarr;</span></span>
-          </a>
-        </li>
-        <li class="explore__item reveal">
-          <a class="explore__card" href="changelog.html">
-            <span class="explore__img"><img src="assets/screenshots/shot-map-dryriver-creek-960.jpg" width="960" height="540" loading="lazy" decoding="async" alt="A muddy creek on Dry River reflecting gum trees, with reeds along red earth banks and a windmill, shed, footbridge and water tank beyond."></span>
-            <span class="explore__body"><span class="explore__kicker">Evidence, not narrative</span><strong class="explore__title">The changelog</strong>
-              <span class="explore__text">Every working session: what was done, how it was tested, what is next.</span><span class="explore__go" aria-hidden="true">Read the log &rarr;</span></span>
-          </a>
-        </li>
-      </ul>
-      <p class="prealpha-banner" role="note"><strong>Pre&#8209;alpha.</strong> There is no playable build and no public download yet. It is planned for Steam, with no release date set.</p>
-    </div>
-  </section>
-
-  <!-- =========================== FAQ =========================== -->
+  <!-- ============================= FAQ ============================= -->
   <section class="section section--band" id="faq" aria-labelledby="faq-title">
     <div class="shell shell--narrow">
       <header class="section__head">
@@ -1391,7 +1070,7 @@
       </header>
 
       <div class="faq">
-        <details class="faq__item">
+<details class="faq__item">
           <summary>What is Southern Spear?</summary>
           <div class="faq__body">
             <p>An original, free, community&#8209;developed Australian&#8209;inspired tactical multiplayer
@@ -1399,7 +1078,7 @@
             Starter Game as its foundation, and is in pre&#8209;alpha development.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Is the game playable?</summary>
           <div class="faq__body">
             <p>No. There is no public build and no playable release. The editor target compiles cleanly
@@ -1407,14 +1086,14 @@
             play.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Is there a release date?</summary>
           <div class="faq__body">
             <p>No release date has been announced. The project publishes its phases and session log
             instead, and has not committed to a schedule.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Is the project associated with the Australian Defence Force?</summary>
           <div class="faq__body">
             <p>No. Southern Spear is a work of fiction. It is not endorsed, sponsored, developed or
@@ -1423,7 +1102,7 @@
             real base, installation or operationally useful site.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Is it connected to America&rsquo;s Army?</summary>
           <div class="faq__body">
             <p>It is inspired by them, but it is not connected to them. Southern Spear takes its
@@ -1437,7 +1116,7 @@
             United States military material is coincidental.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Where will it be available?</summary>
           <div class="faq__body">
             <p>Steam is the planned storefront. Development is pre&#8209;alpha, so nothing is listed
@@ -1445,7 +1124,7 @@
             the Discord first.</p>
           </div>
         </details>
-        <details class="faq__item" id="faq-pc-specs">
+<details class="faq__item" id="faq-pc-specs">
           <summary>What PC will I need?</summary>
           <div class="faq__body">
             <p>Minimum and recommended specifications have <strong>not been measured yet</strong>, so none
@@ -1480,21 +1159,14 @@
             guess until the numbers are measured.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Will the game be free?</summary>
           <div class="faq__body">
             <p>The project is being developed as free to play, with no loot boxes, no flashy cosmetics and no pay&#8209;to&#8209;win
             mechanics. Donations are not currently being accepted.</p>
           </div>
         </details>
-        <details class="faq__item">
-          <summary>Which engine does it use?</summary>
-          <div class="faq__body">
-            <p>Unreal Engine 5.8, with the Lyra Starter Game vendored in as the multiplayer
-            foundation. Unreal Engine is a trademark of Epic Games, Inc.</p>
-          </div>
-        </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>How can people follow development?</summary>
           <div class="faq__body">
             <p>This website publishes a <a href="status.html">build status board</a>, a short
@@ -1506,14 +1178,14 @@
             server</a> for discussion.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Can people contribute?</summary>
           <div class="faq__body">
             <p>Not at present. The game repository is private, and the game itself is not open source.
             The website and the documentation published alongside it are in a public repository.</p>
           </div>
         </details>
-        <details class="faq__item">
+<details class="faq__item">
           <summary>Will there be community testing?</summary>
           <div class="faq__body">
             <p>Community testing has not yet been announced or scheduled. The roadmap includes a phase
@@ -1525,44 +1197,42 @@
     </div>
   </section>
 
-  <!-- ===================== COMMUNITY / JOIN ===================== -->
-  <section class="section section--join" id="community" aria-labelledby="community-title">
+  <!-- =========================== DOWNLOAD =========================== -->
+  <section class="section section--band section--download" id="download" aria-labelledby="download-title">
     <div class="shell">
       <header class="section__head section__head--center">
-        <p class="eyebrow">Follow</p>
-        <h2 id="community-title" class="section__title">Follow the build</h2>
+        <p class="eyebrow">Get the game</p>
+        <h2 id="download-title" class="section__title">Download &mdash; to be confirmed</h2>
         <p class="section__lede">
-          There is nothing to download yet. The honest way to follow the project is to read the log and
-          join the conversation.
+          Southern Spear is pre&#8209;alpha. There is no public build and no download yet; the store page,
+          the first build and the date are all still to be confirmed.
         </p>
       </header>
 
-      <div class="card-grid card-grid--3">
+      <div class="card-grid card-grid--3 download__cards">
         <article class="card card--action">
-          <h3 class="card__title">Read the changelog</h3>
-          <p>Every session, with test results, defects and the next action.</p>
-          <p><a class="btn btn--outline btn--sm" href="changelog.html">Open the changelog</a></p>
+          <p class="card__badge"><span class="badge badge--wip">TBC</span></p>
+          <h3 class="card__title">Steam &mdash; not listed yet</h3>
+          <p class="download__text">Steam is the planned storefront. Nothing is listed, so there is no wishlist page to link yet. When a verified build exists, this page will name its version and date.</p>
         </article>
         <article class="card card--action">
-          <h3 class="card__title">Join the Discord</h3>
-          <p>Talk to the team, follow development and hear about playtests when they open.</p>
-          <p><a class="btn btn--brass btn--sm" href="https://discord.gg/GHNCFQrDND" rel="noopener">Join the Discord</a></p>
+          <p class="card__badge"><span class="badge badge--live">Closed alpha</span></p>
+          <h3 class="card__title">Testers, through the launcher</h3>
+          <p class="download__text">The closed alpha is for testers only. They sign in to the launcher with a recovery code and install the private pre&#8209;alpha channel.</p>
+          <a class="btn btn--outline btn--sm" href="#launcher">See the launcher</a>
         </article>
         <article class="card card--action">
-          <h3 class="card__title">Website source</h3>
-          <p>This site and its published documentation are in a public repository.</p>
-          <p><a class="btn btn--outline btn--sm" href="https://github.com/theantipopau/southernspear-site" rel="noopener">View on GitHub</a></p>
+          <p class="card__badge"><span class="badge badge--capture">Follow</span></p>
+          <h3 class="card__title">Hear about it first</h3>
+          <p class="download__text">Announcements go to the Discord and this site first. Donations are not being accepted.</p>
+          <a class="btn btn--brass btn--sm" href="https://discord.gg/GHNCFQrDND" rel="noopener">Join the Discord</a>
         </article>
       </div>
 
-      <div class="notice notice--muted">
-        <h3 class="notice__title">No public build</h3>
-        <p>
-          Southern Spear is pre&#8209;alpha. There is no release to download. Donations are not being
-          accepted. When a verified build exists, this page will state its version and date from the
-          release metadata.
-        </p>
-      </div>
+      <p class="section__note section__note--center">
+        Read the <a href="roadmap.html">roadmap</a> for what is next, or the
+        <a href="status.html">build status</a> for what exists today.
+      </p>
     </div>
   </section>
 </main>

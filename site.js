@@ -1220,6 +1220,59 @@
     host.setAttribute("aria-busy", "false");
   }
 
+  /* Home page: the latest four sessions, read from the changelog. Each card
+     keeps the log's own words, reduced to whole sentences, and links to the
+     full session. */
+  function shortSummary(markdown, limit) {
+    var text = plain(markdown);
+    var sentences = text.match(/\S[\s\S]*?[.!?](?=\s|$)/g) || [];
+    var out = "";
+    for (var i = 0; i < sentences.length; i++) {
+      var next = (out ? out + " " : "") + sentences[i].trim();
+      if (next.length > limit) break;
+      out = next;
+    }
+    // A very short first sentence ("Bot unstick timing (E2).") says too little on
+    // its own; fall back to a word-boundary clip of the whole bullet.
+    if (out && out.length >= 60) return out;
+    return clip(text, limit);
+  }
+
+  function renderHomeUpdates(sessions) {
+    var host = document.getElementById("home-updates");
+    if (!host) return;
+    clear(host);
+    if (!sessions || !sessions.length) {
+      host.appendChild(el("p", "loading-note", "No sessions are recorded yet."));
+      host.setAttribute("aria-busy", "false");
+      return;
+    }
+    sessions.slice(0, 4).forEach(function (session) {
+      var card = el("article", "update-card");
+      var meta = el("p", "update-card__meta");
+      meta.appendChild(el("span", null, formatDate(session.date)));
+      if (session.number) meta.appendChild(el("span", null, "Session " + session.number));
+      card.appendChild(meta);
+      var title = String(session.title || session.heading)
+        .replace(/^\(\d{4}-\d{2}-\d{2}\)\s*:?\s*/, "")
+        .replace(/^\d{4}-\d{2}-\d{2}\s*[:\u2014-]?\s*/, "");
+      card.appendChild(el("h3", "update-card__title", clip(title, 120)));
+      var points = listItems(sectionOf(session.source, "COMPLETED"), 2);
+      if (points.length) {
+        var ul = el("ul", "update-card__points");
+        points.forEach(function (item) {
+          ul.appendChild(el("li", null, shortSummary(item, 180)));
+        });
+        card.appendChild(ul);
+      }
+      var link = el("a", "update-card__link", "Read session " + session.number + " \u2192");
+      link.href = "changelog.html#" + session.slug;
+      card.appendChild(link);
+      host.appendChild(card);
+    });
+    host.setAttribute("aria-busy", "false");
+  }
+
   function renderChangelog(sessions) {
     var host = document.getElementById("changelog-list");
     var filterHost = document.getElementById("changelog-filters");
@@ -1657,10 +1710,16 @@
       } catch (error) {
         reportError(document.getElementById("latest-update"), "The latest update", error.message);
       }
+      try {
+        renderHomeUpdates(sessions);
+      } catch (error) {
+        reportError(document.getElementById("home-updates"), "Recent updates", error.message);
+      }
       renderStatusWhenReady();
     }).catch(function (error) {
       reportError(document.getElementById("changelog-list"), "The changelog", error.message);
       reportError(document.getElementById("latest-update"), "The latest update", error.message);
+      reportError(document.getElementById("home-updates"), "Recent updates", error.message);
       reportError(document.getElementById("status"), "Development status", error.message);
     }).then(revealFragment);
   }

@@ -17303,3 +17303,55 @@ The producer asked for the bot tuning that needs no bot tree edits: finish the w
 ### NEXT ACTION
 
 Make the FSR and AntiLag2 plugins load in the packaged client (or remove the rows that depend on them) and fix the dynamic resolution wiring, then repeat the packaged Settings sweep and check that RenderRes follows the FSR quality ratio, frame generation doubles the presented rate, and dynamic resolution moves the render resolution.
+
+## Session 182 (2026-12-31): website home page rebuilt — launcher snapshots, anti-cheat section, in-engine captures, live updates and a Download (TBC) section
+
+The producer said the website home page looked a little bit messy and asked for a middle ground between an informative page, updates and a download link (to be confirmed), with snapshots of the launcher, the anti-cheat and in-game pictures, using the studio's other site (Palmetto) and four game sites as structure references. Only the home page was rebuilt; it keeps the Southern Spear look (brass and ink) and the existing head, hero artwork, film, 11 weapon cards, 11 of the 12 FAQ entries (the "Which engine does it use?" entry was dropped: the hero fact and overview already name the engine) and footer.
+
+### COMPLETED
+
+- **Home page rebuilt (`Site/index.html`; 91,137 bytes, 1,343 lines).** Section order: hero (Download TBC -> #download, Watch the film, Join the Discord); Where the game is now (three menu screens: main menu, class select, match results; "In the build" and "Not done yet" cards); Straight from the build (five in-engine captures and an Open the gallery button); the film; the launcher (four numbered facts and four launcher snapshots); The server decides (anti-cheat: four check cards, a "not here yet" note and sources); Recent work, in the open (four cards read from `data/CHANGELOG.md` at load, plus Devlog, Roadmap and RSS cards); then the existing overview, features (four pillars), loadout (11 weapons, compact cards), maps (nine, compact cards), FAQ (11 entries) and Download — to be confirmed (Steam TBC, Closed alpha through the launcher, Discord). Removed: the hero peek, visual reel, identity, explore and community sections (no other page links to them). The anchors other pages link to (`#overview`, `#features`, `#loadout`, `#maps`, `#faq`, the nine `#map-*` ids) are kept.
+- **Header matches the other pages:** brand, Home (`aria-current="page"`), How it plays, Gallery, Status, Devlog, Roadmap, Changelog, FAQ and Discord.
+- **Launcher snapshots (new; four local PNGs, twelve web files).** `Docs/images/launcher/launcher-play-signed-out.png`, `launcher-play-install.png`, `launcher-settings.png`, `launcher-servers.png` (1278 x 770) are strict crops of the Session 176 window screenshots 01, 03, 11 and 12 (`Docs/evidence/s176/shots/`) with the top 38 px title bar removed (the throwaway account name was in it; the page note says the title bar is cropped). `Tools/build_site_assets.py` gains `build_launcher` (`--only launcher` run), writing 1100 x 663 AVIF, WebP and JPEG to `Site/assets/launcher/`. Captions state that the install snapshot shows a three-file test fixture and is not a game build.
+- **Launcher facts (from `Launcher/README.md`, Sessions 175-176):** file-by-file install and update with size and SHA-256 checks and no administrator rights; Verify / repair hashes installed files and repairs only the missing or changed ones; sign-in with one recovery code, no email or password (the backend stores the code's hash, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md`); the server browser lists servers from the backend and is empty because nothing is hosted.
+- **Anti-cheat copy (from ADR-044, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` and Sessions 109, 116, 123, 148):** the server checks origin, direction, reach, fire rate, target team and line of sight before damage; reject mode is the default in the current build (`ss.HitValidation 2`); the packaged forged-shot test (Session 148: forged origin, direction, range, target position, contents and fire rate refused, honest shot did damage, log-only control did damage); lag compensation favours the shooter with a 250 ms cap, two listen-server clients at about 150 ms and again with 5% packet loss (Session 116). "Not here yet": no third-party anti-cheat and no kernel driver (OH-07 on the roadmap), the closed alpha runs on listen servers, no public ranked play.
+- **Updates cards on load (`Site/site.js`):** `renderHomeUpdates` reads `data/CHANGELOG.md` and fills `#home-updates` with the two newest COMPLETED bullets of the four newest sessions, each card linked to `changelog.html#<slug>`; the title is clipped at 120 characters, and each bullet is reduced to whole sentences (plain text, up to 180 characters; a word-boundary clip when the first sentence is shorter than 60 characters, so a bare lead such as "Bot unstick timing (E2)." does not stand alone). A failed fetch reports into `#home-updates` as well as the other hosts. No new request: the same file `renderLatestUpdate` already reads.
+- **Styles (`Site/styles.css`):** Session 182 block at the end of the file (launcher strip and snapshot grid, check cards, update cards, download band, compact loadout and map cards, screen gallery). Other pages were not edited.
+- **Layout changes after review:** the launcher facts became a four-column strip with the four snapshots in a 2 x 2 grid at full width (the right-hand shots were only 284 px wide); the loadout key column is 108 px so "MUZZLE SPEED" stays on one line; the overview fact grid got a ninth fact (Release date: Not announced) so the 3 x 3 grid has no empty cell; `.update-card` got `min-width: 0` and `overflow-wrap: anywhere` because a long changelog path pushed the card to 431 px on a 375 px wide layout.
+
+### FILES CHANGED
+
+- Site: `Site/index.html`, `Site/styles.css`, `Site/site.js`, `Site/README.site.md`.
+- Assets: `Docs/images/launcher/*.png` (4), `Site/assets/launcher/*` (12: `-1100.avif`, `-1100.webp`, `-1100.jpg` for each of the 4).
+- Tools: `Tools/build_site_assets.py` (`build_launcher`, `launcher` step).
+- Docs: `Docs/CHANGELOG.md`, `Docs/CURRENT_STATE.md`, `Docs/ASSET_REGISTER.md` (P-174), `Docs/evidence/s182/README.md`, `Docs/evidence/s182/site-check.txt`.
+- FAQ: `Site/index.html` keeps 11 of the 12 FAQ entries; `Which engine does it use?` was removed in the rebuild because the hero fact (`UE 5.8`) and the overview answer it.
+- Git-ignored: `Docs/evidence/s182/*.png` (10 local screenshots), `Build/s182/*` (scratch assembly script, old home page copy, crop script).
+
+### TESTING
+
+- `python Tools/publish_site.py --build-only` -> `INFO 9 page(s), 21 capture(s), 716 local reference(s) checked`, `PASS - built site is internally consistent`, exit 0 (`Docs/evidence/s182/site-check.txt`; run after the last edits).
+- `python Tools/validate_project_docs.py` -> PASS; `git diff --check` -> clean.
+- Preview in the browser on `http://127.0.0.1:8765/index.html` (the built `Build/site`), 1280 x 720 and 1440 px wide: screenshots reviewed for the hero, now, in-engine, launcher, anti-cheat, updates, loadout, maps and download sections (10 local PNGs in `Docs/evidence/s182/`). Home page height 17,693 px at 1280 x 720; the old page measured 22,017 px at 1440 x 2100 (the heights were not taken at the same width; most of the change is the removed sections and the compact loadout and map cards). After the `shortSummary` change, the four update cards read (in the browser): "ss.BotAim default on (E2, E3, E4). SSBotAimSubsystem.cpp registers ss.BotAim with default 1 (was 0); ss.BotAim 0 still turns the hook off." and "First-sight spread delay (new; E2, E4). Cvars ss.BotAim.FirstSightDeg (8) and ss.BotAim.FirstSightSec (0.3)."
+- 390 x 844 emulation (375 px layout width): `scrollWidth` 375 = `clientWidth` 375; before the `overflow-wrap` fix the update cards reached 431 px, after it no element passed the screen edge.
+- Register counts: `Docs/CHANGELOG.md` 17,305 lines / 190 `## Session` entries before; after this entry 17,354 lines / 191 entries.
+- **Independent audit (read-only) and fixes applied:** the audit found (a) the `home-updates` fetch-failure branch was missing in `Site/site.js` (fixed: `reportError` for `#home-updates` added to the outer `catch`), (b) the update bullets were cut mid-sentence at 180 characters (fixed: `shortSummary`, see above), (c) "Four controls are in the current build" was wrong for card 03, which is a test (now "Four controls are below."), (d) stale figures in the docs (corrected here and in `Docs/CURRENT_STATE.md`). Not changed (noted, not blocking): dead selectors left by the removed home sections (`.reel*`, `.identity*`, `.explore*`, `.hero__peek`), the similar card-building code in `renderLatestUpdate` and `renderHomeUpdates`, and generic new class names (`.pillars`, `.pillar-card`, `.check-grid`, `.update-card`), which no other page uses today.
+- **NOT RUN:** the other eight pages were not opened in the browser this session (only `check_site` links, ids and image rules cover them); the mobile menu was not opened; no phone-width screenshot was viewed (the preview window captures 1280 x 720, so the 390-wide layout was checked by measurement only); no real phone or tablet.
+
+### ASSETS
+
+- `Docs/ASSET_REGISTER.md` P-174 added: the four launcher snapshots, strict crops of the Session 176 evidence with the title bar removed, `IN_USE`, website only; the install snapshot shows a three-file test fixture.
+- No game asset, texture, audio or licence change.
+
+### RISKS
+
+- No new risk id. Website claims: the download, store page and date are stated as not available; the anti-cheat section names what does not exist yet (no third-party anti-cheat, no dedicated server, no public ranked play); the launcher snapshots are labelled as a test fixture, not a game build.
+- R-138 (launcher live update) and the other previous risks are unchanged.
+
+### DEFECTS FOUND
+
+- Update cards overflowed the grid on a narrow screen: fixed in this session. At 375 px wide the cards reached 431 px and the body clipped them; `.update-card { min-width: 0 }` plus `overflow-wrap: anywhere` on the title and bullets removed the overflow (measured after the fix).
+
+### NEXT ACTION
+
+Open the rebuilt site at a phone width (390 px) and open the other pages in a real browser, then review the new home page text with the producer before the next content change.

@@ -21,7 +21,7 @@ It contains only the website and published documentation. No engine, Lyra or gam
 present, and none is ever published.
 
 ```
-index.html      the site home (showcase film, illustrative atlas, loadout, maps, explore cards)
+index.html      the site home (hero, where the game is now, in-engine captures, film, launcher snapshots, anti-cheat, updates, overview, loadout, maps, FAQ, Download TBC)
 status.html     build-status board, map stage table and what the status does not mean
 changelog.html  the full development changelog (search, filters, deep links)
 devlog.html     short player-facing updates since Session 116
@@ -36,7 +36,7 @@ site.js         navigation, Markdown subset renderer, status / roadmap / changel
 robots.txt      crawler policy
 sitemap.xml     sitemap: home plus the content pages
 manifest.webmanifest
-assets/         optimised image derivatives (brand, hero, concepts, weapons, social, press, favicons)
+assets/         optimised image derivatives (brand, hero, concepts, weapons, screens, launcher, social, press, favicons)
 fonts/          self-hosted latin subsets (Barlow Condensed, Inter, IBM Plex Mono)
 data/           the published project documents, copied verbatim
 ```
@@ -55,6 +55,9 @@ python Tools/build_site_fonts.py     # self-hosted font subsets
 python Tools/check_site.py --root Build/site   # links, ids, image rules, feed and budgets
 python Tools/publish_site.py         # build (runs the checker), commit and push this repository
 ```
+
+`Tools/build_site_assets.py` runs all steps by default and accepts `--only <step>` to build one set
+(for example `--only launcher`).
 
 `Tools/check_site.py` is the site quality gate. It checks required files, local links and anchors,
 duplicate ids, image `alt`/size attributes, canonical and share-card images, the screenshot manifest,
@@ -80,6 +83,10 @@ derivatives are listed in `RETIRED` in `Tools/publish_site.py`, so the gallery o
 pre-alpha set.
 
 The Loadout section uses the in-engine weapon captures in `Docs/images/screenshots/weapon-*.png`, built by the `screenshots` step like every other capture; they are presentation views of the models, not gameplay, and the site says so where they appear.
+
+The launcher snapshots in `assets/launcher/` are built by the `launcher` step from `Docs/images/launcher/launcher-*.png` (1278×770): strict crops of the Session 176 launcher window evidence with the title bar removed, resampled to 1100×663 in AVIF, WebP and JPEG. The install snapshot shows a three-file test fixture, not a game build, and its caption says so.
+
+The home page reads the four newest sessions from `data/CHANGELOG.md` in the browser (`renderHomeUpdates` in `site.js`), the same file the latest-update card already uses.
 
 The project's own camouflage — used on the character in the game — is generated from noise by
 `Tools/Textures/make_character_textures.py` and is original work, not a copy of any real-world

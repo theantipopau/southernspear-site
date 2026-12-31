@@ -17250,3 +17250,56 @@ The producer asked to fix the two HUD defects found in Session 179: make real hi
 ### NEXT ACTION
 
 Run a two-client listen-server PIE check that a remote client's real hit shows its own hit marker (E7): the Session 180 fix resolves the shooter from `Parameters.EffectCauser` and keeps the local-control gate, so only single-process PIE is proven.
+
+## Session 181 (2026-12-31): bot tuning that needs no bot tree edits (`ss.BotAim` on by default, first-sight spread), and a packaged-client Settings test of FSR, FSR quality modes, frame generation, Anti-Lag 2 and dynamic resolution
+
+The producer asked for the bot tuning that needs no bot tree edits: finish the working-tree `ss.BotAim` default-on change, tighten the rescue look interval, unstick timings and the wider side approach, and add a first-sight spread delay; build it and check it. Then test FSR, its quality modes, frame generation, Anti-Lag 2 and dynamic resolution through the Settings page in a packaged client, and report what actually takes effect and what the frame times and latency look like.
+
+### COMPLETED
+
+- **`ss.BotAim` default on (E2, E3, E4).** `SSBotAimSubsystem.cpp` registers `ss.BotAim` with default 1 (was 0); `ss.BotAim 0` still turns the hook off. `SSBotAimSubsystem.h` and `Docs/LYRA_ADOPTION.md` D-12 now say "on by default since Session 181 (2026-12-31; requested 2026-12-29)"; the unverifiable "producer decision Session 165" claim was removed.
+- **First-sight spread delay (new; E2, E4).** Cvars `ss.BotAim.FirstSightDeg` (8) and `ss.BotAim.FirstSightSec` (0.3). The hook keeps one sight per `AAIController` (focus actor, last focal point, first seen, last shot; weak keys, purged above 64) and adds 8 degrees of full-cone spread during the first 0.3 s at a new target, at a focal point moved more than 150 cm without a focus actor, or after a pause longer than 1.5 s. Pure rule `USSBotAimSubsystem::FirstSightSpread`; 7 new checks in `SSBotAimTests.cpp`; the log line prints range and first-sight degrees and the seconds on target. Shot-time only: no ticker, no bot tree edits.
+- **Bot review items 2-4 already in HEAD (E1).** Rescue look 0.25 s with `RescueStalls > 12` (`SSCasualtyBodyComponent.cpp` L516/L525), unstick 3 / 8 / 14 s (`SSBotStuckWatch.h` L23-25), side lanes 25-60 m at up to 1.6 x the direct path (`SSObjectiveAssaultDirector.cpp` L506/L514). Committed in `7ca2734b` (Session 178); not modified in Session 181.
+- **Read-back line for the Settings page (capture aid).** `FSSUserPrefs::ApplyRendering` logs `SSRendering: applied Upscaler=.. Quality=.. FrameGen=.. AntiLag=.. DynRes=.. AA=.. | FSR.Enabled=.. FSR.QualityMode=.. FI.Enabled=.. AntiLag2=.. DynamicRes.OperationMode=.. AntiAliasingMethod=.. TemporalAA.Upsampling=..` after every apply (startup, map load, every Settings row change). `SSUserPrefs.cpp` gains the `CVarValue` helper.
+- **Packaged-client Settings test (E3, E5; full numbers in `Docs/evidence/s181/packaged-graphics.txt`).** Win64 Development client packaged this session; the GRAPHICS page was driven with real foreground clicks through the real Esc -> MATCH MENU -> SETTINGS path and `stat unit` was read from window screenshots after each change. Takes effect: TSR, and RENDER RESOLUTION on APPLY (row 85% -> 80%, `sg.ResolutionQuality=80`, RenderRes 87.0% -> 80.0% (2048x1152); APPLY also applied the display mode to fullscreen 2558x1440). No effect: AMD FSR and all five quality modes (cvars read back `FSR.Enabled=1`, `FSR.QualityMode` 0-4; RenderRes stayed 87.0% / 80.0% instead of the FSR ratios and frame/GPU time matched TSR: 11.1-11.6 ms frame, 9.7-10.0 ms GPU at 1080p/87.0%; 14.20 vs 14.58 ms frame, 12.26 vs 12.52 ms GPU at 1440p/80.0%), FRAME GENERATION (`FI.Enabled=1`, 14.64 ms), ANTI-LAG 2 (`AntiLag2=1`, 14.77 ms) and DYNAMIC RESOLUTION (`DynamicRes.OperationMode=1`, RenderRes fixed at 80.0% for 10 s).
+- **Cause of the four no-effect rows (E1, E5).** The packaged boot log has no `Mounting Engine plugin FSR` / `AntiLag2` line, no `LogFSR: FSR Temporal Upscaling Module Started` and no `LogAntiLag2` line; the editor log has all three. The package carries only the two `.uplugin` files (in the pak) and three AMD SDK DLLs; the module code is linked into `SouthernSpear.exe` (strings present), so the cvars exist and accept values. Dynamic resolution mode 1 is gated by the game user setting for dynamic resolution, which is off (`bUseDynamicResolution=False`), so `UEngine::ShouldEnableDynamicResolutionState()` keeps it disabled.
+- **Latency: not measured.** No capture device, external overlay or click-to-photon measurement. `stat unit`'s `Input` field read 49.06-52.91 ms over the 1080p states (35.93 ms in the first FSR Quality capture) and a constant 45.99 ms in all 1440p states (FG On and Anti-Lag 2 On included); its definition was not verified and it did not move with any setting.
+
+### FILES CHANGED
+
+- Bridge: `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSBotAimSubsystem.cpp`, `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Public/SSBotAimSubsystem.h`, `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/Tests/SSBotAimTests.cpp`.
+- Core: `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Private/SSUserPrefs.cpp`.
+- Lyra (comment only, D-12 marker): `Source/LyraGame/Weapons/LyraGameplayAbility_RangedWeapon.cpp` L430.
+- Docs: `Docs/CHANGELOG.md`, `Docs/LYRA_ADOPTION.md`, `Docs/CURRENT_STATE.md`, `Docs/evidence/s181/README.md`, `Docs/evidence/s181/bot-tuning.txt`, `Docs/evidence/s181/packaged-graphics.txt`, `Docs/evidence/s181/checks.txt`.
+- Git-ignored: `Docs/evidence/s181/*.png` (20 local pictures), `Build/s181/*` (logs, scratch, raw client log `pkg_graphics.log`).
+
+### TESTING
+
+- `cmd //c "Tools\\Validation\\build_editor.cmd"` -> `Result: Succeeded`, exit 0 (`Build/s181/build.log`, third run `Build/s181/build3.log`; E3). Run twice on the code (after the bot edits and after the `SSUserPrefs.cpp` edit) and a third time after two comment-only edits made from the audit (`SSBotAimSubsystem.h`, `LyraGameplayAbility_RangedWeapon.cpp`); the suite was not re-run for comments and the package was not rebuilt.
+- `cmd //c "Tools\\Validation\\run_automation_suite.cmd"` -> `Suite exit code 0`, 141 `Result={Success}`, 0 `Result={Fail}`, exit 0 (`Build/s181/suite.log`, `Build/automation_suite.log`; E4). `SouthernSpear.Bridge.BotAim.Spread` `Result={Success}` includes the 7 new first-sight checks. Run twice, both after the final source edits.
+- `python Tools/validate_architecture.py`, `python Tools/check_unity_names.py`, `python Tools/test_architecture_guard.py` -> exit 0 each, 0 failure(s) (`Build/s181/guards.log`).
+- `cmd //c "Tools\\Validation\\package_client.cmd"` -> `Package exit code 0` (`Build/s181/package.log`; E3), 8.7 GB.
+- Packaged run (`Build/s181/start_pkg.ps1`, log `Build/s181/pkg_graphics.log`): 19 `SSRendering` read-backs in the log, 20 local window screenshots (`stat unit` read from enlarged crops of the PNGs), client closed by QUIT TO DESKTOP -> QUIT (E5). Details in `Docs/evidence/s181/packaged-graphics.txt`.
+- `python Tools/validate_project_docs.py` -> PASS; `git diff --check` on the changed files -> clean.
+- Register counts: `Docs/CHANGELOG.md` 17252 lines / 189 `## Session` entries before; after this entry 17305 lines / 190 entries.
+- **NOT RUN:** live-match observation of bot aim (default on, first-sight); FSR, frame generation or Anti-Lag 2 actually rendering in the packaged client (their plugins do not load there); end-to-end latency measurement; other maps; a second PC.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched. The packaged client is the existing build-output folder (git-ignored).
+
+### RISKS
+
+- No new risk id. Bot tuning: `ss.BotAim` is on by default now, so bot shots at range and at first sight get extra spread in every match; `ss.BotAim 0` reverts it. It was not watched in a live match.
+- The Settings rows for FSR, frame generation, Anti-Lag 2 and dynamic resolution save prefs and set cvars but have no effect in the packaged client (follow-ups in `Docs/evidence/s181/packaged-graphics.txt`); the rows are visible to players.
+- Previous risks unchanged (`R-09` dedicated server, `R-82` navigation bake, `R-138` launcher live update stay open).
+
+### DEFECTS FOUND
+
+- **Packaged client: FSR, frame generation and Anti-Lag 2 plugins never load.** The packaged boot log lacks the plugin mount and module start lines that the editor log has; the package has no plugin binaries, only the `.uplugin` and AMD SDK DLLs. Found in Session 181; not fixed (needs packaging/plugin work and another package).
+- **Dynamic resolution row is inert as wired.** It sets `r.DynamicRes.OperationMode=1`, which UE 5.8 only honours when the game user setting for dynamic resolution is on; nothing turns that on. Found in Session 181; not fixed.
+- **RENDER RESOLUTION only applies on APPLY** and can differ from the active RenderRes until then (row 85% vs RenderRes 87.0%). Found in Session 181; not fixed.
+
+### NEXT ACTION
+
+Make the FSR and AntiLag2 plugins load in the packaged client (or remove the rows that depend on them) and fix the dynamic resolution wiring, then repeat the packaged Settings sweep and check that RenderRes follows the FSR quality ratio, frame generation doubles the presented rate, and dynamic resolution moves the render resolution.

@@ -17542,3 +17542,42 @@ The producer asked for a short plan in Docs for the next ADFRC weapon additions 
 ### NEXT ACTION
 
 Producer review of the five decisions in `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md`, then start step 1a (A417 marksman, TA648 + RMR 6x): build, import, scope row and magnification rule, kit line, PIE check on Selat Canal.
+
+## Session 187 (2026-12-31): CURRENT_STATE section 5 weapon rows corrected against the changelog (A417 and MAG58 damage rows; hit-marker cues seen in PIE, Sessions 179-184)
+
+The producer asked to update the two stale weapon rows in `Docs/CURRENT_STATE.md` section 5 that the Session 185 entry records: the `Damage model` row and the `Hit markers and damage arcs` row. Each was checked against the CHANGELOG first. Documentation only: no code, config or asset changed.
+
+### COMPLETED
+
+- **`Damage model` row (E1 for the correction; the facts are Sessions 145, 180 and 184).** Removed the false claim "A417 and MAG58 have no zone row": Session 145 gave both the SR-25's damage and built `B_SS_WeaponInstance_A417` and `B_SS_WeaponInstance_MAG58`, and `setup_damage_model.py` `WANTED` lists all nine weapons (A25, MAG58, A417: head / torso / limb 150 / 60 / 36). "Not re-verified at runtime since" replaced: the A88 chest value was seen in PIE (health 100 -> 62, Sessions 180 and 184; no other row re-checked), and the level cell now reads E2; E5 for the A88 torso value in PIE. `Docs/COMBAT_FEEL_REVIEW.md` is the older review and still lists both as missing.
+- **`Hit markers and damage arcs` row (E1 for the correction).** Level cell: E4 rules; E6 in PIE (Sessions 106, 179, 180); E5 network path, listen-server PIE in one editor process (Session 184). Removed "not yet seen in PIE" and "multiplayer not run": Session 179 (E6) saw the Session 178 cues (body, head and kill markers through `ss.HUD.DebugDealt`, the KIA card `MAF` tag, `SELECTED` labels, objective chip fills); Session 180 fixed the hit-marker defect (E5, E6; real A88 chest hit and head kill); Session 184 showed the remote client's real hit setting its own `LastDealtTime` / `LastDealtRegion` (CHEST) and hit marker, host state empty. NOT RUN kept as stated: second machine, latency or loss, dedicated server (R-09), remote head, kill or burst hits. From Session 164: Lyra's damage arcs removed, our hit-direction arcs stay.
+- **Checked and left unchanged:** the rest of both rows (the zone model, the falloff, the 57 `HitFeedback.Rules` checks, the Session 106 arc view) and every other row in section 5.
+
+### FILES CHANGED
+
+- `Docs/CURRENT_STATE.md` (section 5: `Damage model` and `Hit markers and damage arcs` rows).
+- `Docs/CHANGELOG.md` (this entry).
+- Git-ignored scratch: `Build/s187/*`.
+
+### TESTING
+
+- `python Tools/validate_project_docs.py` -> PASS (exit 0). `git diff --check` -> clean.
+- Register counts: `Docs/CHANGELOG.md` 17,544 lines / 195 `## Session` entries before this entry; after: 17,583 lines / 196 entries.
+- No code, config or asset changed: no build, no automation suite, no PIE.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. R-09, R-106 and R-138 are unchanged.
+
+### DEFECTS FOUND
+
+- The two stale rows themselves (recorded by Session 185, found then by reading section 4.4 against the changelog): fixed here.
+- `Docs/COMBAT_FEEL_REVIEW.md` still lists A417 and MAG58 as having no per-zone damage (E1, read this session); not edited because the request named the two `Docs/CURRENT_STATE.md` rows. A later pass should mark that review row superseded.
+
+### NEXT ACTION
+
+Producer review of the five decisions in `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md`, then start step 1a (A417 marksman, TA648 + RMR 6x): build, import, scope row and magnification rule, kit line, PIE check on Selat Canal.

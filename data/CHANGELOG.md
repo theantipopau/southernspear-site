@@ -17623,3 +17623,59 @@ The producer asked to mark the A417 and MAG58 zone-damage rows in `Docs/COMBAT_F
 ### NEXT ACTION
 
 Producer review of the five decisions in `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md`, then start step 1a (A417 marksman, TA648 + RMR 6x): build, import, scope row and magnification rule, kit line, PIE check on Selat Canal.
+
+## Session 189 (2026-12-31): packaged two-client check with Net PktLag=120: the remote client's hit marker and the minimap edge letters next to a pinned objective
+
+The producer asked for the carried two-client check from the Session 184 NEXT ACTION: a packaged listen-server host with a packaged client joined on one PC and `Net PktLag=120` on the client, recording the remote client's hit marker and the minimap edge letters next to a pinned objective. Both were seen; no game behaviour changed.
+
+### COMPLETED
+
+- **Fresh package on the current source (E3).** The package on disk was built 2026-12-31 11:19-11:20, before the Session 183 minimap change (13:42), so `Tools/Validation/package_client.cmd` rebuilt it; exit 0, `BUILD SUCCESSFUL`.
+- **Dev-only capture hooks (E3, not in shipping builds, off unless a command-line flag is given).** `-SSHitShot` in `SSCrosshairWidget::NativeTick` takes `SSHit.png` and logs `SSHitShot: dealt=... region=... head=... at ... s` on the frame the dealt hit arrives (a packaged run cannot freeze the frame from an editor). `-SSMinimapDump=<seconds>` in `USSMinimapWidget::NativeTick` prints each shown objective marker and each edge letter once with canvas position, alignment and z-order (the edge letters are kept in a new `EdgeLabels` array). This repeats, in a package, the widget read-back the PIE runs did through Python.
+- **Driver (new).** `Tools/Validation/run_packaged_two_client_lag.ps1`: host `L_RedGum_01?listen?NumBots=0?PreRoundSeconds=3?RoundSeconds=600` with `-SSExecAt=70` (`ss.UI.Deploy 0|ss.HitValidation.Forge`); client joins `127.0.0.1:7777` at 25 s with `-SSExecAt=20` (`Net PktLag=120|ss.UI.Deploy 0|ss.HitValidation.Forge`), `-SSShotAt=30`, `-SSMinimapDump=25`, `-SSHitShot`. The host lines up the players after the client's deployment picture. Output goes to `Docs/evidence/s189/run/` (logs and pictures are git-ignored).
+- **Lag emulation took effect (E5).** Client log: `SSExec at 20.0 s: Net PktLag=120`, then `LogNet: PktLag set to 120` (engine packet lag on the client net driver: 120 ms on the client's outgoing packets, about +120 ms round trip; no packet loss or jitter).
+- **Remote client's hit marker (E5; E6 for the local picture).** Host ran Forge at 70 s; client `Forge client: step Honest, fired 1` at 21:12:07.174 UTC, host `Forge host: health 62.0` at 21:12:07.058 (honest A88 shot accepted, 100 -> 62, then a 1-per-second wound bleed), client `SSHitShot: dealt=46.697 region=4 head=0 at 46.717 s; SSHit.png requested` at 21:12:07.245 (the client logs `step Honest` after the activation call returns; the dealt cue reached it 187 ms after the host logged health 62.0). Region 4 is `ESSHitRegion::Abdomen` (body hit). The shot came from the Forge command's fire-ability activation (`TryActivateAbility`), not a physical trigger press. `client_hit.png` (local): the host soldier 12 m ahead in the trees, white diagonal hit ticks round the centre crosshair, EF88 29/120; check 8:51.
+- **Forged claims refused under lag (E5).** `LogSSHitValidation ... rejected` once each for `Origin`, `Direction`, `Range`, `RewoundMiss`, `Malformed` and `FireRate` (34 checked, 6 rejected so far); `check_forged_shot_log.py` PASS.
+- **Minimap edge letters next to a pinned objective on the remote client (E5; E6 for the local picture).** Client log at 21:11:46.333: `SSMinimapDump: marker A pos=(94.0,219.0) z=1` (active), `B (219.0,219.0) z=0`, `C (195.0,219.0) z=0`; letters `N (116,3)`, `E (228,116)`, `S (116,229)`, `W (4,116)` at z 2. `result.json`: no label overlaps a marker (8 x 12 glyph box against 22 px marker squares); the S glyph box (x 112-120) is 7 px from the A tile (right edge 105). `client_minimap.png` (local, at the Team Two deployment, `WEAPON SAFE`): A gold left of S with a clear gap, C and B to the right, N/E/W on the edges; same layout as Session 184's client minimap.
+- **Docs.** `Docs/CURRENT_STATE.md`: section 4 hit-feedback bullet and section 5 `Hit validation`, `Lag compensation` and `Hit markers and damage arcs` rows record the Session 189 result. `Docs/PROJECT_AUDIT.md`: R-106 and R-09 rows restated with what was seen; both stay OPEN (no second machine, no packet loss, no dedicated server).
+
+### FILES CHANGED
+
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSCrosshairWidget.cpp` (`-SSHitShot` hook).
+- `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Public/SSMinimapWidget.h`, `Private/SSMinimapWidget.cpp` (`EdgeLabels`, `-SSMinimapDump`).
+- `Tools/Validation/run_packaged_two_client_lag.ps1` (new).
+- Docs: `Docs/CURRENT_STATE.md`, `Docs/PROJECT_AUDIT.md`, `Docs/CHANGELOG.md`; `Docs/evidence/s189/README.md`, `checks.txt`, `two-client.txt`, `result.json` (new; logs and PNGs local only).
+- Git-ignored: `Build/s189/*`, `Build/Package/Windows` (rebuilt), `Docs/evidence/s189/run/*.log`, `*.png`, `*.jpg`.
+
+### TESTING
+
+- `cmd //c "Tools\\Validation\\build_editor.cmd"`: first run exit 6 (C4458: a local `Slot` hid the widget's `Slot` member in two new loops; renamed `MarkerSlot` / `LetterSlot`); second run exit 0, `Result: Succeeded` (E3).
+- `python Tools/validate_architecture.py`, `python Tools/check_unity_names.py`, `python Tools/test_architecture_guard.py`, `python Tools/UI/check_hit_feedback_rules.py`: exit 0 each (57 hit-feedback checks, 0 failures).
+- `cmd //c "Tools\\Validation\\package_client.cmd"`: exit 0, `BUILD SUCCESSFUL`, AutomationTool exit 0 (E3).
+- `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/Validation/run_packaged_two_client_lag.ps1`: run 3 exit 0 (the reported run). Runs 1 and 2 failed in the harness only (see DEFECTS FOUND); run 1 logs and pictures gave the same results.
+- `python Tools/Validation/check_forged_shot_log.py Docs/evidence/s189/run/host_SouthernSpear.log Docs/evidence/s189/run/client_SouthernSpear.log`: PASS, exit 0.
+- `python Build/s189/analyse.py Docs/evidence/s189/run`: `ok` true, `problems` [], exit 0 (`Docs/evidence/s189/result.json`).
+- `cmd //c "Tools\\Validation\\run_automation_suite.cmd"`: exit 0, 141 `Result={Success}`, 0 `Result={Fail}` (E4 regression, no test specific to the capture hooks).
+- `python Tools/validate_project_docs.py`: PASS; `git diff --check`: clean.
+- Register counts: `Docs/CHANGELOG.md` 17,625 lines / 197 `## Session` entries before this entry; after: 17,681 lines / 198 entries.
+- **NOT RUN:** a second physical PC; a physical trigger press by the remote client (Forge activates the fire ability); packet loss or jitter in a package (lag only); a dedicated server (R-09); bots in the match (NumBots=0); remote-client head-hit, kill-marker or burst hits; maps other than Red Gum; classes other than the default deployed one (EF88); a Shipping build; the two pictures on other resolutions.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched. `Build/Package/Windows` is git-ignored build output, rebuilt.
+
+### RISKS
+
+- No new risk id. **R-106 stays OPEN** (a second PC, packet loss in a package and a dedicated server are untested) and **R-09 stays OPEN** (a listen server is not a dedicated server). R-138 unchanged.
+
+### DEFECTS FOUND
+
+- **First editor build failed (E3):** `SSMinimapWidget.cpp` C4458, local `Slot` hid the class member; renamed and rebuilt.
+- **Driver run 1 exit 6 was a harness bug:** the liveness variable stayed empty when both processes were alive. Fixed (alive state `ok`).
+- **Driver run 2 aborted in cleanup:** `taskkill` native stderr under `$ErrorActionPreference = Stop` after the client tree was already killed; two processes left running were killed by PID with `taskkill /T /F`. Cleanup replaced with a `Stop-Tree` function using `Stop-Process`; run 3 exit 0.
+- **Honest shot landed on the abdomen, not the chest** (`region=4` = `ESSHitRegion::Abdomen`, head 0): Forge aims at the host's capsule centre; the host still took 38 (100 -> 62). Recorded, not a defect.
+- **Package was stale for Session 183:** the earlier package predated the minimap fix; the rebuild was required, not a game defect.
+
+### NEXT ACTION
+
+Run the same two-client check on two physical PCs with the `Tools/Validation/second_pc_host.cmd` and `second_pc_join.cmd` kit (one real remote machine), recording the hit marker and minimap edge letters there; after that, the producer decides whether to start a UE 5.8 source build for the dedicated server (R-09).

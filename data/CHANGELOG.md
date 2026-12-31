@@ -17355,3 +17355,55 @@ The producer said the website home page looked a little bit messy and asked for 
 ### NEXT ACTION
 
 Open the rebuilt site at a phone width (390 px) and open the other pages in a real browser, then review the new home page text with the producer before the next content change.
+
+## Session 183 (2026-12-31): minimap edge letters clear of the objective markers; verified in PIE on Red Gum
+
+The producer asked to stop the minimap's letter edge labels from drawing under the objective markers (Session 180 left the cosmetic note: at objective A the pinned C marker covered the E label). One HUD widget changed: pinned markers now keep clear of the letter positions, and the letters draw above the markers. PIE on `L_RedGum_01` reproduced the Session 180 objective-A state; the C marker now sits 19.9 px lower and the E label is clear.
+
+### COMPLETED
+
+- **Pinned minimap markers keep clear of the edge letters (E2, E3, E5, E6).** `SSMinimapWidget.cpp`: new `KeepClearOfEdgeLetters` in the anonymous namespace. A marker clamped to an edge whose position is within `Clear = MarkerSize / 2 + 9 + MarkerGap = 22 px` of that edge's midpoint steps along the edge to midpoint - 22 or midpoint + 22 px (clamped to the marker range; the 9 px is half the letter glyph box). `PlaceObjective` calls it after the clamp and before `SpreadMarker`, for the active objective and the others alike. Result at objective A: C moves from (219, 118.1) to (219, 138.0).
+- **Edge letters draw above the markers (E2, E3, E5, E6).** Named canvas z-order constants: `MarkerZ = 0` (inactive objective markers), `ActiveMarkerZ = 1` (the active marker), `EdgeLabelZ = 2` (N, E, S, W). The four edge letter slots get `SetZOrder(EdgeLabelZ)` in `Setup()` (the letters are created before the markers and painted under them); `NativeTick` uses `ActiveMarkerZ` / `MarkerZ`. So a marker that is not pinned (an objective just inside the map edge) cannot hide a letter either. Letter positions (N (116, 3), E (228, 116), S (116, 229), W (4, 116) on the 232 px corner map), font, shadow and colour are unchanged. The compass strip and the full map are untouched (the full map has no N/E/S/W letters; it uses grid numbers inside the map).
+- **First PIE run and what it showed (E5, E6).** With the z-order change only (editor log `SS_s183_editor.log`, 13:14-13:30), round 2 at objective A (t=848.99) read back E at z 2 above C (219, 118.1) z 0, and the 4x crop showed E on top of the C tile. But the E glyph (about 9 px wide, right-aligned at x=228) also overlapped the right arms of the C glyph: the tile read as a fused "CE". A marker pinned to an edge is centred at x=219 (tile 208-230), so E cannot clear the C glyph while it stays inside the 232 px map; the clearance rule was added for that. The first run's picture was overwritten by the final run.
+- **Final PIE verification on `L_RedGum_01` (E5, E6; `Docs/evidence/s183/`).** Editor MCP, auto_save false; hero rifleman (EF88), God on. Round 2 at objective A, t=554.07: player at [-474, -12008, 206], yaw -22.8; A owned by TEAM_ONE (progress 1.0), B active, C unowned: the same game state as Session 180's `objA`. Widget read-back through `UPanelWidget::GetChildAt`: markers A (116, 116) z 0, B (219, 93.1) z 1 (unchanged), C (219, 138.0) z 0; edge letters N, E, S and W (single-letter `TextBlock`s directly in the Markers panel `CanvasPanel_2`) all z 2, visibility VISIBLE. Overlap check: `overlap_count` 0, `no_label_overlaps_a_marker` true: E is clear of B (B tile bottom 104.1, E top about 110) and of C (C tile top 127.0, E bottom about 122; C is 44.9 px below B). Picture `objA_minimap.png` (4x local crop) shows B, then the white E with clear ground, then the C tile with a clean C; N, S and W are clear. Session 180's `fix_objA.png` shows the same state with C at (219, 118.1) covering E.
+- **PIE driver (new).** `Tools/Unreal/pie_minimap_labels_s183.py` (start, objA, snapshot, stop, quit), reusing the `pie_hud_cues_s179` helpers. Its widget read-back lists the markers and the single-letter `TextBlock`s directly in the Markers canvas (the edge letters) with slot position, alignment and z-order; `analyse()` reports which labels overlap a marker square, whether any do, and whether the letters have the highest z-order. Pictures stay local in `Docs/evidence/s183/`.
+
+### FILES CHANGED
+
+- ObjectivesUI: `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSMinimapWidget.cpp`.
+- Tools: `Tools/Unreal/pie_minimap_labels_s183.py` (new).
+- Docs: `Docs/CHANGELOG.md`, `Docs/CURRENT_STATE.md`, `Docs/evidence/s183/README.md`, `Docs/evidence/s183/labels.txt`, `Docs/evidence/s183/checks.txt`, `Docs/evidence/s183/result.json`.
+- Git-ignored: `Docs/evidence/s183/*.png` (3 local pictures: `objA.png`, `objA_crop.png`, `objA_minimap.png`), `Build/s183/*` (logs, previews, probes), `Saved/Logs/SS_s183_editor.log`, `Saved/Logs/SS_s183b_editor.log`.
+
+### TESTING
+
+- Builds: `cmd //c "Tools\\Validation\\build_editor.cmd"` -> `Result: Succeeded`, exit 0, 38.20 s (`Build/s183/build.log`, after the z-order change); again after the clearance rule -> `Result: Succeeded`, exit 0, 24.70 s (`Build/s183/build2.log`; E3, final source).
+- `cmd //c "Tools\\Validation\\run_automation_suite.cmd"` -> `Suite exit code 0` on both runs (13:12, before PIE 1; 13:56, after the final build): "Found 141 automation tests", 141 `Result={Success}`, 0 `Result={Fail}` (`Build/s183/automation_suite.log` holds the final run; E4 regression pass, no test is specific to this layout change).
+- `python Tools/validate_architecture.py`, `python Tools/check_unity_names.py`, `python Tools/test_architecture_guard.py` -> exit 0 each; `python Tools/UI/check_hit_feedback_rules.py` -> 57 checks, 0 failure(s) (`Build/s183/guards.log`; run after each build).
+- `python -m py_compile Tools/Unreal/pie_minimap_labels_s183.py` -> OK. `git diff --check` on the changed source -> clean; the new tool file was checked for trailing whitespace and tabs on its own (`git diff --no-index --check` printed no whitespace lines).
+- PIE (E5/E6), two runs while the editor was open over MCP (`-ExecCmds=ModelContextProtocol.StartServer -nosplash -abslog=...`):
+  - Run 1 (`Saved/Logs/SS_s183_editor.log`): MCP ready after 61.7 s; `objA` state read at t=848.99 after 3 nudges (the first `objA` call hit its 480 s limit during round 1; the limit was raised). Result: z-order only; fused "CE" found (COMPLETED).
+  - Run 2 (`Saved/Logs/SS_s183b_editor.log`): editor started 13:42:41; MCP ready after 88.9 s; `start` -> PIE up, class select visible after about 6 s. Round 1: at t=407 A and B held by Team Two, C active; round 2 began, 3 nudges moved the player onto A, A was capped, state read at t=554.07 (COMPLETED).
+  - After each run: `stop` ended PIE and cleaned the editor Python globals; 0 dirty map packages and 0 dirty content packages; `quit` closed the editor (run 1: LogExit 13:30:56; run 2: 03:54:05-06 InvalidateAllWidgets, LogPlayLevel Destroying online subsystem; LogExit 13:54:23); no UnrealEditor process remained.
+- `python Tools/validate_project_docs.py` -> PASS; `git diff --check` -> clean.
+- Register counts: `Docs/CHANGELOG.md` 17,354 lines / 191 `## Session` entries before this entry; after: 17,409 lines / 192 entries.
+- **NOT RUN:** packaged client; `-game`; maps other than Red Gum; multiplayer; a state with an edge letter over the gold (active) marker or with a marker just inside the map edge next to a letter; the player arrow under an edge letter; other resolutions.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. The change is presentation only, inside one HUD widget. Pinned markers within 22 px of an edge midpoint move up to 22 px along the edge; the arrow z-orders are unchanged (0), and the edge letters (z 2) now deterministically paint above the arrows at the border.
+- R-09, R-106, R-138 and the other previous risks are unchanged.
+
+### DEFECTS FOUND
+
+- **Session 180 cosmetic note (minimap C marker over the E label) fixed and seen in PIE:** pinned markers keep clear of the letter positions and the letters are at z-order 2. Verified at objective A (`result.json` `objA`, `labels.txt`).
+- **First fix attempt was incomplete (found in the 4x crop):** the z-order alone put the white E over the C tile, but the E glyph overlapped the C glyph ("CE"); fixed before commit with `KeepClearOfEdgeLetters`.
+- **Editor log:** Blueprint Runtime Errors from bot/weapon blueprints (Accessed None, `B_Hero_ShooterMannequin_*`); not from this change, not investigated.
+
+### NEXT ACTION
+
+Run a two-client listen-server PIE check that a remote client's real hit shows its own hit marker (E7; carried from Session 180), and in the same run look at a pinned objective next to an edge letter (active or just inside the map edge) to confirm the letter stays readable and the marker letter stays clean.

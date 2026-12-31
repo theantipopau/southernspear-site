@@ -17201,3 +17201,52 @@ The producer asked to run PIE or a packaged client on Red Gum to look at the new
 ### NEXT ACTION
 
 Fix the hit-marker instigator (`Parameters.EffectCauser` / effect context PlayerState vs the local player) and the minimap/compass pinned-marker overlap (draw the active marker last or offset stacked pins), then re-check both in PIE on Red Gum with real gunfire hit markers.
+
+## Session 180 (2026-12-31): hit markers for real hits and pinned minimap/compass markers clear of the active objective; verified in PIE on Red Gum with real gunfire
+
+The producer asked to fix the two HUD defects found in Session 179: make real hits set the hit-marker dealt time (the cue instigator is empty) and stop the minimap/compass pinned markers from covering the active objective; verify both in PIE on Red Gum with real gunfire and record the evidence.
+
+### COMPLETED
+
+- **Real hits now set the hit-marker dealt time (E2, E3, E5, E6).** `SSCharacter.cpp` (damage GameplayCue handler) resolves the shooter pawn from `Parameters.EffectCauser` (Lyra's effect context carries the shooter's pawn there: `ULyraGameplayAbility::GetAbilitySource` sets `OutEffectCauser = ActorInfo->AvatarActor`; the context instigator is the shooter's PlayerState) and falls back to `Parameters.Instigator`, then the effect context instigator (pawn, or PlayerState->GetPawn()). The gate (not this body, locally controlled, player controlled) and the HUD fields are unchanged; presentation only. In PIE on `L_RedGum_01` with real A88 gunfire at a frozen enemy bot 4 m ahead (no `ss.HUD.DebugDealt`): chest shot at t=349.51 set `LastDealtTime` 349.51 and `LastDealtRegion` CHEST (health 100.0 -> 62.0; picture shows the four white diagonal ticks); head shot at t=352.38 set `LastDealtTime` 352.38 and HEAD (health 60.9 -> 0.0; kill feed `Dingo 2-1` killed `Joey` A88, local_killer true, HEAD; picture shows clay diagonals with four cardinal ticks and `HEADSHOT JOEY`). Session 179, same setup and watcher, left `LastDealtTime` at the last debug value.
+- **Pinned minimap and compass markers no longer cover the active objective (E2, E3, E5, E6).** `SSMinimapWidget.cpp` computes every objective's clamped point first, places the active objective first at its clamped edge point, then steps any other objective that would cover a placed marker (within MarkerSize + 2 = 24 px on both axes) along the border of the edge it is pinned to until clear; active marker canvas z-order 1, others 0. `SSCompassWidget.cpp` does the same for the chips: the active chip is placed first at its clamped x; any other chip within 36 px steps inward from the edge it is pinned to (right edge: left; left edge: right); active chip z-order 1. `SSObjWidgetSet.h` gains `SSObjSet::ZOrder`. PIE widget read-back: at Team One deployment (round 1, t=146.33, A held by Team Two, B active, C unowned) minimap B (219,13) z1 and C (195,13) z0, 24 px apart (Session 179: B under C at the same corner point); compass B x=565.6 `138m` z1, C x=614.4, 48.8 px apart. At objective A (round 2, t=331.37, player capped A, B active 121 m away, C 220 m away; C's hidden distance text still reads 206m from round 1) compass B x=614.4 `121m` z1 and C x=578.4, 36 px apart (Session 179: only `C 125m` showed because C covered B); minimap B (219,93.1) z1 and C (219,118.1) z0, 25 px apart. Early round 1 t=29.64 (A active) read back A (38.5,13) z1, B (219,13) z0, C (195,13) z0.
+- **PIE driver (new).** `Tools/Unreal/pie_hud_fix_s180.py` (start, deploy, objA, markers, snapshot, stop) and `Tools/Unreal/ss_s180_watch.py` (watcher copy with results in `Build/s180`). Widget geometry is read through `UPanelWidget::GetChildAt` because the widgets' private arrays cannot be read from Python. Pictures stay local in `Docs/evidence/s180/`.
+- **Left alone on purpose:** the map's `E` edge label still sits under the minimap C marker at objective A (cosmetic, not the active objective); the uncommitted files of other workers (`SSBotAimSubsystem.*`, `Docs/LYRA_ADOPTION.md`, four weapon audio `.uasset`, `Tools/Media/showcase/make_shots.py`, `Tools/Unreal/inventory_map_assets.py`, `.agents/`, `.claude/skills/*`) were not touched or staged. The editor build includes the working tree's `ss.BotAim` change.
+
+### FILES CHANGED
+
+- Bridge: `Plugins/SouthernSpearLyraBridge/Source/SouthernSpearLyraBridge/Private/SSCharacter.cpp`.
+- ObjectivesUI: `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSMinimapWidget.cpp`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSCompassWidget.cpp`, `Plugins/SouthernSpearObjectives/Source/SouthernSpearObjectivesUI/Private/SSObjWidgetSet.h`.
+- Tools: `Tools/Unreal/pie_hud_fix_s180.py`, `Tools/Unreal/ss_s180_watch.py`.
+- Docs: `Docs/CHANGELOG.md`, `Docs/evidence/s180/README.md`, `Docs/evidence/s180/hud-fix.txt`, `Docs/evidence/s180/checks.txt`, `Docs/evidence/s180/result.json`.
+- Git-ignored: `Docs/evidence/s180/*.png` (local pictures), `Build/s180/*` (logs, scratch, previews), `Saved/Logs/SS_s180_editor.log`.
+
+### TESTING
+
+- `cmd //c "Tools\\Validation\\build_editor.cmd"` -> `Result: Succeeded`, exit 0, 10.04 s (`Build/s180/build.log`; E3). A first attempt failed with C4456 (local `At` shadowed later locals in `SSMinimapWidget.cpp`), fixed by renaming it `MarkerAt`.
+- `cmd //c "Tools\\Validation\\run_automation_suite.cmd"` -> `Suite exit code 0`, 141 `Result={Success}`, 0 `Result={Fail}`, exit 0 (`Build/s180/suite.log`, `Build/automation_suite.log`; E4 regression pass, no test specific to this change).
+- `python Tools/validate_architecture.py`, `python Tools/check_unity_names.py`, `python Tools/test_architecture_guard.py` -> exit 0 each; `python Tools/UI/check_hit_feedback_rules.py` -> 57 checks, 0 failure(s) (`Build/s180/guards.log`).
+- `python -m py_compile Tools/Unreal/pie_hud_fix_s180.py Tools/Unreal/ss_s180_watch.py` -> OK; `git diff --check` on the four source files -> clean.
+- PIE (E5/E6): editor MCP on `L_RedGum_01`, `auto_save: false`, one evidence run (10:28 start; a 10:16 start was aborted when a driver module imported inside an editor Python call deadlocked the editor Python; restarted, no data used). After the run: PIE off, 0 dirty map/content packages, Python globals cleaned, editor quit cleanly for the suite.
+- Register counts: `Docs/CHANGELOG.md` 17203 lines / 188 `## Session` entries before; after this entry 17251 lines / 189 entries.
+- **NOT RUN:** packaged client; `-game`; maps other than Red Gum; multiplayer hit markers (E7); a real remote client's hit marker; head-marker capture without a kill (the real head hit killed the bot, so the kill marker is what shows).
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. The hit-marker change is presentation only and keeps the existing local-player/player-controlled gate; remote clients were not exercised. The marker stacking is layout only inside the two HUD widgets (up to 6 objectives; fixed 24 px / 36 px separation covers the three Red Gum objectives; six pinned on one edge would need about 144 px of the 232 px minimap edge and 216 px of the 640 px compass strip, inside bounds).
+- `FSSBotStuckWatch`/bot cadence and the Session 179 log lines are unchanged.
+
+### DEFECTS FOUND
+
+- **Session 179 defect 1 (hit markers dead for real hits) fixed and seen in PIE**: the damage cue's `Parameters.Instigator` is empty; the shooter is now read from `EffectCauser` / the effect context. Found in Session 179; fix verified with real gunfire (result.json `markers`, `hud-fix.txt`).
+- **Session 179 defect 2 (pinned markers covering the active objective) fixed and seen in PIE**: active placed first, others stacked off the same edge point; z-order active highest. Found in Session 179; verified at deployment and at objective A.
+- **Still present (cosmetic, not fixed):** at objective A the minimap C marker (219, 118.1) sits over the map's `E` edge label (labels draw under markers). Not the active objective; not changed.
+- **PIE driver pitfall:** importing a driver module that calls the MCP client from inside the editor's own `execute_python_code` deadlocks the editor Python (outer tool call waits on an inner HTTP call to the same single-threaded server). Keep MCP calls in the standalone driver only.
+
+### NEXT ACTION
+
+Run a two-client listen-server PIE check that a remote client's real hit shows its own hit marker (E7): the Session 180 fix resolves the shooter from `Parameters.EffectCauser` and keeps the local-control gate, so only single-process PIE is proven.

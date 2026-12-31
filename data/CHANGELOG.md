@@ -17455,3 +17455,45 @@ The producer asked for the carried NEXT ACTION: run a two-client listen-server P
 ### NEXT ACTION
 
 Run the same two-client check on a packaged listen-server host and a packaged client on a second PC (or two processes with `Net PktLag=120`), and record the hit marker and the minimap edge letters next to a pinned objective across processes, to restate R-09 and R-106 with what is seen there.
+
+## Session 185 (2026-12-31): CURRENT_STATE section 4.4 weapon facts corrected against the changelog (A417 active, real weapon names, kits, first-person arms, hit-feedback cues seen in PIE)
+
+The producer asked to fix the stale A417 line in `Docs/CURRENT_STATE.md` section 4.4, check the other weapon facts there against the changelog, update them and run the doc validator. Documentation only: no code, config or asset changed.
+
+### COMPLETED
+
+- **A417 is active (was: "A417 has a stats row but no mesh or weapon asset: inactive").** Session 144 converted the HK417 mesh with its own magazine and reviewed its reload clips in PIE (E6); Session 145 added the `RiflemanA417` kit (special forces rifleman, offered beside the HK416 on Selat Canal) and gave the HK417 and MAG 58 the SR-25's damage (150). The active list is now nine weapons: A88, A88G, A89 (F89-derived), A4, A416, A417, A25, A9 and MAG58; the other eight were seen in first person in Session 106 addenda 23, 24, 34, 35, the A417 in Session 144.
+- **Real weapon names on screen and the role kits added to the same bullet.** Session 144 (E6 for the class screen, HUD and kill feed): players read EF88, EF88 GL, F89, M4A1, HK416, HK417, SR-25, Glock 19 and MAG 58 (`FSSWeaponNames::Display`, `SSWeaponNames.h`); ids, assets and settings keep the A-series names. Kits in `Config/DefaultGame.ini` (`SSLoadoutSettings`, lines 274-286): standard roles A88 (rifleman, medic), A89 or MAG58 (machine gunner), A25 (sniper) and A88G (grenadier); special forces A416 or A417 (rifleman), A4 (medic, grenadier), A89 or MAG58 (machine gunner) and A25 (sniper); every kit carries the A9 pistol. The MAF line stays and now gives the viewer-relative swap (`SSViewerTeamTintSubsystem.cpp`, `SwapHeldWeapon`): A-series rifles show the MAF R1 (AKM mesh), the A89 and MAG58 the PKM, the A25 the SVD, on the same gameplay definition (ADR-004); the A9 pistol keeps its own mesh.
+- **First-person arms updated.** Cloth-simulated sleeves with a fitted cuff replaced the pack's on the rifle and pistol arms (Session 143, E6; pistol arms not looked at in play); `SK_FP_Arms_Rifle` was reimported in place with the fp21 arms, bare forearms and a rolled cuff (Session 166; looked at in first person on the MAG 58 only). The bullet now also states that reloads and the grenade throw play our own per-weapon clips (`Tools/Blender/fp_reload_specs/`; Sessions 143, 144 and 146).
+- **Session 178 hit-feedback cues are no longer "not yet seen in PIE".** Session 179 saw them in PIE on Red Gum (E6; body, head and kill markers through `ss.HUD.DebugDealt`, because real hits did not set the marker yet; the KIA card `MAF` tag and the `SELECTED` labels) and found two HUD defects; Session 180 fixed both (E5, E6): real A88 gunfire shows the white diagonal ticks on a chest hit and clay ticks with the four-tick star and `HEADSHOT` on a head kill, and pinned minimap and compass markers step clear of the active one. The Session 183 and Session 184 sentences after it stay.
+- **Checked and left unchanged (still true against the changelog):** MAF weapons (`SM_MAF_R1`, `SM_MAF_SVD`, `SM_MAF_PKM`); `ss.Ballistics 0` and ADR-043 Proposed; the Session 100 recoil-row statement (R-103); the hit-authority paragraph; the interface and progression bullets (no weapon facts).
+
+### FILES CHANGED
+
+- `Docs/CURRENT_STATE.md` (section 4.4: first-person arms, active weapons, hit feedback).
+- `Docs/CHANGELOG.md` (this entry).
+
+### TESTING
+
+- `python Tools/validate_project_docs.py` -> PASS (exit 0). `git diff --check` -> clean.
+- Register counts: `Docs/CHANGELOG.md` 17,457 lines / 193 `## Session` entries before this entry; after: 17,499 lines / 194 entries.
+- No code, config or asset changed: no build, no automation suite, no PIE.
+- **NOT RUN:** edits outside section 4.4. Stale weapon facts seen in section 5 and left for a separate edit: the `Damage model` row says "A417 and MAG58 have no zone row" (Session 145 gave both the SR-25 damage 150, and `B_SS_WeaponInstance_A417` and `B_SS_WeaponInstance_MAG58` exist); the `Hit markers and damage arcs` row says the Session 178 cues are "not yet seen in PIE" and "multiplayer not run" (Sessions 179, 180, 184).
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. R-09, R-106 and R-138 are unchanged.
+
+### DEFECTS FOUND
+
+- Stale weapon facts in `Docs/CURRENT_STATE.md` section 4.4 (found by reading the section against the Session 143-184 changelog entries at the producer's request): the A417 line, the first-person arms, and the Session 178 cues marked "not yet seen in PIE". Fixed here.
+- The same kind of staleness exists in section 5 (`Damage model`, `Hit markers and damage arcs`; see TESTING); not edited because the request named section 4.4.
+- The first draft of the MAF sentence in this session said every weapon has a MAF counterpart; `SwapHeldWeapon` skips the A9 pistol (no counterpart yet). Corrected in the same session.
+
+### NEXT ACTION
+
+Run the same two-client check on a packaged listen-server host and a packaged client on a second PC (or two processes with `Net PktLag=120`), and record the hit marker and the minimap edge letters next to a pinned objective across processes, to restate R-09 and R-106 with what is seen there.

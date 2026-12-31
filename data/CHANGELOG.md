@@ -17407,3 +17407,51 @@ The producer asked to stop the minimap's letter edge labels from drawing under t
 ### NEXT ACTION
 
 Run a two-client listen-server PIE check that a remote client's real hit shows its own hit marker (E7; carried from Session 180), and in the same run look at a pinned objective next to an edge letter (active or just inside the map edge) to confirm the letter stays readable and the marker letter stays clean.
+
+## Session 184 (2026-12-31): two-client listen-server PIE on Red Gum: the remote client's real hit shows its own hit marker; minimap edge letters clear of the pinned markers on both maps
+
+The producer asked for the carried NEXT ACTION: run a two-client listen-server PIE check that a remote client's real hit shows its own hit marker (E7), and in the same run check the minimap edge letters against a pinned objective next to a letter. Both passed; no game code changed.
+
+### COMPLETED
+
+- **The remote client's real hit shows its own hit marker (E5 for the network path: two client worlds in one editor process, not a second machine).** `Tools/Unreal/pie_two_client_hit_s184.py` (new) started ListenServer PIE with 2 clients (`EngineSettingsService.set_pie_settings('ListenServer', 2, True)`), `L_RedGum_01`, one editor process: `UEDPIE_0_L_RedGum_01` is the server and the host (Team One, `LyraPlayerController_0`, local), `UEDPIE_1_L_RedGum_01` the remote client (Team Two, `LyraPlayerController_0`, local). Both players deployed as rifleman (A88, 16 abilities); God on the host only. In round 3 the remote client aimed at a frozen Team One bot placed 4 m ahead (`spine_03` chest socket of its replicated copy, 0 cm from the server's copy) and fired one real trigger pull (`SSHoldKey LeftMouseButton 0.11` on the client world; no `SSFire` fallback). `Tools/Unreal/ss_s184_watch.py` (new) watched the CLIENT world's `USSLocalHudState`: `LastDealtTime` -1.0 -> 1206.455 and `LastDealtRegion` `CHEST` at t=1206.46 (client world clock), and froze the client world on that frame. The server's copy of the target went 100.0 -> 62.0 health (one A88 chest hit, the same numbers as Session 180); the client's HUD in the picture shows EF88 27 / 120 (three rounds spent). The host world's `LastDealtTime` stayed -1.0 (the local-control gate holds: the shooter is the remote client's pawn on the server, not locally controlled). Picture `hit.png` (640 x 482, the remote client's PIE viewport) shows the four white diagonal hit ticks round the centre on the enemy soldier, Pte Taipan, 100 health; it also carries the engine's red video-memory warning (see DEFECTS FOUND).
+- **Minimap edge letters clear of a pinned objective next to a letter, on both clients' maps (E5, E6).** Same run, round 2 at the Session 183 objective-A state (t=689.58: A held by Team One, B active, C ~220 m away; host at [-474, -12008, 206]): host minimap markers A (116, 116) z 0, B (219.0, 93.1) z 1, C (219.0, 138.0) z 0, letters N/E/S/W z 2 VISIBLE, overlap 0; the E label (228, 116) is 5.9 px from the B tile and 5.0 px from the C tile. Remote client minimap (Team Two at its deployment): markers A (94.0, 219.0) z 0, B (219.0, 219.0) z 1, C (195.0, 219.0) z 0 pinned along the bottom edge, letters z 2, overlap 0; the S label (116, 229) is 7.0 px from the A tile (94, 219). The check reads one visible `SSMinimapWidget` per world (each world also holds a COLLAPSED full-map widget with 106 children; the minimap has 44) and runs the Session 183 `analyse()` test: no anchor point or 8 x 12 px glyph box lies inside any 22 px marker square.
+- **Remote-client aiming needs a coordinate match, not a name.** Actor names are local to each world: the client world's copy of the bot the server placed had another name (its own `C_27` was a different bot 56 m away). The driver picks the character nearest the server target's position; the copy was 0 cm off.
+- **The remote client was inside its no-fire zone at the first attempt.** It had respawned at the Team Two deployment during the wait, so its trigger pull fired nothing (magazine 30, health 100). The driver now steps the client pawn 25 m out (`SSSpawnZone ... C_27 outside its zone: firing allowed`) before the test.
+
+### FILES CHANGED
+
+- Tools: `Tools/Unreal/pie_two_client_hit_s184.py` (new), `Tools/Unreal/ss_s184_watch.py` (new).
+- Docs: `Docs/CHANGELOG.md`, `Docs/CURRENT_STATE.md`, `Docs/evidence/s184/README.md`, `Docs/evidence/s184/two-client.txt`, `Docs/evidence/s184/checks.txt`, `Docs/evidence/s184/result.json`.
+- Git-ignored: `Docs/evidence/s184/*.png` (`objA.png`, `objA_crop.png`, `objA_minimap.png`, `hit.png`, `hit_crop.png`, `hit_minimap.png`), `Build/s184/*` (logs, probes, previews, crash log copy), `Saved/Logs/SS_s184_editor.log`, `Saved/Logs/SS_s184b_editor.log`.
+- No game source, config or asset changed: no build and no automation suite were needed.
+
+### TESTING
+
+- `python -m py_compile` on the two tools: OK. `git diff --check`: clean.
+- PIE (E5/E6): one two-client ListenServer run in editor session 2 (`Saved/Logs/SS_s184b_editor.log`, 14:24-14:49:40). Deploy at 14:29; round 1 (t~70 to ~658; round 2 first seen at t=658.16) Team Two bots took A, B and C; round 2: 3 nudges at 14:39:38, :47, :56 (A progress 0.0 -> 0.46 -> 0.91 -> TEAM_ONE); objective state read at t=689.58 (host) / 689.13 (client); hit setup 14:48:33, aim 14:48:36, arm 14:48:37.243, fire 14:48:37.861, watch at client t=1206.659, capture 14:48:40.
+- Hit attempts before the pass (all recorded in `two-client.txt`): 14:42 (client inside the no-fire zone; also a driver JSON-tag error), 14:44 (driver SyntaxError: top-level `return`), 14:45 (aim at a same-named client-world actor 56 m away). None of them was a game failure.
+- Stop 14:49:28: watcher stopped, editor Python globals removed (`SSCLEAN`), 0 dirty map packages, 0 dirty content packages, play settings restored to Standalone / 1. Quit: `LogExit: Exiting` 04:49:40:914, log closed 14:49:40, no UnrealEditor process.
+- `python Tools/validate_project_docs.py` -> PASS. Register counts: `Docs/CHANGELOG.md` 17,409 lines / 192 `## Session` entries before this entry; after: 17,457 lines / 193 entries.
+- **NOT RUN:** a real second machine, latency or packet loss, a dedicated server (R-09); head-hit, kill marker or burst hits by the remote client; maps other than Red Gum; classes other than rifleman; the 4K / ultrawide layout.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. R-09 (no dedicated server), R-106 and R-138 are unchanged. The hit-marker result is on a listen server in one editor process: the client's shot and the damage cue went through the client-server path in that process, but nothing here covers latency, loss or a second machine.
+- Lyra's God cheat on the remote client world recurses until stack overflow in ListenServer PIE (see DEFECTS FOUND); the harness avoids it and puts God on the host only.
+
+### DEFECTS FOUND
+
+- **Session 180 NEXT ACTION answered:** a remote client's real hit sets its own hit-marker state (`CHEST`) and shows its marker, while the host's stays empty. Verified (`result.json` `hit`).
+- **Session 183 NEXT ACTION (minimap) answered:** the edge letters are clear of the pinned markers next to them on both clients' minimaps (E between B and C on the host's; S next to A on the remote client's), zero overlaps.
+- **Lyra God cheat recurses on a client in ListenServer PIE (pre-existing; not fixed).** Running `God` on the remote client's PIE world recursed in `ULyraCheatManager::God` -> `ServerCheat` -> `ServerCheat_Implementation` -> `ConsoleCommand("God")` (2374 "ServerCheat: God" lines in one frame), then the editor crashed with a Python stack overflow (0xC00000FD) and an access violation in `ULyraEditorEngine::Tick`. Log kept at `Build/s184/crash_editor_s184.log`. It is a developer cheat path, not gameplay; the second session used God on the host only.
+- **Harness issues found and fixed in the same session:** the collapsed full-map widget was picked first (now the visible widget of the world is used); `SSCrosshairWidget` hit ticks and timers are private C++ members that Python cannot read (no widget read-back; the HUD state and the picture carry the proof); actor names are local to each world (aim by coordinates); top-level `return` in plain editor Python (wrapped in a function); the driver read the wrong log file for the spawn-zone lines (now `SS_LOG`, default the Session 184 editor log; `SS_STEP=0` skips the step-out when the client pawn is already outside its zone, noted in the driver docstring).
+- **Capture note:** the client viewport capture carries the engine's red on-screen warning "Video memory has been exhausted ... extremely poor performance" (two PIE viewports in one editor session); not a game message.
+
+### NEXT ACTION
+
+Run the same two-client check on a packaged listen-server host and a packaged client on a second PC (or two processes with `Net PktLag=120`), and record the hit marker and the minimap edge letters next to a pinned objective across processes, to restate R-09 and R-106 with what is seen there.

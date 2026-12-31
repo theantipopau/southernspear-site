@@ -17581,3 +17581,45 @@ The producer asked to update the two stale weapon rows in `Docs/CURRENT_STATE.md
 ### NEXT ACTION
 
 Producer review of the five decisions in `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md`, then start step 1a (A417 marksman, TA648 + RMR 6x): build, import, scope row and magnification rule, kit line, PIE check on Selat Canal.
+
+## Session 188 (2026-12-31): COMBAT_FEEL_REVIEW A417 and MAG58 zone-damage entries marked superseded by Session 145
+
+The producer asked to mark the A417 and MAG58 zone-damage rows in `Docs/COMBAT_FEEL_REVIEW.md` as superseded by Session 145 (both now have the SR-25's damage) and point to `Docs/CURRENT_STATE.md` section 5, then run the doc validator. Documentation only: no code, config or asset changed.
+
+### COMPLETED
+
+- **Section 2 table row (E1 for the correction; the facts are the Session 145 entry and the Session 187 `Damage model` row).** `~~no per-zone damage~~` struck; the row now reads superseded Session 145: both have the SR-25's damage, 150 / 60 / 36 (head / torso / limb), with the pointer to `Docs/CURRENT_STATE.md` section 5.
+- **Section 2 paragraph "Separate gap, same system".** Opening marked superseded; a dated update paragraph added: Session 145 gave A417 and MAG58 the SR-25's damage (150 / 60 / 36: one head hit, two torso hits) and built `B_SS_WeaponInstance_A417` and `B_SS_WeaponInstance_MAG58`; the paragraph above records the Session 106 finding.
+- **Section 4 proposal (c) (same gap, listed under recoil proposals).** Now reads: add the missing MAF rows (the A417/MAG58 damage rows are done, Session 145: both have the SR-25's damage, `Docs/CURRENT_STATE.md` section 5).
+- **Section 7 item 3 (same gap, listed as a next step).** Marked `~~Zone damage for MAG58 (and A417, or retire the row)~~` **DONE (Session 145)**, with the pointer to section 5. The sentence below the table that said "two of them are missing" now says the falloff curve is a single step, because the two rows are no longer missing.
+- **Header.** Updated line records the Session 188 note.
+- **Checked and left unchanged:** the rest of the review (the numbers table rows for the other weapons, the falloff proposal, sections 3, 5 and 6, section 8). `Docs/CURRENT_STATE.md` was already correct (Session 187).
+
+### FILES CHANGED
+
+- `Docs/COMBAT_FEEL_REVIEW.md` (header, section 2 table row and paragraph, section 4 proposal (c), section 7 item 3 and the sentence below the table).
+- `Docs/CHANGELOG.md` (this entry).
+- Git-ignored scratch: `Build/s188/*`.
+
+### TESTING
+
+- `python Tools/validate_project_docs.py` -> PASS (exit 0). `git diff --check` -> clean.
+- Register counts: `Docs/CHANGELOG.md` 17,583 lines / 196 `## Session` entries before this entry; after: 17,625 lines / 197 entries.
+- No code, config or asset changed: no build, no automation suite, no PIE.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id. R-09, R-106 and R-138 are unchanged.
+
+### DEFECTS FOUND
+
+- The stale review entries themselves (recorded by Session 187): fixed here.
+- The paragraph in section 2 is kept as the Session 106 record of the finding; only the superseded markers and the update paragraph are new. No other defect found.
+
+### NEXT ACTION
+
+Producer review of the five decisions in `Docs/ADFRC_WEAPON_ADDITIONS_PLAN.md`, then start step 1a (A417 marksman, TA648 + RMR 6x): build, import, scope row and magnification rule, kit line, PIE check on Selat Canal.

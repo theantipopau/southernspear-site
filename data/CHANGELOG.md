@@ -18236,3 +18236,47 @@ Build the next SS Host host-package slice on Windows first: multi-instance manag
 ### NEXT ACTION
 
 Add SS Host management CLI subcommands (start, stop, status, instances, config, listing) on the same Go core, and run the Linux amd64 binary on a Linux host to verify Linux runtime support (Gate C); keep R-09 open until a packaged dedicated server exists.
+
+## Session 201 (2027-01-01): SS Host management CLI subcommands, Linux runtime on WSL2 Ubuntu, Vault.Update write-failure fix
+
+### COMPLETED
+
+- Added management CLI subcommands to the same SS Host binary and Go core (`cli.go`; dispatch in `main.go`): `instances`, `status`, `config` (show and `-set key=value` for non-secret settings), `start <instance>`, `stop <instance>`, `listing` (`-refresh`) and `help`, plus `-json` output. Subcommands are loopback clients of the running daemon and reuse its sign-in, CSRF, instance API and core logic; the default command (`ss_host [serve] [flags]`) is unchanged. `<instance>` is an instance ID or exact instance name. Flags work before or after positional arguments: `-listen 127.0.0.1:8787` (loopback only, default `127.0.0.1:8787`) and `-json`; `-refresh` only for `listing`, `-set` only for `config`. Exit codes: 0 success, 1 command/API failure, 2 usage error. Admin password is read from `SSHOST_ADMIN_PASSWORD` or one line on stdin, never argv, and is never printed. Join passwords stay off the CLI (`-set joinPassword` is rejected with a usage error). Version bumped to `0.3.0-dev`.
+- Fixed `Vault.Update` (`secrets.go`): `fn` now runs on a deep copy of `VaultData` including the `JoinPasswords` and `ListingKeys` maps, and `v.data` is assigned only after the protected file write succeeds. A failed write or a callback that mutates maps and then returns an error can no longer change the in-memory secret maps. `Snapshot` also returns a deep copy so callers cannot mutate the vault's maps. New test `TestVaultFailedWriteKeepsMemoryUnchanged` in `config_test.go` covers a failed atomic write (vault path replaced by a directory), a failing callback after map mutation, snapshot isolation, and a later successful write that persists.
+- Ran the **Linux amd64 binary on a Linux host**: WSL2 Ubuntu 26.04.1 LTS (kernel 6.18.58.1-microsoft-standard-WSL2 x86_64, uid 0) with new `Tools/SSHost/browsertest/linux_smoke.sh`. The binary is a statically linked x86-64 ELF (sha256 `2ec7b9a236088ec61b8efd49112a82642349fd14eda45e93c926591bd8569e1f`). The smoke run: printed `-version`, started the daemon (labelled stub) with a temp data dir outside the repository, finished first-run setup over the loopback API, ran every CLI subcommand (`instances`, `config -set`, `start`, `status`, `listing -refresh`, `stop` advancing the rotation, and `status` with the password on stdin), saved a join password through the loopback API and confirmed the Linux fake game received the `-password` flag, checked `secrets.dat` and `config.json` are mode 0600 and the data dir 0700, confirmed the join password is absent from `config.json`, the daemon log and the game log, and stopped the daemon with SIGTERM (exit 0, no game process left). **LINUX SMOKE PASS**; transcript in `Docs/evidence/s201/linux_run.txt`.
+- Added `Tools/SSHost/cli_test.go` (3 test functions) driving the CLI against an in-process `httptest` SS Host daemon: table and JSON output for `instances`/`status`/`config`/`listing`, `config -set` persistence and validation, stdin password, `start`/`stop` of the fake game with rotation advance, idempotent second stop, JSON action output, help, wrong password without echo, setup-incomplete, unreachable daemon, loopback-only listen check and exit codes.
+
+### FILES CHANGED
+
+- `Tools/SSHost/`: new `cli.go`, new `cli_test.go`, new `browsertest/linux_smoke.sh`; `main.go`, `secrets.go`, `config_test.go`, `README.md`.
+- Docs: `Docs/DEDICATED_SERVER_ARCHITECTURE_PROPOSAL.md`, `Docs/CURRENT_STATE.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md`.
+- Evidence: new `Docs/evidence/s201/plan.md`, `README.md`, `checks.txt`, `linux_run.txt`.
+- Not touched: `Backend/*`, `Launcher/*`, `Site/*`, `Content/*`, `Config/*`, `Plugins/*`, `Source/*`, other workers' dirty/untracked files. Build outputs stayed in git-ignored `Build/s201/`; WSL work used a temp folder under `/tmp`.
+
+### TESTING
+
+- `cd Tools/SSHost && gofmt -l .` (no output), `go vet ./...` exit 0, `go test -count=1 ./...` exit 0 (40 test functions total; 3 new in `cli_test.go` and 1 new vault test in `config_test.go`).
+- `cd Tools/SSHost && SS_LOCAL_BACKEND_E2E=1 go test -count=1 -run TestLocalTestBackendEndToEnd -v .` exit 0 (no regression in the real local test backend listing checks).
+- Windows build exit 0; built Windows binary `-version` and `help` checked. Linux amd64 SS Host and fake game builds exit 0; `wsl.exe -e bash .../Tools/SSHost/browsertest/linux_smoke.sh ...` exit 0: **LINUX SMOKE PASS** on WSL2 Ubuntu 26.04.1 LTS (E5 on WSL2; see `Docs/evidence/s201/linux_run.txt`).
+- `node Tools/SSHost/browsertest/click_test.mjs --out Build/s201/click` exit 0: 13 steps PASS, 7 screenshots, 0 browser console errors (page regression check).
+- `python Tools/validate_project_docs.py` PASS; `git diff --check` clean. Evidence: `Docs/evidence/s201/checks.txt`.
+- **NOT RUN / HONEST LIMITS:** Linux ran only on WSL2 Ubuntu as uid 0 (not bare metal, non-root, another distro or under a service manager); no packaged SS Host install; no real dedicated server (R-09); no Unreal Editor, PIE or game client (no multiplayer evidence); no deployed Worker/D1 with schema 7 (deployed stays schema 6); no browser click test on Linux.
+
+### ASSETS
+
+- No game asset imported, edited or deleted. No map, Content or Config change.
+
+### RISKS
+
+- No new risk ID opened or closed; R-09 (no packaged dedicated server) stays open. Gate C is closer but still open: service installation and clean uninstall, graceful stop/crash backoff, honest UDP diagnostics and packaging are still missing.
+- Documented limits: the CLI needs the daemon running on loopback and does not supervise processes by itself; Linux was run only on WSL2 Ubuntu as uid 0 and its secret store is an owner-only 0600 JSON file (no OS keyring).
+
+### DEFECTS FOUND
+
+- `Vault.Update` used a shallow struct copy, so `fn` mutated the same `JoinPasswords` and `ListingKeys` maps held in `v.data`; a failed file write then left memory changed (reported from code review, fixed with a deep copy and covered by `TestVaultFailedWriteKeepsMemoryUnchanged`).
+- `Vault.Snapshot` returned the live maps; changed to return deep copies so callers cannot mutate vault state through a snapshot (preventive, covered by the same test).
+- Docs stated that the management CLI and Linux runtime did not exist; `Tools/SSHost/README.md`, the architecture proposal, `CURRENT_STATE.md` and `NEXT_PRIORITIES.md` were updated to the Session 201 state.
+
+### NEXT ACTION
+
+Build the next Gate C items in `Tools/SSHost`: graceful stop and service installation/clean uninstall (or honest UDP diagnostics), and run the Linux binary as a non-root user outside WSL; keep R-09 open until a packaged dedicated server exists. The producer still needs to apply `Backend/migrations/d1/0005_schema7.sql` and redeploy the Worker for live listings.

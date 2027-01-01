@@ -18189,3 +18189,50 @@ Continue the dedicated-server workstream on the host side: build the small SS Ho
 ### NEXT ACTION
 
 Build the next SS Host host-package slice on Windows first: multi-instance manager with server name, join password, map rotation, single-or-many mode on one machine, and the schema 7 listing heartbeat (enrolled token + lease, or unranked `listing_key`); Linux runtime support and the management CLI stay planned follow-on milestones after that slice.
+## Session 200 (2027-01-01): SS Host host package slice (multi-instance, name, join password, map rotation, listing heartbeat) and browser click test
+
+### COMPLETED
+
+- Extended SS Host (`Tools/SSHost`, Go standard library only) from one instance to **one or many server instances on one machine**. Each instance has its own supervisor, config, log path and listing state. The first instance is primary and cannot be deleted; extras are added and deleted through the page/API while stopped. `config.json` stays a flat object for one instance and uses `{version:2, instances:[...]}` for many; legacy flat configs load.
+- Added **server name** (1 to 64 printable characters, used for the browser listing), **public address** (default `127.0.0.1`), **region** (optional) and **map rotation** (ordered list; after a process stops or exits, the next map becomes the saved current map, wrapping at the end).
+- Added the **join password**: write-only API fields (`joinPassword`, `clearJoinPassword`), stored only in the vault (`secrets.dat`, DPAPI on Windows / 0600 file on Linux), added to the redactor, never in `config.json`, logs, exports or responses, passed to the child as `-password=` only when set (provisional; visible in the local process list; documented). Checkbox on the page clears it.
+- Added the **schema 7 browser listing heartbeat** (`POST /v1/servers/heartbeat`) for running instances every 10 s and on start, stop and Refresh listing. Body: name, address, port, map, mode, region, players 0 (not readable yet), slots, passworded, dedicated **false** (R-09: no dedicated server exists), rules `official`, build. The primary instance sends the stored credential and a live `lease_id` while a ranked lease is active; unranked instances send a random `listing_key` stored only in the vault. Stub authority reports "not supported"; conflicts and unreachable backend are shown per instance and never stop the server.
+- Reworked the local admin page: instance tabs with status, Add instance, Delete instance, server name, public address, region, map rotation, join password + clear checkbox, browser listing state, Refresh listing. Existing save/start/stop, ranked token/lease/stub controls, log tail, export and sign-out kept. Added `/favicon.ico` 204 so the page logs no console error. New API: `GET/POST /api/instances`, `POST /api/instances/{id}/{config,start,stop,delete}`, `POST /api/listing/refresh`, `GET /api/logs?id=<id>`; `/api/status` and `/api/export` include `instances`.
+- Added Go tests (`host_package_test.go`) for config validation, multi-instance store and legacy format, password vault secrecy and args, instance API, rotation, extra-instance exit keeping the primary lease, listing body/errors and credential+lease shape, and stub no-listing. Extended the gated real-backend e2e with listing checks (credential heartbeat unranked before lease, ranked with live lease, unranked after lease consumption, hidden row and `listing_conflict` after revocation).
+- Added `Tools/SSHost/browsertest/click_test.mjs` (Node built-ins only) and ran it: it builds SS Host and the test-only fake game into a temp folder, starts the local test backend (temp SQLite), SS Host (temp data dir outside the repo) and headless Chrome, and operates the page with real mouse clicks and typed input over CDP. **PASS: 13 steps, 7 screenshots, 0 console errors**; result in `Docs/evidence/s200/click_result.json`.
+
+### FILES CHANGED
+
+- `Tools/SSHost/`: `config.go`, `config_store.go`, `instance.go`, `secrets.go`, `ranked.go`, `local_backend.go`, new `listing.go`, `main.go`, `web.go`, `web/index.html`, `web/app.js`, `web/app.css`, `testdata/fakegame/main.go`, new `host_package_test.go`, `local_backend_test.go`, `README.md`, new `browsertest/click_test.mjs`.
+- Docs: `Docs/DEDICATED_SERVER_ARCHITECTURE_PROPOSAL.md`, `Docs/CURRENT_STATE.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md`.
+- Evidence: new `Docs/evidence/s200/plan.md`, `README.md`, `checks.txt`, `click_result.json`; screenshots `Docs/evidence/s200/0*.png` are local and git-ignored.
+- Not touched: `Backend/*`, `Launcher/*`, `Site/*`, `Content/*`, `Config/*`, `Plugins/*`, `Source/*`, other workers' dirty/untracked files. Build outputs stayed in git-ignored `Build/s200/`.
+
+### TESTING
+
+- `cd Tools/SSHost && gofmt -l .` (no output), `go vet ./...` exit 0, `go test -count=1 ./...` exit 0 (`ok southernspear.local/sshost 6.649s`; 36 test functions total; 8 new in `host_package_test.go`). Evidence: `Docs/evidence/s200/checks.txt`.
+- `cd Tools/SSHost && SS_LOCAL_BACKEND_E2E=1 go test -count=1 -run TestLocalTestBackendEndToEnd -v .` exit 0 (`--- PASS`, 0.94s): real Node local test backend on 127.0.0.1 with temp SQLite; listing checks against schema 7. Evidence: `checks.txt`.
+- `GOOS=windows GOARCH=amd64 go build -trimpath` exit 0 (12,214,272 bytes); `GOOS=linux GOARCH=amd64 go build -trimpath` exit 0 (12,040,052 bytes; **E3 only**). Evidence: `checks.txt`.
+- `node Tools/SSHost/browsertest/click_test.mjs` exit 0: headless Chrome (`HeadlessChrome`), SS Host + local test backend + fake game in temp; 13 steps PASS, 7 screenshots, 0 console errors; `GET /v1/servers` verified rows for both instances (passworded true/false, dedicated false, ranked false, rules Official). Evidence: `Docs/evidence/s200/click_result.json`, `checks.txt`, local screenshots reviewed (`02_alpha_saved.png`, `04_two_instances.png`).
+- `python Tools/validate_project_docs.py` PASS; `git diff --check` clean (Session 200 checks; see `checks.txt`).
+- **NOT RUN:** the Linux binary (no Linux machine, WSL or container); any real dedicated server (R-09); a deployed Worker/D1 with schema 7 (migration 0005 still unapplied; deployed stays schema 6); a packaged SS Host install; a second machine; Firefox/Safari; graceful stop or service integration. No Unreal Editor, PIE or game client was opened (no multiplayer evidence).
+
+### ASSETS
+
+- No game asset imported, edited or deleted. No map, Content or Config change. Evidence screenshots are local PNGs under git-ignored `Docs/evidence/s200/`.
+
+### RISKS
+
+- No new risk ID opened or closed; R-09 (no packaged dedicated server) stays open. Deployed Worker/D1 stay schema 6 until the producer applies `Backend/migrations/d1/0005_schema7.sql` and redeploys the Worker.
+- Documented limits: listing heartbeat is sent for test-only fake game processes and carries `dedicated=false`; join password on the child command line is provisional and visible in the local process list; only the primary instance uses the credential and lease (extras list unranked); listing player count is always 0; after revocation the backend keeps the address+port reserved for up to 300 s so a new unranked key gets `listing_conflict`.
+
+### DEFECTS FOUND
+
+- `Supervisor.Status` panicked with slice bounds `[1:0]` when no process had ever started (arg parsing change); found by `go test`; fixed by guarding the empty command line and covered by the existing tests.
+- The browser requested `/favicon.ico` and logged a 404 console error; found by the click test; fixed by answering 204 and re-running the click test.
+- The "Clear the join password when saving" checkbox was centred above its label because the field used a grid layout; found by reviewing screenshot `02_alpha_saved.png`; fixed in CSS/HTML, click test re-run and screenshot re-reviewed.
+- Noted behaviour (not a code defect): the schema 7 backend hides a revoked server's listing row but keeps its address and port reserved until the 300 s stale window, so an unranked heartbeat on the same address and port reports `listing_conflict`; asserted in the e2e test and documented in `Tools/SSHost/README.md`.
+
+### NEXT ACTION
+
+Add SS Host management CLI subcommands (start, stop, status, instances, config, listing) on the same Go core, and run the Linux amd64 binary on a Linux host to verify Linux runtime support (Gate C); keep R-09 open until a packaged dedicated server exists.

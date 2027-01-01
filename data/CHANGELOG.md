@@ -18062,3 +18062,45 @@ Producer decision on `Docs/MAP_ASSET_UPGRADE_PROPOSAL.md`: pick one map and tier
 ### NEXT ACTION
 
 Producer review of the Session 196 Saltbush dressing and Namaqualand dry flora in PIE on this machine (local captures in `Docs/evidence/s196/pie/`; summary in `Docs/evidence/s196/README.md`): accept this first pass or list changes (for example shoulder count, flora density, LP quiver tree choice), and, if accepted, authorise the next tier from `Docs/MAP_ASSET_UPGRADE_PROPOSAL.md` (Red Gum packaged frame-time check first, then Dry River props).
+
+## Session 197 (2027-01-01): Saltbush baffle and turning pocket PIE view added (view 14) and capture driver re-run
+
+### COMPLETED
+
+- Added one clear ground-level PIE view of the baffle and turning pocket to `Tools/Unreal/barrier_pie_review_s196.py`: view `14_baffle_and_turning_pocket` at target (-1720, 10900), yaw 90, pitch 8 (ground trace -148.9, pawn placed at [-1720.0, 10900.0, -52.9], 1600x900 HighResShot, movement disabled). It looks north from the gate passage across the turning pocket floor to the baffle south face. The existing 13 views are unchanged; only the header comment changed to say 14 PIE views.
+- Chosen after 18 candidate probe captures in local scratch `Build/s197/probe`, `probe2`, `probe3` (not evidence): views from inside the narrow pocket or its east slope were dark slot views still crossed by the existing tree's branches or filled by the baffle face at 2-3 m; the gate-passage angle at (-1720, 10900) was clear. View 03 is kept unchanged for comparison (still blocked by the tree trunk and rock face).
+- Re-ran the driver on the saved map in a fresh attended editor: exit 0, 14/14 PIE views and 3/3 editor overviews written, `errors` empty, `pie_dress_counts` `67;10;53;4`, 78.6 s, `map_unchanged: true`, `dirty_maps` `[]`, map sha256 unchanged. Editor quit without saving; 0 editors left.
+- Agent review (E6, agent only, not producer acceptance): view 14 shows the sandy turning pocket floor with dry grass, shrubs and a rock in the foreground; gate rock flanks left and right; the baffle south face behind (shaded left, sunlit right); the existing tree reduced to branches at the top and right edge, with no trunk or rock face blocking the view. No new geometry or map content changed; the 67 Session 196 dressing actors were present in the PIE world.
+
+### FILES CHANGED
+
+- Tool: `Tools/Unreal/barrier_pie_review_s196.py` (one `VIEWS` entry and header comment).
+- Evidence: `Docs/evidence/s196/pie/barrier_pie_review.json` (re-run metadata, 14 views); local git-ignored `Docs/evidence/s196/pie/*.png` (14 views + 3 overviews, includes new `14_baffle_and_turning_pocket.png`); new `Docs/evidence/s197/plan.md`, `Docs/evidence/s197/checks.txt`; updated PIE statements in `Docs/evidence/s196/README.md`.
+- Docs: `Docs/MAPS_SALTBUSH.md` section 14, `Docs/CURRENT_STATE.md` Saltbush row, this entry.
+- Not touched: the map, all `Content/`, barrier dress tool, registers, other workers' dirty files and untracked packs.
+
+### TESTING
+
+- `python -m py_compile Tools/Unreal/barrier_pie_review_s196.py`: exit 0.
+- `python Tools/Unreal/barrier_pie_review_s196.py` on the saved map in a fresh attended editor: exit 0; 14/14 views, 3/3 overviews; `errors` `[]`; `pie_dress_counts` `67;10;53;4`; 78.6 s; `map_unchanged: true`; map sha256 `66e605b2...` before and after; `dirty_maps` `[]`; editor quit, 0 `UnrealEditor`.
+- `python Tools/validate_project_docs.py`: PASS (5 notes), exit 0; `git diff --check`: clean.
+- Register counts: `Docs/CHANGELOG.md` 18,064 lines / 205 `## Session` entries before this entry; after: 18,106 lines / 206 entries.
+- **NOT RUN:** producer look; packaged build or frame-time measurement; bot or human round; playability audit re-run (map and Content untouched; read-only audit values do not change).
+
+### ASSETS
+
+- No asset imported, edited or deleted. No new geometry; the capture uses the saved map as-is.
+
+### RISKS
+
+- No new risk id; no risk closed. R-82 (attended-editor nav bake) and R-138 (no build published) stay open. E6 only: the view is agent-reviewed, not producer-accepted. The map was never saved and `Content/` is unchanged.
+
+### DEFECTS FOUND
+
+- **First probe attempt deadlocked the editor:** a probe script that imported the capture driver was run through MCP `runfile`, so the driver's own MCP calls waited on the busy editor. The editor was stopped and relaunched; probes then ran from the shell as standalone scripts. No map or asset change occurred (map sha256 unchanged).
+- **No script checks visual clarity:** the choice of view 14 relies on the agent's review of the local PNG; view 03 is still blocked and kept for comparison only.
+- **Known limitation carried forward:** `Tools/Unreal/barrier_pie_review_s196.py` is adapted from the Session 195 driver and duplicates its code; a shared capture helper is still future work.
+
+### NEXT ACTION
+
+Producer review of the new Session 197 ground-level view `14_baffle_and_turning_pocket` together with the Session 196 views in `Docs/evidence/s196/pie/` (summary in `Docs/evidence/s196/README.md`): accept the dressing and the pocket/baffle view or list changes, then authorise the next tier from `Docs/MAP_ASSET_UPGRADE_PROPOSAL.md` (Red Gum packaged frame-time check first).

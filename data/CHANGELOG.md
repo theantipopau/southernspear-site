@@ -18151,3 +18151,41 @@ Producer review of the new Session 197 ground-level view `14_baffle_and_turning_
 ### NEXT ACTION
 
 Continue the dedicated-server workstream on the host side: build the small SS Host package/GUI (token input for the authorised server token, server name, password, map rotation, single-or-many instances on one machine, lightweight footprint) and wire it to the listing heartbeat so a real host appears in the browser with the HONOURED mark only when it holds a valid ranked lease. Produce
+## Session 199 (2027-01-01): Host package direction - Linux support and a CLI option recorded; SS Host baseline checked
+
+### COMPLETED
+
+- Recorded the producer's direction for the dedicated-server host package: SS Host must also work on **Linux** and must offer a **CLI option** alongside the local web page; both may be longer-term goals than the next Windows host-package slice.
+- Added a producer-direction note and SS Host status to `Docs/DEDICATED_SERVER_ARCHITECTURE_PROPOSAL.md` (Section 0 and Gate C: Gate C is not met until Linux and the CLI exist and are tested), a requirements/phasing section to `Tools/SSHost/README.md`, and matching entries in `Docs/CURRENT_STATE.md` and `Docs/NEXT_PRIORITIES.md`.
+- Checked the real baseline of `Tools/SSHost` (no Go code changed): Go 1.24+ standard library only; `go vet ./...` exit 0; `go test -count=1 ./...` exit 0 on Windows amd64 (Go 1.27.4); `GOOS=linux GOARCH=amd64 go build -trimpath` exit 0 (11,914,632 bytes, E3 only). Current CLI surface is startup flags only (`-data-dir`, `-listen`, `-open-browser`, `-backend-url`, `-version`); there are no management subcommands. Linux has a 0600-file secret store and `xdg-open` page launch in source, but the binary has never been run on Linux.
+- Corrected two stale statements found during the check: `Tools/SSHost/README.md` said the server browser was absent (the browser and schema 7 listing heartbeat arrived in Session 198, though SS Host does not send the heartbeat yet), and `Docs/CURRENT_STATE.md` still gave 135 Backend tests (now 144; schema 7 listings local only, migration 0005 not applied to deployed D1).
+
+### FILES CHANGED
+
+- Docs: `Docs/DEDICATED_SERVER_ARCHITECTURE_PROPOSAL.md`, `Tools/SSHost/README.md`, `Docs/CURRENT_STATE.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md`.
+- Evidence: new `Docs/evidence/s199/plan.md`, `README.md`, `checks.txt`.
+- Not touched: `Tools/SSHost/*.go`, `Tools/SSHost/web/*`, `Backend/*`, `Launcher/*`, `Site/*`, `Content/*`, `Config/*`, `Plugins/*`, `Source/*`, other workers' dirty/untracked files. Cross-build output stayed in git-ignored `Build/s199/`.
+
+### TESTING
+
+- `cd Tools/SSHost && go vet ./...`: exit 0.
+- `cd Tools/SSHost && go test -count=1 ./...`: exit 0, `ok southernspear.local/sshost 5.688s`.
+- `cd Tools/SSHost && GOOS=linux GOARCH=amd64 go build -trimpath -o ../../Build/s199/ss_host_linux_amd64 .`: exit 0, 11,914,632-byte Linux amd64 binary (E3 compile only).
+- `python Tools/validate_project_docs.py`: PASS; `git diff --check`: clean (see `Docs/evidence/s199/checks.txt`).
+- **NOT RUN:** the Linux binary (no Linux machine, WSL or container), any GUI/browser test, any new SS Host feature (none added). No Unreal Editor or PIE was opened.
+
+### ASSETS
+
+- No asset imported, edited or deleted. No map, Content or Config change.
+
+### RISKS
+
+- No new risk id; R-09 (no packaged dedicated server) stays open. Linux support is E3 only. A documentation-only session does not advance the host package; SS Host still lacks join password, map rotation, multi-instance support, listing heartbeat and management CLI subcommands.
+
+### DEFECTS FOUND
+
+- Stale docs found by source inspection: `Tools/SSHost/README.md` listed the server browser as absent after Session 198 built it, and `Docs/CURRENT_STATE.md` gave 135 Backend tests instead of 144 and omitted that schema 7 is local only. Both corrected.
+
+### NEXT ACTION
+
+Build the next SS Host host-package slice on Windows first: multi-instance manager with server name, join password, map rotation, single-or-many mode on one machine, and the schema 7 listing heartbeat (enrolled token + lease, or unranked `listing_key`); Linux runtime support and the management CLI stay planned follow-on milestones after that slice.

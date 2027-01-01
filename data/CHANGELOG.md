@@ -17732,3 +17732,55 @@ The producer asked to play the account screen in PIE. The game-side account scre
 ### NEXT ACTION
 
 Run the end-of-match offer in play with an Unranked player and no service number on a finished match (the offer text, "Not now" hiding it until the record is opened, and the switch to cursor + GameAndUI input), and exercise the Offline state with the service unreachable; then close R-137.
+
+## Session 191 (2026-12-31): the end-of-match offer in play and the Offline state in PIE; two offer defects fixed; R-137 CLOSED (R-140 opened)
+
+The producer asked to run the end-of-match offer in play with an Unranked player and no service number on a finished match (the offer text, "Not now" hiding it until the record is opened, the cursor and input switch), to exercise the Offline state with the service unreachable, and to close R-137 if both hold. Both ran in PIE at 1920x1080; two offer defects were found and fixed; R-137 is closed and a third, pre-existing defect is opened as R-140.
+
+### COMPLETED
+
+- **Offer in play (E5, E6, 1920x1080; `Docs/evidence/s191/`, `Saved/Logs/SS_s191_final_editor.log`).** PIE on `L_RedGum_01` with the account state Unranked, no `identity.json` and the local service record at 9 matches; the live match director was armed for one round and the match ended as a draw. `offer_results_1080.png`: `MATCH DRAWN` with the offer row `That match counted for nothing. Keep the next one?` and `CREATE SERVICE NUMBER` (focused) / `NOT NOW`; state `UNRANKED`, matches completed 10, results widget `SelfHitTestInvisible`, cursor shown. Real click on `NOT NOW` (1447,565) hid the offer row, the results screen stayed, the cursor was hidden (GameOnly) and no results button had focus; 3 s later the cursor was still hidden and the offer still hidden (`offer_after_not_now_1080.png`). Escape opened the match menu over the results (`offer_pause_1080.png`, cursor shown); the `SERVICE RECORD - UNRANKED` row (963,420) opened the service record with focus on the record's `CREATE SERVICE NUMBER` (`offer_record_from_pause_1080.png`), and Escape in the record closed only the record, leaving the match menu up with focus on its row (`offer_pause_after_back_1080.png`). `RESUME` (963,223) closed the menu and brought the offer back with the cursor and focus (`offer_returned_1080.png`). Enter on the focused `CREATE SERVICE NUMBER` opened the create dialog (prefilled `Dingo 2-1`; `offer_create_dialog_1080.png`); mouse `CANCEL` left the record open with focus on its `CREATE SERVICE NUMBER` (`offer_after_cancel_1080.png`) and mouse `BACK` returned to the results with the offer still shown (`offer_after_create_back_1080.png`); a second `NOT NOW` click hid the offer again (`offer_dismissed_final_1080.png`).
+- **Defect 1 fixed - the offer buttons could not be clicked.** `USSPlayerHudSubsystem::Tick` showed the results widget `HitTestInvisible`, which blocks hits on every child. `SSMatchResultsWidget.h` adds `IsOfferShown()`; `USSMatchResultsWidget::RefreshOffer()` (when shown) sets the results widget itself to `SelfHitTestInvisible` while the offer is up and `HitTestInvisible` when it is not; `USSPlayerHudSubsystem::Tick` uses the same rule instead of `SSSet::Shown`. Verified by the real `NOT NOW` clicks above.
+- **Defect 2 fixed - the reset offer stole focus from the record over the match menu.** Opening the record resets the offer, and `RefreshOffer()` called `ApplyOfferInput()` while the pause menu and its record already held the cursor; Escape in the record then closed the record and the menu together. `RefreshOffer()` now calls `ApplyOfferInput()` only while nothing holds the cursor (`!Player->bShowMouseCursor`); the results tick gives the offer its input when the covering screen hands input back. Verified: focus stayed on the record's button and Escape closed only the record.
+- **Offline state with the service unreachable (E5, E6, 1920x1080).** The throwaway account `S191 Offline` was created through the front-end UI against the live Worker first (`off_onetime_1080.png`, `off_signedin_1080.png`); PIE was stopped and the account settings CDO `BackendUrl` was set in memory to `http://127.0.0.1:9` (editor only; no file changed). On `L_SS_FrontEnd` with the saved identity the first state was `OFFLINE`, with detail `Showing this PC's record. The service cannot be reached; account record and rank are not shown. Play is not affected.` and notice `The service cannot be reached.` (`off_frontend_offline_1080.png`); the record showed `SERVICE RECORD - OFFLINE` with `TRY AGAIN`, `PASTE A NEW CODE` and `BACK` (`off_record_offline_1080.png`). `TRY AGAIN` (1210,984) showed `CHECKING...` then Offline again (`off_record_try_again_1080.png`). `PASTE A NEW CODE` (1420,984) opened the sign-in dialog (`off_paste_dialog_1080.png`); the well-formed fake code `2345 6789 ABCD EFGH JKLM` was refused with `The service cannot be reached.` (notice code `offline`; `off_paste_unreachable_1080.png`); mouse `CANCEL` closed the dialog and the record stayed Offline (`off_paste_closed_1080.png`). After restoring the live URL, `TRY AGAIN` signed in in 0.7 s: `SERVICE RECORD - PRIVATE`, `S191 OFFLINE`, actions `REPLACE CODE / EXPORT DATA / FORGET THIS PC / DELETE ACCOUNT / BACK` (`off_recovered_1080.png`). `DELETE ACCOUNT` (1432,987) opened the confirm dialog with `CANCEL` focused (`off_delete_confirm_1080.png`); confirm (1096,666) returned to `SERVICE RECORD - UNRANKED`, notice `Account deleted. Your local record on this PC stays.`, `identity.json` gone (`off_deleted_1080.png`).
+- **Cleanup.** The editor was closed; the CDO URL is the live Worker; `Config/DefaultGame.ini` hash is unchanged (`678abdd4...`); the local service record was restored from `Build/s191/ServiceRecord_local.kept.json` (`8c1e696c...`); `Saved/SouthernSpear/Account/` is empty. The throwaway account `f4c1d01f-3dc9-439d-84ee-e5990732aa51` was purged from D1 with the admin CLI (exit 0); a second run reported `account not found` (exit 1; `Build/s191/admin_check.txt`).
+- **Docs.** `Docs/PROJECT_AUDIT.md` (header; R-113; R-137 CLOSED with the residual notes; new R-140), `Docs/CURRENT_STATE.md` (account client and screens row; R-113 paragraph), `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` (Last updated; status block; section 3.1; section 9 rows; section 13 status), `Docs/DECISION_LOG.md` (Last updated; ADR-050 metadata and implementation status), `Docs/LAUNCHER_FILE_UPDATES_WIRING.md` (item 6: R-137 closed, R-140 open), `Docs/CHANGELOG.md`; `Docs/evidence/s191/README.md`, `checks.txt`, `runtime-log.txt`, `result.json` (new; recovery code redacted; pictures local only).
+
+### FILES CHANGED
+
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSMatchResultsWidget.h` (`IsOfferShown()`).
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSMatchResultsWidget.cpp` (`RefreshOffer()`: widget visibility while the offer is shown; do not take input while another screen holds the cursor).
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSPlayerHudSubsystem.cpp` (`Tick`: results visibility follows `IsOfferShown()`).
+- `Tools/Unreal/pie_offer_offline_s191.py` (new driver: real-input helpers, offer and Offline phases).
+- Docs: `Docs/PROJECT_AUDIT.md`, `Docs/CURRENT_STATE.md`, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md`, `Docs/DECISION_LOG.md`, `Docs/LAUNCHER_FILE_UPDATES_WIRING.md`, `Docs/CHANGELOG.md`; `Docs/evidence/s191/README.md`, `checks.txt`, `runtime-log.txt`, `result.json` (new).
+- Git-ignored: `Build/s191/*` (plan, build log, suite log, backups, recovery code, account id, admin check, previews), `Docs/evidence/s191/*.png`, `Saved/Logs/SS_s191_*.log`.
+
+### TESTING
+
+- `cmd //c "Tools\\Validation\\build_editor.cmd"`: exit 0, `Result: Succeeded` (E3; `Build/s191/build.log`).
+- `python Tools/validate_architecture.py` PASS (exit 0, accepted SS010 note), `python Tools/check_unity_names.py` PASS, `python Tools/test_architecture_guard.py` 0 failures, `git diff --check` clean.
+- `cmd //c "Tools\\Validation\\run_automation_suite.cmd"`: exit 0, 141 `Result={Success}`, 0 `Result={Fail}` (E4 regression; `Build/automation_suite.log`).
+- PIE run on the fixed build (real clicks and keys; `Saved/Logs/SS_s191_final_editor.log`); values in `Docs/evidence/s191/result.json` and `runtime-log.txt`; all 22 evidence pictures read by eye.
+- Admin purge: first run exit 0, second run exit 1 `account not found`; `Config/DefaultGame.ini` and the local service record hashes checked.
+- `python Tools/validate_project_docs.py`: PASS.
+- Register counts: `Docs/CHANGELOG.md` 17,734 lines / 199 `## Session` entries before this entry; after: 17,786 lines / 200 entries.
+- **NOT RUN:** exactly 2560x1440 (editor-window PIE caps at 2560x1284 on the 2560x1440 display; a standalone `-game` window was not tried); the 401 silent re-sign-in; ranked play; a fix and re-check of R-140.
+
+### ASSETS
+
+- No asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- **R-137 CLOSED** (2026-12-31, Session 191): the end-of-match offer ran in play with the cursor + GameAndUI switch and `NOT NOW`, and the Offline state ran with the service unreachable; not run and not blocking closure: the 401 silent re-sign-in and exactly 2560x1440.
+- **R-140 OPEN (new):** closing a service record dialog with Escape loses keyboard focus, so the next Escape does not reach the record screen (behind the results record it opens the pause menu). Found in the offer's create dialog and the Offline sign-in dialog; mouse clicks work. R-113, R-114, R-115, R-09, R-106 and R-138 unchanged.
+
+### DEFECTS FOUND
+
+- **The offer buttons could not be clicked** (the results widget was `HitTestInvisible`, blocking hits on its children): fixed in `SSMatchResultsWidget.h/.cpp` and `SSPlayerHudSubsystem.cpp`; verified by real clicks.
+- **The reset offer stole keyboard focus from the record opened over the match menu** (`RefreshOffer()` called `ApplyOfferInput()` while the menu and record held the cursor; Escape then closed both): fixed with the `!Player->bShowMouseCursor` guard; verified.
+- **Escape-closing a service record dialog loses keyboard focus (R-140, OPEN, not fixed):** found when the offer's create dialog was closed with Escape and the next Escape opened the pause menu behind the results record; the same happened with the Offline sign-in dialog. Mouse CANCEL, BACK and the action row work.
+
+### NEXT ACTION
+
+Fix R-140: restore keyboard focus in `USSServiceRecordWidget` after Slate finishes the Escape key event that closes a dialog (for example a short timer in `OnBack`/`CloseLayer`), then verify with Escape in the create dialog (offer route and pause-menu route) and in the sign-in dialog (Offline route).

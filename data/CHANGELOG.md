@@ -17836,3 +17836,56 @@ The producer asked to continue with the next action of Session 191 (fix R-140: k
 ### NEXT ACTION
 
 Rebuild the packaged Win64 client from current HEAD (`cmd //c "Tools\\Validation\\package_client.cmd"`, about 6.5 minutes) so `Build/Package/Windows` carries Sessions 183-192, start it once as a listen host and join once on this PC, and record the package size, file count and cooked map list in `Docs/evidence/`; the package is then ready for `Tools/Release/publish_build.py` as soon as the producer supplies the R2 API token (R-138).
+
+## Session 193 (2027-01-01): Red Gum Station navigation rebuilt in the attended editor after the December map changes; saved map reloaded in a fresh editor with identical routes
+
+The producer asked to rebuild Red Gum's navigation in the attended editor too. R-82 makes the bake attended editor work on this machine. The last recorded rebuild was 2026-12-27 (Session 145 addendum 4: Red Gum's farms rebuilt, `Tools/Unreal/redgum_farm_upgrade.py`; "Navigation was rebuilt and the map saved"). The map then changed on 2026-12-28 (Session 152: 11 player starts moved, fences stop soldiers) with no nav rebuild recorded after it. Session 193 rebuilt the saved navigation again in the live editor over MCP, saved the map, and a fresh editor reloaded the saved navmesh with identical starts, objectives, stuck points and walks.
+
+### COMPLETED
+
+- **Attended rebuild (E5).** Unreal Editor 5.8.4 started with the project and `-ExecCmds=ModelContextProtocol.StartServer` (real RHI; MCP ready in 70 s). `/Game/Maps/L_RedGum_01` was loaded in one call (`load_level: True`, 1.0 s) and left to settle: navigation stayed locked for 423 s while the editor compiled the map's Niagara systems (`FX_Birds_01` 423.06 s). The 420 s wait loop ended 2 s before the unlock and printed `STAGE=NOT_SETTLED`; a direct check at 04:50:50 read `locked=False building=False dirty=0`, and nothing was built before that.
+- **Rebuild (E1, E5).** `RebuildNavigation` (the Build > Build Paths console command) was issued once at 04:51:36 in the settled editor. The log shows a real build: `RebuildAll building NavData: Name Default class /Script/NavigationSystem.RecastNavMesh agent radius 35.0`, `FRecastNavMeshGenerator::ProcessTileTasksAndGetUpdatedTiles build time: 4.04s`, `UNavigationSystemV1::Build total execution time: 4.05s`. The map became dirty; no other package did. The in-editor check passed all ten items (`VERDICT OK`, `Build/s193/after.json`).
+- **Saved (E1, E5).** `LevelEditorSubsystem.save_current_level()` returned True and the dirty map list went to empty. `Content/Maps/L_RedGum_01.umap` changed on disk: 44,443,980 -> 44,443,981 bytes, mtime 2026-12-28 12:52:26 -> 2027-01-01 14:51:50, sha256 `daeee190...` -> `71e3e9a3...`. The editor quit cleanly at 04:52:01 with no process left. A backup of the old map is kept at `Build/s193/L_RedGum_01.before.umap` (git-ignored).
+- **Fresh-editor reload (E5).** A second editor start loaded the map from disk (1.1 s; lock cleared at 05:00:30, 422.94 s, same Niagara compile) and logged no navigation build line: the stored navmesh loaded as saved. The read-only probe gave the same 56 starts, three objectives, two stuck points and six walks as the rebuild.
+- **What the numbers show (E5).** Before, after and reloaded agree:
+  - player starts: 56 of 56 project onto nav, none over 50 cm (worst `DeployB_P2_03` 35.4 cm, `DeployB_01` 35.1 cm, `DeployA_P2_06` 31.1 cm);
+  - objectives sit 12.9 / 16.3 / 5.6 cm above nav; anchor starts 9.9 / 7.1 cm;
+  - the six DeployA/DeployB -> ObjA/ObjB/ObjC walks are complete and unchanged: 116.7 / 146.1 / 205.6 m and 117.6 / 154.2 / 243.9 m (growth 0.0 m each; guard limit 19.0 to 34.3 m, `MAP_REVIEW_METHOD.md` section 5);
+  - stuck points A and B carry ground nav at 15.3 / 16.2 cm with the wide query equal and every path complete (20.2 / 20.8 m to DeployB, 130.2 / 130.8 m to ObjA, 5.0 m north);
+  - coverage with the Session 116 `measure_nav.py` grid (3,600 cells, 3,481 ground hits): 43.1 % (1,501), identical before and after and identical to Session 116; inside the 720 x 600 x 200 m `SS_MAP_RedGum_NavBounds` volume 1,501 of 1,505 ground cells carry nav (99.7 %, 4 misses). 1,976 ground cells lie outside the volume (level bounds 1022 x 1022 m; play box 380 x 360 m).
+  - The fresh-editor grid came out one row larger (3,660 cells, 3,540 ground hits) and read 42.3 % overall, 99.5 % in volume (7 misses), with every fixed point, start, objective and route value identical. The grid is recomputed from the level bounds each session.
+  - So the rebuild regenerated all tiles and no navigation difference was found at any measured point between the stored navmesh and the rebuild (including the 11 starts moved on 2026-12-28). The 40 % headline is the volume's extent on the 1 km level, not a bake defect; the volume was not resized in this session.
+- **Document updates.** `CURRENT_STATE.md` (Red Gum row; navigation bullet), `MAPS_REDGUM.md` (new section 9), `MAPS_PLAYABILITY_AUDIT.md` (Red Gum nav note), `PROJECT_AUDIT.md` (R-82 note; R-82 stays OPEN as the machine constraint), `CHANGELOG.md`, and `Docs/evidence/s193/` (README, checks, log excerpt, before/after/reloaded JSON).
+
+### FILES CHANGED
+
+- `Content/Maps/L_RedGum_01.umap` (LFS; nav data rebuilt and saved; 44,443,980 -> 44,443,981 bytes; sha256 `daeee190abcdfa9694a924b9be5d4bcaaf9e7579d7fae6b29c82790bf6513b35` -> `71e3e9a37f658046486a0297d767792ac53c10f3041c215b000c49567783395a`).
+- Docs: `Docs/CURRENT_STATE.md` (Red Gum row; navigation bullet), `Docs/MAPS_REDGUM.md` (section 9), `Docs/MAPS_PLAYABILITY_AUDIT.md` (Red Gum nav note), `Docs/PROJECT_AUDIT.md` (R-82 note), `Docs/CHANGELOG.md`; new `Docs/evidence/s193/README.md`, `checks.txt`, `log_excerpt.txt`, `before.json`, `after.json`, `reloaded.json`.
+- Git-ignored: `Build/s193/plan.md`, `nav_stage.py`, `make_evidence.py`, `L_RedGum_01.before.umap`, logs; `Saved/Logs/SS_s193_editor.log`, `Saved/Logs/SS_s193_editor2.log`.
+
+### TESTING
+
+- Editor 1 (attended, MCP 5.8.4, `Saved/Logs/SS_s193_editor.log`): `load_level` True (1.0 s); lag before build confirmed `locked=False building=False dirty=0`; before probe (`Build/s193/before.json`); `RebuildNavigation` -> 4.04 s tile processing, 4.05 s total (log lines in `Docs/evidence/s193/log_excerpt.txt`); after probe (`Build/s193/after.json`); `save_current_level: True`, dirty maps after empty; quit, process gone.
+- Editor 2 (fresh start, `Saved/Logs/SS_s193_editor2.log`): `load_level` True (1.1 s); no `LogNavigation` build line; read-only probe (`Build/s193/reloaded.json`) identical to after for starts, objectives, points and walks.
+- `Build/s193/make_evidence.py` exit 0; `python Tools/validate_project_docs.py`: PASS; `git diff --check`: clean.
+- `git status` after the save showed only `Content/Maps/L_RedGum_01.umap` changed among maps and content (other listed files belong to other workers).
+- Register counts: `Docs/CHANGELOG.md` 17,838 lines / 201 `## Session` entries before this entry; after: 17,891 lines / 202 entries.
+- **NOT RUN:** a bot round or PIE after the rebuild; a packaged client; a two-machine check; a re-measure of the Session 119 audit rules; a change to the nav volume size.
+
+### ASSETS
+
+- No new asset. `Content/Maps/L_RedGum_01.umap` (LFS) updated in place: nav tiles rebuilt. `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` unchanged.
+
+### RISKS
+
+- No new risk id. R-82 stays OPEN as the machine constraint (a bake needs the attended editor); Red Gum's saved navigation is current as of 2027-01-01. The open crossing (p90 30 m) and cover density (0.2 per cell) audit failures are unchanged and are not addressed by a nav rebuild.
+
+### DEFECTS FOUND
+
+- No navigation defect: every measurement before, after and reloaded is identical, and the stored navmesh matched the rebuild at every measured point. The 2026-12-28 start moves (Session 152) had no nav rebuild recorded after them; this session rebuilt and saved the navigation.
+- On two fresh editor starts navigation stayed locked for about 423 s after the map loaded while the editor compiled the map's Niagara systems; the 420 s wait loop ended 2 s before that and printed `STAGE=NOT_SETTLED`. The build was issued only after a direct check read unlocked. This reconfirms (and explains) the operator note in `MAPS_REDGUM.md`.
+- The save logged one editor asset-validation message: `AssetCheck: Error: /Game/Maps/L_RedGum_01 illegally references: /SSExp_ObjectiveAssault/Experiences/B_SS_ObjectiveAssault ... (AssetValidator_AssetReferenceRestrictions)`. The reference is the map's existing objective-assault experience, not added or changed here; the save succeeded and the navigation is unaffected.
+
+### NEXT ACTION
+
+Rebuild the packaged Win64 client from current HEAD (`cmd //c "Tools\\Validation\\package_client.cmd"`, about 6.5 minutes) so `Build/Package/Windows` carries Sessions 183-193, including Red Gum's rebuilt navigation data, start it once as a listen host and join once on this PC, and record the package size, file count and cooked map list in `Docs/evidence/`; the package is then ready for `Tools/Release/publish_build.py` when the producer supplies the R2 API token (R-138).

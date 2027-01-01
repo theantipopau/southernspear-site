@@ -18104,3 +18104,50 @@ Producer review of the Session 196 Saltbush dressing and Namaqualand dry flora i
 ### NEXT ACTION
 
 Producer review of the new Session 197 ground-level view `14_baffle_and_turning_pocket` together with the Session 196 views in `Docs/evidence/s196/pie/` (summary in `Docs/evidence/s196/README.md`): accept the dressing and the pocket/baffle view or list changes, then authorise the next tier from `Docs/MAP_ASSET_UPGRADE_PROPOSAL.md` (Red Gum packaged frame-time check first).
+
+## Session 198 (2027-01-01): Honoured server listings (schema 7) and the in-game server browser
+
+### COMPLETED
+
+- **Dedicated-server workstream started, server-browser side.** Producer direction recorded as ADR-063: the in-game browser marks an authorised (token) server as **HONOURED** and only those matches count toward profile and rank; tokenless servers are still listed, without the mark, and do not count. The host GUI/package part (token input, server name, password, map rotation, single-or-many instances) is the next session, not this one.
+- **Backend schema 7 (local only; NOT deployed).** New `server_listings` table in the memory, SQLite and D1 stores (`owner_key` PK, optional `server_id`, listing fields, `ranked`, `last_heartbeat_at`, unique `(address, port)`, heartbeat index); `Backend/migrations/d1/0005_schema7.sql` written and tested on the D1 double, not applied to deployed D1; local SQLite upgrades from schema 3-6; `EXPECTED_SCHEMA = 7`.
+- **Listing heartbeat and list.** `POST /v1/servers/heartbeat` with no body is unchanged (single statement, SS Host compatibility). A body heartbeat with `Authorization` takes the credential path: refused revoked/bad credentials never fall back to unranked; `ranked` is true only when approved and the named lease belongs to the server, is unconsumed and unexpired; malformed listing fields return 400. A body heartbeat without `Authorization` requires a self-generated `listing_key` (16-128 printable ASCII, stored as SHA-256 hex only, never logged/returned) and lists the row unranked. Fresh conflicts at address+port return `409 listing_conflict`; a listing 300 s old may be taken over. `GET /v1/servers` returns fresh rows with `name`, `address`, `port`, `map`, `mode`, `region`, `players`, `slots`, `passworded`, `rules` (Official/Modded), `dedicated`, `ranked`, `build`, `anti_cheat: "none"`, `last_heartbeat` plus legacy `label`/`last_heartbeat_at` aliases (Launcher reader kept working) and `gone_after_seconds: 300`, `next_cursor: null`.
+- **Client subsystem.** `USSServerBrowserSubsystem` (SouthernSpearProgression; not created on dedicated servers) fetches `GET /v1/servers` with `USSAccountSettings.BackendUrl`/timeout, parses untrusted JSON defensively and applies `SSBrowser::FSSBrowserRules::Build` (stale 90 s, gone 300 s, ranked then players then name), publishing to new Core `USSServerBrowserState` (UI depends on Core only, SS001). Automation test `SouthernSpear.Progression.Browser.Parse`.
+- **Server browser screen.** `USSServerBrowserWidget` (SouthernSpearUI), opened from a new `SERVER BROWSER` top-bar button on the front end and dev console `ss.UI.Browser`: HONOURED brass plate with a five-diamond Southern Cross on ranked rows only; unranked rows listed without it; map uses the front-end map titles (DRY RIVER, RED GUM STATION); stale rows dimmed and marked LAST SEEN; passworded rows show PASSWORDED with JOIN disabled and a plain note; empty, loading and failed states (RETRY with `unreachable`/`http_503`/`bad_response`/`http_<n>` reason); BACK/Escape closes and returns focus; JOIN travels via `USSJoinSubsystem::Join`.
+- **PIE run (1920x1080) against a local seeded backend.** Captured: front end with the new button; 3 rows (1 honoured + 2 unranked, one of them modded and passworded with JOIN disabled); empty list; unreachable backend with RETRY; recovery after RETRY; Escape back to the front end with focus on SERVER BROWSER. Six local git-ignored PNGs and `capture_result.json` in `Docs/evidence/s198/`; driver `Tools/Unreal/pie_browser_capture_s198.py`.
+
+### FILES CHANGED
+
+- Backend: `Backend/src/store.ts`, `memory-store.ts`, `sqlite-store.ts`, `d1-store.ts`, `app.ts`; new `Backend/migrations/d1/0005_schema7.sql`; new `Backend/test/listings.test.ts`; updated `Backend/test/d1-fake.ts`, `http.test.ts`, `store-contract.test.ts`, `d1.test.ts`, `worker.test.ts`, `server.test.ts`, `purge.test.ts`, `schema4.test.ts`, `schema5.test.ts`, `schema6.test.ts`, `admin-d1.test.ts`; `Backend/README.md`.
+- C++: new `Plugins/SouthernSpearCore/Source/SouthernSpearCore/Public/SSServerBrowserState.h`; new `Plugins/SouthernSpearProgression/Source/SouthernSpearProgression/Public/SSServerBrowserSubsystem.h`, `Private/SSServerBrowserSubsystem.cpp`, `Private/Tests/SSServerBrowserTests.cpp`; new `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSServerBrowserWidget.h`, `Private/SSServerBrowserWidget.cpp`; `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSMenuWidget.h`, `Private/SSMenuWidget.cpp`.
+- Tools and evidence: new `Tools/Unreal/pie_browser_capture_s198.py`; new `Docs/evidence/s198/plan.md`, `README.md`, `checks.txt`, `capture_result.json`; local git-ignored PNGs in `Docs/evidence/s198/`.
+- Docs: new ADR-063 and index row in `Docs/DECISION_LOG.md`; `Docs/SERVER_BROWSER_AND_DISCOVERY.md`, `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md`, `Docs/CURRENT_STATE.md`, `Docs/CHANGELOG.md`.
+- Not touched: `Tools/SSHost/*`, `Launcher/*`, `Site/*`, `Content/*`, `Config/*`, `Source/LyraGame/*`, other workers' dirty/untracked files; no Cloudflare deploy or remote D1 change.
+
+### TESTING
+
+- `cd Backend && npm test`: 144 tests, 144 pass, 0 fail (includes new `listings.test.ts` across memory, SQLite and the D1 double).
+- `python Tools/Network/check_browser_rules.py`: 38 checks, 0 failures.
+- Focused automation: `SouthernSpear.Progression.Browser.Parse` Result={Success}; `SouthernSpear.Core.Browser.Rules` Result={Success} (run in the final check pass; see `Docs/evidence/s198/checks.txt`).
+- `Tools/Validation/build_editor.cmd`: Result: Succeeded, exit 0.
+- PIE capture (`pie_browser_capture_s198.py`) 1920x1080: honoured list state READY ranked_count 1 with 3 rows; empty READY rows 0; error FAILED `unreachable` with RETRY; RETRY READY 3 rows; Escape browser hidden + menu visible + focus on SERVER BROWSER; passworded JOIN disabled; editor quit, backend stopped, scratch DB removed.
+- `python Tools/validate_project_docs.py`: PASS; `git diff --check`: clean (final pass in `checks.txt`).
+- **NOT RUN:** producer visual review (E6 only); any real mouse click on browser controls (states were driven by console, widget UFUNCTION calls and one real Escape key); stale-row PIE capture (unit tests only); live Worker/D1 deploy or migration; real host heartbeat from a server package; ranked play; ping; filters; password join.
+
+### ASSETS
+
+- No asset imported, edited or deleted. No map or Content change.
+
+### RISKS
+
+- No new risk id; R-09 (no packaged dedicated server) and R-10x/R-115 items stay as they were. Honest limits: schema 7 is local only; deployed Worker/D1 remain schema 6 and the admin CLI (expects 7) refuses `--d1` until the producer applies `0005_schema7.sql` and redeploys; unranked listing has no per-address rate limiter yet; `listing_key` is a hashed bearer secret for row ownership only; counts/map/mode/rules are unverified host reports; `next_cursor` is always null; no SS Host multi-instance GUI/package yet.
+
+### DEFECTS FOUND
+
+- First browser PIE parse test run failed because ranked rows in the test helper lacked `server_id` (the parser correctly requires it); fixed the helper. Also fixed the parser's duplicate-row mapping to match by address, port and heartbeat, since two duplicate rows share an endpoint.
+- First PIE capture was 800x584: the capture helper's `fg()` used `SW_RESTORE`, undoing the maximised window; fixed to un-minimise only when minimised. Map column first showed `L_DRYRIVER_01`, then used the front-end map titles; the error heading wrapped into three narrow lines, fixed with a fixed-width heading box. All recaptured on the final build.
+- Known limitation: `pie_browser_capture_s198.py` duplicates helper code from earlier session drivers (shared capture helper still future work).
+
+### NEXT ACTION
+
+Continue the dedicated-server workstream on the host side: build the small SS Host package/GUI (token input for the authorised server token, server name, password, map rotation, single-or-many instances on one machine, lightweight footprint) and wire it to the listing heartbeat so a real host appears in the browser with the HONOURED mark only when it holds a valid ranked lease. Produce

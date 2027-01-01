@@ -18003,3 +18003,61 @@ The producer asked to review the Saltbush barrier in PIE for look and feel, run 
 ### NEXT ACTION
 
 Producer decision on `Docs/MAP_ASSET_UPGRADE_PROPOSAL.md`: pick one map and tier (suggested first: Saltbush visual-only barrier base/shoulder dressing and Namaqualand dry flora), confirm whether the gate/pocket tree stays and whether Red Gum gets a controlled packaged frame-time check; then run that one pass with its plan, look capture, tracked round and reloaded audit.
+## Session 196 (2027-01-01): Saltbush barrier visual-only dressing and Namaqualand dry flora (67 actors, no colliders)
+
+### COMPLETED
+
+- **First visual-only pass from `Docs/MAP_ASSET_UPGRADE_PROPOSAL.md` on Saltbush Flats (`L_Saltbush_01`)**: dressed the feet/flanks of the Session 194 `SS_SaltBarrier_*` barrier and added Namaqualand dry flora. E2 implemented, E3/E4 tool checks, E6 agent-reviewed PIE captures; reloaded audit measured. Not E5 (no bot round), not E7, not E8.
+- **Plan first:** `Docs/evidence/s196/plan.md` (contract section 2 headings) and a dry `plan` stage (`Tools/Unreal/dress_barrier_saltbush_s196.py`, 158 ms, nothing spawned) produced the reviewed plan `Docs/evidence/s196/barrier_dress_plan.json` (sha256 `69baaf625c01ac0297a3e5dfcdb02c1706c08302716efaef406473f66ca3ecf2`). A ground probe (`Build/s196/ground_probe.json`, 24 x 32 cells at 200 cm) and mesh probe (`Docs/evidence/s196/mesh_probe.json`, 19 candidate meshes) picked clean Landscape ground and native sizes before placement. Two rounds of dry-plan review dropped sites that failed the plan's own checks (wall south feet east of the gate within 18 m of Objective B; baffle feet inside the gate corridor; east wall x 1450 8.65 m from a start; east wall x 1810/2140 no Landscape trace at either foot; trial clumps within 18 m of Objective B or 10 m of a start).
+- **Placed 67 `SS_S196_*` visual-only `StaticMeshActor`s** (`place` stage; folder `Sight/BarrierDress`):
+  - 10 shoulder boulders from `SM_namaqualand_boulder_04_NN` (scale x/y 0.59–0.79, 77.7–119.5 cm visible, sunk 15 %, embedded 20–80 cm into the barrier bounds): west wall south feet x -3240, -2950, -2660, -2330; mound cap south foot x 480, 760; east wall south foot x 1090; baffle north feet x -2460, -2150, -1280.
+  - 4 quiver trees, unused LP meshes: `SM_quiver_tree_01_LP` x2 (scale 1.70/1.79, 433.5/455.6 cm visible) and `SM_quiver_tree_02_LP` x2 (scale 2.12/2.23, 293.5/307.5 cm visible), matching the scale range of the map's existing NN quiver trees.
+  - 53 dry plants in 8 clumps (31 plants in 5 clumps south-west of the west wall; 22 in 3 clumps north-west/north of the baffle), all unused in Saltbush before this pass: `SM_othonna_cerarioides_c_NN` 6, `SM_othonna_cerarioides_e_NN` 5, `SM_wild_rooibos_bush_e_NN` 8, `SM_searsia_lucida_e_NN` 5, `SM_cheiridopsis_succulent_e_NN` 7, `SM_cheiridopsis_succulent_f_NN` 5, `SM_cheiridopsis_succulent_h_NN` 1, `SM_flower_gazania_f_NN` 2, `SM_flower_gazania_h_NN` 3, `SM_flower_heliophila_small_NN` 3, `SM_flower_stinkkruid_a_NN` 6, `SM_flower_ursinia_e_NN` 2. Not used: `SM_crystalline_iceplant_*_NN` (native 2.8–3.2 cm tall), `SM_searsia_burchellii_small_NN` (no accepted placement), every other pack in the proposal. Producer-directed barrier-area exception to Session 145's plant swap; no Session 145 plant changed.
+- **Keep-clear held** on plan AABBs and reloaded actor bounds: gate corridor x -2000..-1440 (y 9300..13400), turning pocket x -2700..-900 (y 11370..11845), baffle east exit x -1010..-420 (y 11650..12750), west flank lane x -4500..-3440 (y 10200..12800), north-east passage x 2330..2800 (y 10200..12100). Nearest actor centre to a start 10.79 m, to an objective 18.84 m, all bounds >= 3 m inside play bounds.
+- **No colliders:** every new actor has collision profile `NoCollision`, collision enabled `NO_COLLISION` and `can_ever_affect_navigation = False`. The dress tool never saves and never issues `BUILDPATHS`; no nav bake was run.
+- **Saved in the attended editor and reloaded in a fresh editor process:** `L_Saltbush_01.umap` 27,954 B, sha256 `3e669f67...` -> `66e605b2df0eaede87b31b52490d55318f6ee5ebaf537a7c825372d390fec7b5`; 67 new external actor files (1,986 -> 2,053) and 1 new external object file `Content/__ExternalObjects__/Maps/L_Saltbush_01/4/FV/JOAF6998T5WOQBO723ZTMQ.uasset`; no existing external file or other Content file changed.
+- **Reloaded `verify` stage (`Docs/evidence/s196/barrier_dress_verify.json`):** 67/67 actors present, 0 missing, 0 failed; 0 collision on, 0 nav flag true; 0 horizontal traces across the actors' own bounds blocked by a new actor (first hits: 80 Landscape, `SS_SaltBarrier_W_00/01/03/B_07`, existing rocks/screens).
+- **Reloaded playability audit (`Docs/evidence/s196/saltbush_s196_after.json`, same `Tools/Unreal/audit_map_playability.py` as Session 194, read-only, fresh editor):** 9 rules pass, 0 fail, 1 report-only (hard:soft 2.68). Open crossing 8.0 m (1 % over 20 m), close quarters 1552, max in-bounds sightline 174.4 m (0 pairs over 220 m; play max 355.1 m), cover density 3.87 (components 1153 hard / 431 soft, 2.68), starts 12+12 per phase, spawn exposure 0/144 per phase, walk parity A 7.28 / B 8.87 / C 4.61 %, 417 walkable cells, nav 98 % — every scored value identical to `Docs/evidence/s194/saltbush_barrier_after.json`. Non-scored report fields changed only: raw trace-classified cover hard 625 -> 627, soft 817 -> 823, per-cell 3.46 -> 3.48 (+8 items; possibly a cover-probe trace from a new actor running into the barrier rock it leans against, not isolated), `static_mesh_actor_count` 1810 -> 1877 (+67). The scored component scan stayed 1153 hard / 431 soft, 2.68, 3.87.
+- **PIE look review (E6, agent only)**: `Tools/Unreal/barrier_pie_review_s196.py` took 13 views (the 9 Session 195 views + 4 new dressing views) and 3 editor overviews at 1600x900 on the reloaded map, 76.8 s; PIE world held 67 dressing actors (10 shoulders, 53 clump plants, 4 trees); map sha256 unchanged. Seen: low shoulder boulders seated at the west wall south feet read as base rocks; south-west quiver trees and clumps read as dry scrub in front of the wall; baffle north feet and north flora visible from the north; mound/east wall foot shoulders sit against the rocks; gate approach/threshold clear of new geometry. View 03 inside the pocket is still mostly blocked by the existing tree trunk and shaded rock face, so the pocket interior is not clearly evidenced; the gate editor overview is partly hidden by tree foliage; LP quiver tree crowns read smoother and darker green than the NN trees (observation). No floating or detached new actor seen in the 16 captures.
+
+### FILES CHANGED
+
+- Map: `Content/Maps/L_Saltbush_01.umap` (modified); 67 new files under `Content/__ExternalActors__/Maps/L_Saltbush_01/`; 1 new file `Content/__ExternalObjects__/Maps/L_Saltbush_01/4/FV/JOAF6998T5WOQBO723ZTMQ.uasset` (all listed explicitly in the commit).
+- Tools (new): `Tools/Unreal/dress_barrier_saltbush_s196.py`, `Tools/Unreal/barrier_pie_review_s196.py`.
+- Docs: `Docs/evidence/s196/plan.md`, `README.md`, `checks.txt`, `barrier_dress_plan.json`, `barrier_dress_plan_report.json`, `barrier_dress_place.json`, `barrier_dress_verify.json`, `mesh_probe.json`, `saltbush_s196_after.json`, `saltbush_s196_after.md`, `pie/barrier_pie_review.json`; `Docs/MAPS_SALTBUSH.md` section 14; `Docs/CURRENT_STATE.md` Saltbush row; this entry.
+- Local only (git-ignored): `Docs/evidence/s196/pie/*.png` (16), `Build/s196/*` (drivers, pre-session map/objects copy, ground probe, previews, logs).
+- Not touched: other workers' dirty files, untracked packs, other maps, Source, Config, registers, proposal.
+
+### TESTING
+
+- `python -m py_compile Tools/Unreal/dress_barrier_saltbush_s196.py Tools/Unreal/barrier_pie_review_s196.py`: exit 0.
+- `plan` stage in attended editor: exit 0, `ok=True`, 67 items (10 shoulders, 4 trees, 53 clump plants), 3 rejected sites recorded, dry (nothing spawned).
+- `place` stage: exit 0, `ok=True`, 67 placed, all `NO_COLLISION` / `NoCollision`, nav flag false. (First place run failed with a `KeyError` after spawning one actor and before setting its mesh: tool bug, actor removed by `clear`, tool fixed, re-plan/re-place clean and saved only after the clean run.)
+- Reloaded `verify`: exit 0, `ok=True`, 67/67, 0 blocked, 0 collision, 0 nav flag.
+- Reloaded audit: `SS_OK` / no errors; 9 pass, 0 fail, 1 report-only; values in `Docs/evidence/s196/saltbush_s196_after.json`.
+- `python Tools/Unreal/barrier_pie_review_s196.py`: exit 0, 13/13 views and 3/3 overviews written, `map_unchanged: true`.
+- `python Tools/validate_project_docs.py`: PASS; `git diff --check`: clean.
+- Register counts: `Docs/CHANGELOG.md` 18,005 lines / 204 `## Session` entries before this entry; after: 18,063 lines / 205 entries.
+- **NOT RUN:** packaged build or frame-time measurement; a bot or human round on the dressed map; asset placement in Dry River or Red Gum; a clear ground-level baffle/pocket shot; producer look.
+
+### ASSETS
+
+- No imported, edited or deleted asset. The pass uses existing registered, cleared Namaqualand meshes: `SM_namaqualand_boulder_04_NN` (already used by the barrier) and 14 Namaqualand foliage meshes that the 2026-12-28 inventory snapshot marked unused in Saltbush (`SM_quiver_tree_01_LP`, `SM_quiver_tree_02_LP`, `SM_othonna_cerarioides_c/e_NN`, `SM_wild_rooibos_bush_e_NN`, `SM_searsia_lucida_e_NN`, `SM_cheiridopsis_succulent_e/f/h_NN`, `SM_flower_gazania_f/h_NN`, `SM_flower_heliophila_small_NN`, `SM_flower_stinkkruid_a_NN`, `SM_flower_ursinia_e_NN`). Native sizes and Nanite flags are in `Docs/evidence/s196/mesh_probe.json`. `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched.
+
+### RISKS
+
+- No new risk id; no risk closed. R-82 (attended-editor nav bake) and R-138 (no build published) stay open. No nav bake was needed or run: the 67 actors have no collision and no navigation effect, confirmed by reloaded verify and the unchanged audit values.
+- Visual-only actors do not stop players or bots: the new rocks and flora can be walked through if someone reaches them. They sit at the barrier feet and on the flanks outside the keep-clear zones, so this pass accepts that visual-only trade-off; a colliding version would need its own keep-clear and nav guard.
+- PIE view 03 is still blocked by the existing tree and rock face; the pocket interior is not clearly evidenced. The producer's look and the LP quiver tree crown colour are open review items.
+- No bot round or packaged frame time was run on the dressed map; the score and route effect of the dressing is unmeasured, though traces ignore it.
+
+### DEFECTS FOUND
+
+- **Tool bug found by execution:** the first `place` run failed (`KeyError: 'mesh'` in `spawn_items`) after spawning one actor without a mesh; no save occurred. Fixed (`unreal.load_asset` in `spawn_items`, enum comparison in `verify`), the orphan actor removed by `clear`, and the reviewed plan re-spawned cleanly before the only save.
+- **Plan-stage report overwrote the plan file:** the first dry run wrote the `plan` report over `Build/s196/barrier_dress_plan.json`; output names split (`barrier_dress_plan_report.json` vs `barrier_dress_plan.json`) and the plan rerun before placement.
+- **Drafting error found during the pass:** the plan's first shoulder/flora layout put south-of-wall sites within 18 m of Objective B and baffle shoulders in the gate corridor; the plan's own checks rejected them and the reviewed layout moved to the south-west and north flanks.
+- **Session 196 audit:** see the audit follow-up in this session if gaps are found in this entry's figures or evidence (recorded below once the reviewer reports).
+
+### NEXT ACTION
+
+Producer review of the Session 196 Saltbush dressing and Namaqualand dry flora in PIE on this machine (local captures in `Docs/evidence/s196/pie/`; summary in `Docs/evidence/s196/README.md`): accept this first pass or list changes (for example shoulder count, flora density, LP quiver tree choice), and, if accepted, authorise the next tier from `Docs/MAP_ASSET_UPGRADE_PROPOSAL.md` (Red Gum packaged frame-time check first, then Dry River props).

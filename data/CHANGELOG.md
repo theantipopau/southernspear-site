@@ -18280,3 +18280,49 @@ Add SS Host management CLI subcommands (start, stop, status, instances, config, 
 ### NEXT ACTION
 
 Build the next Gate C items in `Tools/SSHost`: graceful stop and service installation/clean uninstall (or honest UDP diagnostics), and run the Linux binary as a non-root user outside WSL; keep R-09 open until a packaged dedicated server exists. The producer still needs to apply `Backend/migrations/d1/0005_schema7.sql` and redeploy the Worker for live listings.
+
+## Session 202 (2027-01-01): SS Host graceful stop, crash backoff, service installation and clean uninstall
+
+### COMPLETED
+
+- **Graceful stop (`Tools/SSHost/instance.go`, `stop_unix.go`, `stop_windows.go`):** `Supervisor.Stop` sends `SIGTERM` on Unix and waits up to the stop grace period (default 5 s, `SetStopGrace` for tests) before a forced kill. `InstanceStatus` adds `lastStop` (`graceful`, `killed` or `exited`); the host log records `stop=graceful` or `stop=killed`. Daemon SIGTERM shutdown and `App.Close` stop every running instance the same way. Windows has no graceful console signal through the Go standard library, so stop remains a kill there and the Windows graceful path is NOT RUN.
+- **Crash backoff (`instance.go`, `web.go`, `main.go`):** managed instances restart automatically after an unexpected exit with exponential backoff (default 2 s base, 60 s cap, 5 consecutive restarts), a crash-loop limit that stops automatic restarts (`crashLoop=true`), and a 5-minute stable-run reset of the crash count. A manual stop cancels a pending restart and resets the count. Before each restart the supervisor loads fresh config from `App` (rotation advance applies, join password comes from the vault). `InstanceStatus` adds `restartCount`, `nextRestartAt` and `crashLoop`. `Supervisor.Shutdown` (used by `App.Close`) closes the supervisor and cancels its timer. Test/ops env overrides: `SSHOST_STOP_GRACE_MS`, `SSHOST_RESTART_BASE_MS`, `SSHOST_RESTART_MAX_MS`, `SSHOST_RESTART_LIMIT`, `SSHOST_RESTART_STABLE_MS`. Version bumped to `0.4.0-dev`.
+- **Service installation and clean uninstall (`service*.go`, `cli.go`, `main.go`):** new local CLI `ss_host service install|status|uninstall [-data-dir <path>] [-listen 127.0.0.1:8787] [-backend-url <url>] [-purge-data]`; no admin password or running daemon needed. Linux writes a systemd unit (`southern-spear-sshost.service`; `/etc/systemd/system` when root, `~/.config/systemd/user` with `systemctl --user` otherwise), runs `daemon-reload` and `enable --now`, rolls back the unit file on failure; status reports enabled/active; uninstall runs `disable --now`, removes the unit, reloads systemd, and treats a missing unit as an idempotent success. Windows uses a per-user Task Scheduler logon task (`schtasks /Create ... /SC ONLOGON /RL LIMITED /F` then `/Run`; `/End` and `/Delete /F` on uninstall), labelled as a logon task, not a Windows SCM service. `-purge-data` removes the data directory only after refusing the filesystem root, user home, current directory, non-directories and paths inside a git checkout; without it data is kept and named.
+- **Fake game (`testdata/fakegame/main.go`):** handles `SIGTERM`/`SIGINT` with a graceful exit 0 (`graceful stop requested`), can ignore the signal with `FAKEGAME_IGNORE_SIGTERM=1` for the forced-kill test, and keeps the exit-after/code crash controls.
+- **Tests:** new `supervisor_test.go` (6 tests: graceful stop on non-Windows, forced-kill fallback after the grace period, backoff sequence, crash-loop limit, pending-restart cancel, stable-run reset, app-level restart using the fresh rotation map) and `service_test.go` (4 tests: systemd unit content/quoting/escaping, systemd install/status/uninstall/rollback/user-mode with a fake runner, Windows Task Scheduler command sequence with a fake runner, service CLI parsing/exit codes/purge guards); `cli_test.go` help/recognition updated. Total 50 test functions.
+- **Linux smoke (`Tools/SSHost/browsertest/linux_smoke.sh`):** adds graceful stop checks (`graceful stop requested`, host log `stop=graceful`, rotation advance), a crashing wrapper game for crash backoff/crash loop (restart delays 120 ms and 240 ms, limit 2, `crashLoop=true`, `restartCount=2`, instance `exited`), and a real systemd service cycle as root with systemd: status not installed, `install` (unit file with expected `ExecStart`, `Restart=on-failure`, `is-enabled=enabled`, `is-active=active`, unit answers `/api/session` with `needsSetup:true`), status installed active (enabled), `uninstall -purge-data` (unit file, enablement, process and data directory gone), status not installed, and an idempotent second uninstall.
+
+### FILES CHANGED
+
+- `Tools/SSHost/`: new `stop_unix.go`, `stop_windows.go`, `service.go`, `service_systemd.go`, `service_task.go`, `service_linux.go`, `service_windows.go`, `service_other.go`, `supervisor_test.go`, `service_test.go`; modified `instance.go`, `web.go`, `main.go`, `cli.go`, `testdata/fakegame/main.go`, `cli_test.go`, `browsertest/linux_smoke.sh`, `README.md`.
+- Docs: `Docs/DEDICATED_SERVER_ARCHITECTURE_PROPOSAL.md`, `Docs/CURRENT_STATE.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md`.
+- Evidence: new `Docs/evidence/s202/plan.md`, `README.md`, `checks.txt`, `linux_run.txt`.
+- Not touched: `Backend/*`, `Launcher/*`, `Site/*`, `Content/*`, `Config/*`, `Plugins/*`, `Source/*`, other workers' dirty or untracked files. Build outputs stayed in git-ignored `Build/s202/`; WSL work used temp folders under `/tmp`.
+
+### TESTING
+
+- `cd Tools/SSHost && gofmt -l .` (no output), `go vet ./...` exit 0, `go test -count=1 ./...` exit 0 (50 test functions; 10 new: 6 in `supervisor_test.go`, 4 in `service_test.go`).
+- `cd Tools/SSHost && SS_LOCAL_BACKEND_E2E=1 go test -count=1 -run TestLocalTestBackendEndToEnd -v .` exit 0 (PASS 0.64s; no listing regression).
+- Windows amd64 build exit 0 (12,413,440 bytes); `-version` prints `SS Host 0.4.0-dev`; `help` lists `service`; `service -h` prints service usage. Linux amd64 SS Host and fake game builds exit 0; sha256 `8100c48f4e0bbf54cb9334fd3fbb298380684bc4fbdecec600e85cd8c68c4bc8` and `fe4aac66924a3171258d987f6701173aa41d3bd2be557dbbd4e60d0c626bda9f`.
+- `wsl.exe -e bash .../Tools/SSHost/browsertest/linux_smoke.sh ...` exit 0 on WSL2 Ubuntu 26.04.1 LTS (Linux 6.18.58.1-microsoft-standard-WSL2 x86_64, uid 0, systemd `running`): **LINUX SMOKE PASS** including graceful stop, crash backoff/crash loop and real systemd install/status/uninstall `-purge-data` (transcript in `Docs/evidence/s202/linux_run.txt`; E5 on WSL2).
+- `node Tools/SSHost/browsertest/click_test.mjs --out Build/s202/click` exit 0: 13 steps PASS, 7 screenshots, 0 browser console errors (screenshots not reviewed; no UI change).
+- `python Tools/validate_project_docs.py` PASS; `git diff --check` clean. Evidence: `Docs/evidence/s202/checks.txt`.
+- **NOT RUN / HONEST LIMITS:** Windows graceful stop (no console signal in the Go standard library; stop kills); real Windows Task Scheduler task creation and uninstall (only the `schtasks` command sequence is tested with a fake runner); non-root systemd user unit on a real host (fake runner only); bare-metal or non-WSL Linux; bounded log rotation; honest UDP diagnostics; packaging; a real dedicated server (R-09); deployed Worker/D1 with schema 7 (stays schema 6); no Unreal Editor, PIE or game client (no multiplayer evidence).
+
+### ASSETS
+
+- No game asset imported, edited or deleted. No map, Content or Config change.
+
+### RISKS
+
+- No new risk ID opened or closed; R-09 (no packaged dedicated server) stays open. Gate C is closer but still open: honest UDP diagnostics, bounded logs, packaging, a real Windows task install and a non-root/bare-metal Linux run remain.
+- Documented limits: the Windows service is a logon task, not a Windows SCM service; Windows graceful stop is unavailable; Linux service installation assumes systemd and the real run was as root on WSL2; logs are not rotated; crash backoff only observes process exit (no game heartbeat or UDP probe).
+
+### DEFECTS FOUND
+
+- No new product defect found. The first version of the Task Scheduler test counted the pre-install status query in its call list; fixed in the test (calls reset before install), not a product change.
+- Docs stated that graceful stop, crash backoff and service installation/uninstall did not exist; `Tools/SSHost/README.md`, the architecture proposal, `CURRENT_STATE.md` and `NEXT_PRIORITIES.md` were updated to the Session 202 state.
+
+### NEXT ACTION
+
+Build the remaining Gate C items in `Tools/SSHost`: honest UDP diagnostics and bounded log rotation, then run the Linux binary as a non-root user outside WSL with the systemd user unit; keep R-09 open until a packaged dedicated server exists, and the producer still needs to apply `Backend/migrations/d1/0005_schema7.sql` and redeploy the Worker for live listings.

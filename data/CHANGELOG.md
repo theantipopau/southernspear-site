@@ -17784,3 +17784,55 @@ The producer asked to run the end-of-match offer in play with an Unranked player
 ### NEXT ACTION
 
 Fix R-140: restore keyboard focus in `USSServiceRecordWidget` after Slate finishes the Escape key event that closes a dialog (for example a short timer in `OnBack`/`CloseLayer`), then verify with Escape in the create dialog (offer route and pause-menu route) and in the sign-in dialog (Offline route).
+
+## Session 192 (2027-01-01): Escape-closing a service record dialog keeps keyboard focus (R-140 fixed and closed); GitHub README brought up to date; website pictures checked; first pre-alpha-to-friends gap list
+
+The producer asked to continue with the next action of Session 191 (fix R-140: keyboard focus lost after Escape-closing a record dialog), to make sure the GitHub README is up to date and the website is updated if better images exist, and to list what else must happen before the pre-alpha can go to a few friends. R-140 is fixed and verified in PIE (pause-menu create route, offer create route, Offline sign-in route); the README is rewritten against `CURRENT_STATE` and the source; the website pictures were checked and left unchanged; the gap list is below.
+
+### COMPLETED
+
+- **R-140 fixed (E2, E3, E5, E6; `Docs/evidence/s192/`).** Cause from the engine source: `SEditableTextBox::OnKeyDown` consumes Escape while its inner text box is focused and returns `SetUserFocus(this, Cleared)`, which moves focus only to its own border; the record widget never saw that key. `USSServiceRecordWidget::NativeOnPreviewKeyDown` (new override in `SSServiceRecordWidget.h/.cpp`) closes a dialog layer other than the one-time code on the preview pass for `ESSOverlayAction::Back`, before the text box sees the key; `CloseLayer()` then puts focus on the return button. `NativeOnKeyDown` is unchanged and still closes a record with no dialog open.
+- **Pause-menu route (E5, E6, 1920x1080, real keys).** Record from the match menu, Enter on `CREATE SERVICE NUMBER`: the create dialog opened with `Dingo 2-1` focused. Escape #1 closed the dialog and left focus on `CREATE SERVICE NUMBER`; Escape #2 closed the record and the match menu stayed up with focus on its `SERVICE RECORD - UNRANKED` row (`pause_after_escape1_1080.png`, `pause_after_escape2_1080.png`).
+- **Offer route (E5, E6).** PIE on `L_RedGum_01`, one-round match armed on the live director; draw, matches completed 10, offer row with `CREATE SERVICE NUMBER` focused. Enter opened the record with the create dialog; Escape #1 closed the dialog with focus on the record's `CREATE SERVICE NUMBER`; Escape #2 closed the record and the offer returned on the results screen with focus on the offer's `CREATE SERVICE NUMBER` (`offer_route_after_escape1_1080.png`, `offer_route_after_escape2_1080.png`).
+- **Offline route (E5, E6).** With the CDO `BackendUrl` in memory at `http://127.0.0.1:9` and a fake saved identity (no real account), PIE on `L_SS_FrontEnd` opened `OFFLINE`, the record showed `SERVICE RECORD - OFFLINE`; `PASTE A NEW CODE` opened the sign-in dialog; a fake code was typed; Escape #1 closed the dialog with focus on `PASTE A NEW CODE`; Escape #2 closed the record (`offline_signin_dialog_1080.png`, `offline_after_escape1_1080.png`, `offline_after_escape2_1080.png`). The live URL was restored and the fake identity removed; the local record and `Config/DefaultGame.ini` hashes verified.
+- **README.md (GitHub) brought up to date.** Engine badge 5.8.4; nine active weapons with the site's non-LFS `Site/assets/screenshots/shot-weapon-*` pictures and the current rate-of-fire figures from `Config/DefaultGame.ini` (five old `Site/assets/weapons/*` links were dead); nine maps with the 2026-12-29 first-pre-alpha scope; 200+ sessions, 62 ADRs, 316 C++ files, 141 of 141 tests, 109 Blender and 430 Unreal Python scripts; `Backend/` and `Launcher/` rows; the code-only GitHub mirror truth in Source control; the mermaid diagram fixed (stray `Cas --> Core` line; Casualty node added); Cloudflare credit.
+- **Website pictures checked, unchanged.** `Site/assets/screenshots` (32 pictures) and `Site/assets/now` (13) were rebuilt in Sessions 162 and 182 from the newest captures and were reviewed as contact sheets; no newer or better capture exists that the site does not already show. Gap: HK417 (A417) has no in-engine capture anywhere and is not in the site arsenal list.
+- **First pre-alpha to a few friends - what still has to happen (analysis; no build published).** (1) Publish step (R-138, ADR-061): no real build is in the private R2 bucket and `channel/closed-alpha.json` is unpublished; it needs the producer's R2 API token (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`), `Tools/Release/publish_build.py --version ... --notes-file ...` (Session 175 dry run: 348 objects, 8.22 GB; R2 free-tier headroom about 1.8 GB), then `tester grant <account-id>` for each friend; the launcher zip `Build/Launcher/SouthernSpearLauncher-0.1.1-win-x64.zip` predates Session 175 (see `Docs/LAUNCHER_FILE_UPDATES_WIRING.md` item 14) and must be rebuilt with `Tools/Release/publish_release.py` before a friend uses the allow-list channel. (2) A package of current HEAD: `Build/Package/Windows` was packaged in Session 181 (2026-12-31), before Sessions 183-192, so it lacks the HUD and account-screen fixes; rebuild with `Tools/Validation/package_client.cmd` (about 6.5 minutes; no Shipping build exists). (3) Join route: no server browser (rules only); a listen host and direct join by address (UDP 7777 open or a VPN for friends outside the LAN); no two-machine run has ever been made (R-106 open; Session 189 was one PC with `Net PktLag=120`). (4) Maps in scope: Dry River, Red Gum Station and Saltbush Flats are in the game, but each still fails one or more measured audits (Dry River sightline 381 m; Red Gum open crossing p90 30 m, cover density 0.2, navmesh 40 %; Saltbush sightline 347.2 m, parity 15 %), none is producer-accepted, and the Saltbush bot round stalled 4 times. (5) Producer's polish list for this scope: gunplay, bots (navigation, movement, skill), revive, grenades, weapon models and textures; known visible items: A88/A88G first-person reload is the dip-out stopgap (R-101), one third-person reload clip for every rifle (R-104), character look not accepted, VFX, FSR/frame generation not mounted in the package (Session 181), 19.3 ms with 8 bots against a 16.7 ms target. (6) Launcher robustness: R-139 (window can crash at start), no code signing, high-DPI untested. Not needed for the closed alpha per ADR-051: a dedicated server (R-09) and ranked play end-to-end (the 401 silent re-sign-in is not run).
+
+### FILES CHANGED
+
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Public/SSServiceRecordWidget.h` (`NativeOnPreviewKeyDown` override).
+- `Plugins/SouthernSpearUI/Source/SouthernSpearUI/Private/SSServiceRecordWidget.cpp` (`NativeOnPreviewKeyDown`: close a non-one-time dialog on the preview pass for Back).
+- `Tools/Unreal/pie_record_escape_s192.py` (new driver: pause, offer and Offline Escape routes; reuses the Session 191 real-input helpers).
+- `README.md` (GitHub README: weapons with site pictures, maps, counts, layout, build commands, source control, credits).
+- Docs: `Docs/PROJECT_AUDIT.md` (header; R-140 CLOSED with cause and fix), `Docs/CURRENT_STATE.md` (account client and screens row), `Docs/SERVER_AUTHORITY_AND_ACCOUNTS.md` (Last updated; status block; section 3.1; section 9 rows; section 13 status), `Docs/DECISION_LOG.md` (Last updated; ADR-050 metadata and implementation status), `Docs/LAUNCHER_FILE_UPDATES_WIRING.md` (Last updated; item 6), `Docs/CHANGELOG.md`; `Docs/evidence/s192/README.md`, `checks.txt`, `runtime-log.txt`, `result.json` (new; pictures local only).
+- Git-ignored: `Build/s192/*` (plan, build log, suite log, guard logs, sheets), `Docs/evidence/s192/*.png` (11), `Saved/Logs/SS_s192_editor.log`.
+
+### TESTING
+
+- `cmd //c "Tools\\Validation\\build_editor.cmd"`: exit 0, `Result: Succeeded` (E3; `Build/s192/build.log`).
+- `cmd //c "Tools\\Validation\\run_automation_suite.cmd"`: exit 0, 141 `Result={Success}`, 0 `Result={Fail}` (E4; `Build/automation_suite.log`, `Build/s192/suite.log`).
+- Guards: `python Tools/validate_architecture.py` PASS (accepted SS010 note), `python Tools/check_unity_names.py` PASS (9 modules), `python Tools/test_architecture_guard.py` 0 failures.
+- PIE run on the fixed build (`Tools/Unreal/pie_record_escape_s192.py`; `Saved/Logs/SS_s192_editor.log`; values in `Docs/evidence/s192/result.json` and `runtime-log.txt`); all 11 pictures read by eye.
+- README image paths checked (16 of 16 exist); site picture sheets viewed (32 screenshots, 13 screen pictures).
+- `python Tools/validate_project_docs.py`: PASS (5 notes); `git diff --check` clean; `Config/DefaultGame.ini` sha256 unchanged (`678abdd4...`); local service record restored (`8c1e696c...`); `Saved/SouthernSpear/Account/` empty.
+- Register counts: `Docs/CHANGELOG.md` 17,786 lines / 200 `## Session` entries before this entry; after: 17,838 lines / 201 entries.
+- **NOT RUN:** the other record dialogs (confirm, export) with Escape (no text box; `NativeOnKeyDown` path unchanged); a two-machine host/join; ranked play; the 401 silent re-sign-in; exactly 2560x1440; a package rebuild.
+
+### ASSETS
+
+- No game asset, art, audio, font or licence change; `Docs/ASSET_REGISTER.md` and `Docs/LICENCE_REGISTER.md` untouched. `README.md` now points at existing `Site/assets/screenshots/shot-weapon-*` web files (non-LFS).
+
+### RISKS
+
+- **R-140 CLOSED** (2027-01-01, Session 192): Escape-closing a create or sign-in dialog keeps keyboard focus in the record (pause-menu route, offer route, Offline route; E3, E5, E6).
+- R-137 stays CLOSED (residual notes stand: 401 silent re-sign-in and exactly 2560x1440 not run). R-138, R-139, R-113, R-114, R-115, R-101, R-104, R-106, R-09 and the rest unchanged.
+
+### DEFECTS FOUND
+
+- **The GitHub README carried stale facts and five dead image links** (engine 5.8.3; 102 sessions, 44 ADRs, 72 of 72 tests, 80 files, 31 Blender / 92 Unreal scripts; "seven maps" with no Marringa Point or Lockyer Cross; the superseded `git lfs push` to GitHub rule; `Site/assets/weapons/*.webp` no longer exist; weapons table missing HK417 and MAG 58 and carrying old rates of fire): fixed in `README.md`.
+- **R-140 root cause (Session 191 defect, fixed this session):** `SEditableTextBox` takes Escape to clear its own focus before the record widget sees the key; fixed with the preview key pass.
+
+### NEXT ACTION
+
+Rebuild the packaged Win64 client from current HEAD (`cmd //c "Tools\\Validation\\package_client.cmd"`, about 6.5 minutes) so `Build/Package/Windows` carries Sessions 183-192, start it once as a listen host and join once on this PC, and record the package size, file count and cooked map list in `Docs/evidence/`; the package is then ready for `Tools/Release/publish_build.py` as soon as the producer supplies the R2 API token (R-138).

@@ -18374,3 +18374,42 @@ Build the remaining Gate C items in `Tools/SSHost`: honest UDP diagnostics and b
 ### NEXT ACTION
 
 Run the Linux binary as a non-root user outside WSL with the systemd user unit, then packaging for Gate C; keep R-09 open until a packaged dedicated server exists, and the producer still needs to apply `Backend/migrations/d1/0005_schema7.sql` and redeploy the Worker for live listings.
+
+## Session 204 (2027-01-02): downed bodies lie still, smoother running, Saltbush Australian plants, package and three full matches
+
+### COMPLETED
+
+- Downed soldiers no longer slide: Lyra's 200 cm/s minimum walk speed overrode a maximum speed of 0. Measured 1594 cm and 860 cm of sliding in 45 s before, 0 cm after (E5, PIE, Saltbush and Red Gum).
+- Running: eight run and walk clips had 2 to 4.6 cm jumps at their loop ends, now closed. Worst one-frame first-person rifle step 2.8 cm to 0.4 cm, eye 5.6 cm to 0.4 cm (E5). Bots turn at most 450 degrees a second.
+- Bots no longer swerve every second: the director gives its order again when Lyra's random search replaces it. Downed bots are no longer sidestepped or moved as if stuck.
+- Interface reads Pre-Alpha 0.1. Server browser alignment, "Standard" label and check-in rate fixed in source (Worker not deployed). Saltbush quiver trees replaced with Australian plants.
+- FSR and Anti-Lag 2 now load in the package. Dynamic resolution works there (Red Gum, 12 bots, Epic 1080p: GPU 19.3 ms with FSR Quality at full render scale, 15.7 ms with dynamic resolution).
+
+### FILES CHANGED
+
+- `SSCharacterMovementComponent`, `SSCasualtyBodyComponent`, `SSCharacter`, `SSFirstPersonCameraMode`, `SSFirstPersonSubsystem`, `SSHandIKMeshComponent`, `SSObjectiveAssaultDirector`, `SSUserPrefs`, four UI sources, `SouthernSpear.uproject`, `Config/DefaultGame.ini`, `Backend/`, `Tools/SSHost/`, `L_Saltbush_01` and its external actors, eight locomotion clips, and new checks under `Tools/Unreal/` and `Tools/Validation/`.
+
+### TESTING
+
+- Architecture, unity-name and guard scripts: exit 0. `run_automation_suite.cmd`: exit 0, 142 tests (E4). `package_client.cmd`: BUILD SUCCESSFUL.
+- `packaged_matches.py`: exit 0; whole 12-bot matches ended on Dry River (1015 s), Red Gum (1534 s) and Saltbush (682 s). No picture is drawn in these runs (E5).
+- Bot tracks, downed bots excluded: still 3 % Red Gum, 2 % Dry River, 7 % Saltbush. `pie_downed_slide_check.py`: exit 0. `pie_revive_check.py`: revive and medic paths completed.
+- `pie_body_pop_check.py` on Red Gum: last run 20.7 pops a minute, against 102 before and 8.2 in an earlier run; the samples are short, so the remaining rate is not settled.
+- NOT RUN: two-PC match, Worker deployment, FSR presets without a fixed render scale, `pie_fp_run_smooth_check.py` on the final build.
+
+### ASSETS
+
+- P-166: the eight `M_Neutral_{Run,Walk}_Loop_*_Rifle_SS` clips have closed loop ends. No new asset.
+
+### RISKS
+
+- R-141 (new, open): FSR breaks the packaged picture, see below. With `-nullrhi` the FSR plugin also asserts (`FFXFrameInterpolation.cpp` line 1304), so tests without a picture use `-DisablePlugins=FSR,AntiLag2`.
+
+### DEFECTS FOUND
+
+- **Open:** with FSR switched on, the ground disappears on Dry River and Red Gum and sky shows through (found by looking at packaged pictures in `Build/s204/`). Pictures without FSR are right. FSR is off by default but can still be chosen in the menu. Suspected, not proven: the plugin switches `r.Velocity.EnableVertexDeformation` on while the game runs.
+- A bot order reclaim through a path-follower lock made bots stop; replaced.
+
+### NEXT ACTION
+
+Read the packaged A/B pictures `Build/s204/shot_ab_on.png`, `shot_ab_novel.png` and `shot_ab_veldef.png` (made by `Build/s204/ab.sh`), then fix the missing ground with FSR or hide the FSR and frame generation rows before anyone outside receives the build.

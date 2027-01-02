@@ -18326,3 +18326,51 @@ Build the next Gate C items in `Tools/SSHost`: graceful stop and service install
 ### NEXT ACTION
 
 Build the remaining Gate C items in `Tools/SSHost`: honest UDP diagnostics and bounded log rotation, then run the Linux binary as a non-root user outside WSL with the systemd user unit; keep R-09 open until a packaged dedicated server exists, and the producer still needs to apply `Backend/migrations/d1/0005_schema7.sql` and redeploy the Worker for live listings.
+
+## Session 203 (2027-01-02): SS Host honest UDP diagnostics, bounded log rotation and real Windows task install
+
+### COMPLETED
+
+- **Bounded log rotation (`Tools/SSHost/log_rotation.go`, `log.go`, `instance.go`, `web.go`, `main.go`):** the host log (`logs/sshost.log`) and each instance log captured from the child stdout/stderr are bounded. Default: 1 MiB per file and 3 rotated backups (`path.1` to `path.3`), oldest removed, every file owner-only 0600. An oversized file rotates on open; the host log adds a `log rotated` marker line. A large pipe write fills each file to the limit, rotates and keeps the newest tail. Test/ops env overrides `SSHOST_LOG_MAX_BYTES` (default 1048576, minimum 256) and `SSHOST_LOG_BACKUPS` (default 3, 0 to 50). A game program that opens its own `-log=` path and writes directly is outside this writer (the fake game writes to stdout only). Version bumped to `0.5.0-dev`.
+- **Honest UDP diagnostics (`diagnostics.go`, `web.go`, `cli.go`, `web/index.html`, `web/app.js`):** new `GET /api/diagnostics?id=<instance id>`, CLI `diagnostics [instance] [-json]`, page "Check UDP" panel and export `network` object. The snapshot classifies the advertised address (family; loopback, private, CGNAT 100.64.0.0/10, link-local, public, unspecified or host name), checks instance state and, only while the instance is stopped, tries a short-lived local IPv4/IPv6 UDP bind (`locally_ready` with `checked_free`, or `local_conflict` with `checked_in_use`). A running instance binds no second socket and reports `inconclusive` / `skipped_running`. It always reports `externalReachability: not_tested` and `localGameProbe: not_available`, with notes on firewall, router forwarding, double NAT/CGNAT and IPv4/IPv6; it never claims external reachability.
+- **Windows task install fixed and tested (`service_task.go`, `service_test.go`):** the real non-elevated Windows test showed `schtasks /Create /SC ONLOGON` returns `ERROR: Access is denied`. Install now registers the per-user logon task with Windows PowerShell `Register-ScheduledTask` (explicit current-user AtLogOn trigger, Interactive/Limited principal, no execution time limit, 3 restart attempts) and then runs `schtasks /Run`; status and uninstall still use `schtasks /Query`, `/End` and `/Delete /F`. Windows install now needs `powershell.exe` (Windows PowerShell 5.1); output still labels the entry a logon task, not a Windows SCM service.
+- **Fake game (`testdata/fakegame/main.go`):** optional `FAKEGAME_SPAM_LINES` prints that many startup lines (and a `spam done lines=N` line) so the smoke script can prove instance log rotation.
+- **Tests:** new `log_rotation_test.go` (4 tests: defaults and env, host log rotation/backups/redaction, bounded writer rotation and oversized writes, supervisor spam-game log rotation) and `diagnostics_test.go` (4 tests: address classes and notes, free/occupied UDP port, running skip, API/export/CLI text, JSON and exit codes); new `TestTaskInstallScriptQuoting` and an updated Task Scheduler command test; CLI recognition updated. 59 `func Test...` including `TestMain` (58 tests).
+- **Linux smoke (`browsertest/linux_smoke.sh`):** daemon starts with `SSHOST_LOG_MAX_BYTES=4096 SSHOST_LOG_BACKUPS=2`; checks occupied UDP port (`local_conflict`, `checked_in_use`), stopped free port (`locally_ready`, `checked_free`, external `not_tested`, probe `not_available`, no "externally reachable" text) and running instance (`inconclusive`, `skipped_running`); a spam wrapper game and 40 config saves produce current, `.1` and `.2` logs within 4096 bytes, no `.3`, mode 600 for both game and host logs; the join-password scan includes rotated logs. Existing graceful stop, crash backoff, permission and real systemd checks still pass.
+- **Click test (`browsertest/click_test.mjs`):** adds a "Check UDP" click on the stopped instance (locally ready; external not tested; probe not available). 14 steps, 7 screenshots, 0 console errors.
+
+### FILES CHANGED
+
+- `Tools/SSHost/`: new `log_rotation.go`, `diagnostics.go`, `log_rotation_test.go`, `diagnostics_test.go`; modified `log.go`, `instance.go`, `web.go`, `main.go`, `cli.go`, `service_task.go`, `service_test.go`, `cli_test.go`, `testdata/fakegame/main.go`, `web/index.html`, `web/app.js`, `browsertest/linux_smoke.sh`, `browsertest/click_test.mjs`, `README.md`.
+- Docs: `Docs/DEDICATED_SERVER_ARCHITECTURE_PROPOSAL.md`, `Docs/CURRENT_STATE.md`, `Docs/NEXT_PRIORITIES.md`, `Docs/CHANGELOG.md` (Session 203 entry only); evidence `Docs/evidence/s203/{plan.md,README.md,checks.txt,linux_run.txt,windows_task_run.txt}`.
+
+### TESTING
+
+- `gofmt -l .` empty; `go vet ./...` exit 0; `go test -count=1 ./...` exit 0 (final run 8.935 s; 59 test functions including TestMain; 58 tests).
+- `SS_LOCAL_BACKEND_E2E=1 go test -count=1 -run TestLocalTestBackendEndToEnd -v .` exit 0 (PASS 0.69 s).
+- Windows and Linux amd64 builds exit 0; Windows binary 12,481,024 bytes, `-version` prints `SS Host 0.5.0-dev`, `help` lists `diagnostics`; Linux hashes in `Docs/evidence/s203/checks.txt`.
+- Linux smoke on WSL2 Ubuntu 26.04.1 LTS (kernel 6.18.58.1-microsoft-standard-WSL2 x86_64, uid 0, systemd running): **LINUX SMOKE PASS**, exit 0, covering the new diagnostics outcomes, game/host log rotation bounds and the Session 202 graceful stop, crash backoff and real systemd install/uninstall checks (transcript `Docs/evidence/s203/linux_run.txt`; post-run WSL check: no unit, no smoke temp dir, no smoke process).
+- Real Windows Task Scheduler test as a non-elevated user on this machine: first script attempt failed because the test script passed `-listen` to `service status` (test-script usage bug); second attempt failed because `schtasks /Create /SC ONLOGON` returned Access is denied (product defect, fixed); after the PowerShell registration change the full cycle passed: status not installed, install (task query shows At logon time, Interactive only, Limited, user matth, task Running), `/api/session` answers `needsSetup:true`, status installed, `uninstall -purge-data` removes task, process, port and data directory, status not installed, second uninstall idempotent (transcript `Docs/evidence/s203/windows_task_run.txt`; post-test `schtasks /Query` exit 1 and no `ss_host` process).
+- `node Tools/SSHost/browsertest/click_test.mjs --out Build/s203/click` exit 0: 14 steps PASS, 7 screenshots, 0 console errors (screenshots not reviewed).
+- `python Tools/validate_project_docs.py` PASS; `git diff --check` clean; `Docs/CHANGELOG.md` grew from 18,328 to 18,376 lines and session entries from 211 to 212.
+
+### ASSETS
+
+- No game asset imported, edited or deleted. No map, Content or Config change.
+
+### RISKS
+
+- No new risk ID opened or closed; R-09 (no packaged dedicated server) stays open. Gate C is still open: packaging, an actual external UDP reachability test (the diagnostics intentionally report `not_tested`; no external probe service or real game network handler exists), a non-root/bare-metal/other-distro Linux run and a real non-root systemd user unit remain. Deployed Worker/D1 stay schema 6 until `Backend/migrations/d1/0005_schema7.sql` is applied and the Worker is redeployed.
+- Limits: UDP diagnostics are local only; a running instance skips the bind; a local bind is a snapshot and not proof of a listening game, firewall or router. Logs bound the host log and the captured stdout/stderr stream; a game that writes its own `-log=` file directly is outside manager control. The Windows entry is a per-user Task Scheduler logon task registered through Windows PowerShell, not a Windows SCM service; Windows install now needs `powershell.exe` and `schtasks.exe`.
+
+### DEFECTS FOUND
+
+- Windows `service install` could not create the Task Scheduler logon task as a non-elevated user: `schtasks /Create /SC ONLOGON` returned `ERROR: Access is denied`. Fixed by registering the task with PowerShell `Register-ScheduledTask` (explicit per-user AtLogOn trigger, Interactive/Limited principal) and keeping `schtasks` for query, run, end and delete; the real test now passes.
+- The first rotating writer dropped all but the first limit-sized piece of a large pipe write, losing later log lines; fixed to fill and rotate through the whole write so the newest tail is kept (caught by the spam-game test).
+- The host log rotation marker could push a rotated file past the limit together with the following line; fixed by writing the marker only when marker and line fit.
+- Test-script issue (not product): the first Windows Task Scheduler test script passed `-listen` to `service status`; fixed in the test script.
+- Docs said bounded logs and UDP diagnostics were not built, Windows task install was NOT RUN, and Windows install used `schtasks /Create /SC ONLOGON`; `Tools/SSHost/README.md`, the architecture proposal, `CURRENT_STATE.md` and `NEXT_PRIORITIES.md` were updated.
+
+### NEXT ACTION
+
+Run the Linux binary as a non-root user outside WSL with the systemd user unit, then packaging for Gate C; keep R-09 open until a packaged dedicated server exists, and the producer still needs to apply `Backend/migrations/d1/0005_schema7.sql` and redeploy the Worker for live listings.
